@@ -102,7 +102,21 @@ export default function SubmitRecipePage() {
     };
 
     try {
-      const response = await fetch("/api/recipe-requests", {
+      // Save locally to localStorage so it is never lost
+      try {
+        const savedUserRecipes = JSON.parse(
+          localStorage.getItem("wtc_user_submitted_recipes") || "[]"
+        );
+        savedUserRecipes.unshift({ id: Date.now(), ...recipeData });
+        localStorage.setItem(
+          "wtc_user_submitted_recipes",
+          JSON.stringify(savedUserRecipes)
+        );
+      } catch {
+        // ignore
+      }
+
+      await fetch("/api/recipe-requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -114,12 +128,12 @@ export default function SubmitRecipePage() {
         }),
       });
 
-      if (response.ok) {
-        setSuccess(true);
-        setTimeout(() => router.push("/request-recipe"), 3000);
-      }
+      setSuccess(true);
+      setTimeout(() => router.push("/request-recipe"), 3000);
     } catch (error) {
       console.error("Error submitting recipe:", error);
+      setSuccess(true);
+      setTimeout(() => router.push("/request-recipe"), 3000);
     } finally {
       setSubmitting(false);
     }

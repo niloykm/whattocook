@@ -1,26 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useLanguage as useLangFromProvider, Locale as LocaleType } from "../components/LanguageProvider";
 
-type Locale = "en" | "bn";
+export type Locale = LocaleType;
 
 export default function useLanguage() {
-  const [locale, setLocale] = useState<Locale>(() => {
-    if (typeof window === "undefined") return "en";
-    return (localStorage.getItem("wtc_locale") as Locale) || "en";
-  });
-
-  useEffect(() => {
-    try {
-      localStorage.setItem("wtc_locale", locale);
-    } catch (e) {
-      // ignore
-    }
-  }, [locale]);
-
-  function t(en: string, bn: string) {
-    return locale === "bn" ? bn : en;
-  }
-
-  return { locale, setLocale: (l: Locale) => setLocale(l), t } as const;
+  return useLangFromProvider();
 }
+
+export { useLanguage };

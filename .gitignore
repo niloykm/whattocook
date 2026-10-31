@@ -7,3 +7,4 @@ dist
 coverage
 
 /lib/generated/prisma
+.env*

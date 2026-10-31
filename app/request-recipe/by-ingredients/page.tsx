@@ -2,9 +2,10 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Check, Search, X, Loader2, ChefHat } from "lucide-react";
+import { Check, Search, X, Loader2, ChefHat, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import useLanguage from "@/hooks/useLanguage";
+import AIChefModal from "@/components/AIChefModal";
 
 type Ingredient = {
   id: number;
@@ -29,6 +30,7 @@ export default function RequestByIngredientsPage() {
   const [userEmail, setUserEmail] = useState("");
   const [userName, setUserName] = useState("");
   const [additionalNotes, setAdditionalNotes] = useState("");
+  const [isAIChefOpen, setIsAIChefOpen] = useState(false);
 
   useEffect(() => {
     const fetchIngredients = async () => {
@@ -296,6 +298,21 @@ export default function RequestByIngredientsPage() {
                 />
               </div>
 
+              {selectedIngredients.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setIsAIChefOpen(true)}
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-red-600 to-orange-600 text-white rounded-lg sm:rounded-xl font-extrabold text-sm shadow-md hover:shadow-xl transition-all active:scale-95 mb-2"
+                >
+                  <Sparkles className="w-4 h-4 text-yellow-200 animate-spin" />
+                  <span>
+                    {locale === "en"
+                      ? "✨ Generate Instant AI Recipe Now"
+                      : "✨ এখনই ইনস্ট্যান্ট এআই রেসিপি বানান"}
+                  </span>
+                </button>
+              )}
+
               <button
                 onClick={handleSubmit}
                 disabled={selectedIngredients.length === 0 || submitting}
@@ -321,6 +338,14 @@ export default function RequestByIngredientsPage() {
           </div>
         </div>
       </div>
+
+      <AIChefModal
+        isOpen={isAIChefOpen}
+        onClose={() => setIsAIChefOpen(false)}
+        initialIngredients={selectedIngredients.map((i) =>
+          locale === "en" ? i.name_en : i.name_bn
+        )}
+      />
     </div>
   );
 }

@@ -1,6 +1,12 @@
 "use server";
 
 import prisma from "@/lib/prisma";
+import {
+  SEED_RECIPES,
+  getSeedRecipeBySlug,
+  getSeedCategories,
+  normalizeIngredient,
+} from "@/data/recipesData";
 
 export async function getRecipeCategories() {
   try {
@@ -32,21 +38,70 @@ export async function getRecipeCategories() {
       }))
       .sort((a, b) => b.count - a.count);
 
+    if (catOut.length === 0 && foodCatOut.length === 0) {
+      return { categories: getSeedCategories(), foodCategories: [] };
+    }
+
     return { categories: catOut, foodCategories: foodCatOut };
   } catch (error) {
-    console.error("Error fetching category stats:", error);
-    return { categories: [], foodCategories: [] };
+    console.warn("DB unavailable for category stats, using seed categories fallback");
+    return { categories: getSeedCategories(), foodCategories: [] };
   }
 }
 
 export async function getTotalRecipeCount() {
   try {
     const count = await prisma.recipe.count();
-    return count;
+    return Math.max(count, SEED_RECIPES.length);
   } catch (error) {
-    console.error("Error fetching total recipe count:", error);
-    return 0;
+    return SEED_RECIPES.length;
   }
+}
+
+function mapSeedRecipeToApiRecipe(seed: (typeof SEED_RECIPES)[0]) {
+  return {
+    id: seed.id,
+    slug: seed.slug,
+    title_en: seed.title_en,
+    title_bn: seed.title_bn,
+    image: seed.image,
+    cuisine: seed.cuisine,
+    category: seed.category,
+    foodCategory: seed.foodCategory,
+    difficulty: seed.difficulty,
+    prep_time: seed.prep_time,
+    cook_time: seed.cook_time,
+    servings: seed.servings,
+    spiceLevel: seed.spiceLevel,
+    macros: seed.macros,
+    createdAt: seed.createdAt,
+    blogContent: null,
+    youtube_id: null,
+    youtube_url: "",
+    ingredients: seed.ingredients.map((ing, idx) => ({
+      id: idx + 1,
+      ingredient_id: idx + 1,
+      quantity: String(ing.quantity),
+      unit_en: ing.unit_en,
+      unit_bn: ing.unit_bn,
+      notes_en: ing.notes?.en || null,
+      notes_bn: ing.notes?.bn || null,
+      ingredient: {
+        id: idx + 1,
+        name_en: ing.name.en,
+        name_bn: ing.name.bn,
+        img: `https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=120&q=80`,
+      },
+    })),
+    steps: seed.steps.map((st) => ({
+      step_number: st.step_number,
+      instruction_en: st.instruction.en,
+      instruction_bn: st.instruction.bn,
+      timerMinutes: st.timerMinutes,
+      timestamp: null,
+    })),
+    substitutions: seed.substitutions,
+  };
 }
 
 export async function getRecipes(params: {
@@ -59,35 +114,35 @@ export async function getRecipes(params: {
   const { search, category, foodCategory, limit = 12, page = 1 } = params;
   const skip = (page - 1) * limit;
 
-  const where: any = {};
+  try {
+    const where: any = {};
 
-  if (search) {
-    const searchTerm = search.trim();
-    where.OR = [
-      { title_en: { contains: searchTerm, mode: "insensitive" } },
-      { title_bn: { contains: searchTerm } },
-      { cuisine: { contains: searchTerm, mode: "insensitive" } },
-      { category: { contains: searchTerm, mode: "insensitive" } },
-      { foodCategory: { contains: searchTerm, mode: "insensitive" } },
-      {
-        ingredients: {
-          some: {
-            ingredient: {
-              OR: [
-                { name_en: { contains: searchTerm, mode: "insensitive" } },
-                { name_bn: { contains: searchTerm } },
-              ],
+    if (search) {
+      const searchTerm = search.trim();
+      where.OR = [
+        { title_en: { contains: searchTerm, mode: "insensitive" } },
+        { title_bn: { contains: searchTerm } },
+        { cuisine: { contains: searchTerm, mode: "insensitive" } },
+        { category: { contains: searchTerm, mode: "insensitive" } },
+        { foodCategory: { contains: searchTerm, mode: "insensitive" } },
+        {
+          ingredients: {
+            some: {
+              ingredient: {
+                OR: [
+                  { name_en: { contains: searchTerm, mode: "insensitive" } },
+                  { name_bn: { contains: searchTerm } },
+                ],
+              },
             },
           },
         },
-      },
-    ];
-  }
+      ];
+    }
 
-  if (category) where.category = category;
-  if (foodCategory) where.foodCategory = foodCategory;
+    if (category) where.category = category;
+    if (foodCategory) where.foodCategory = foodCategory;
 
-  try {
     const [recipes, total] = await Promise.all([
       prisma.recipe.findMany({
         where,
@@ -102,6 +157,7 @@ export async function getRecipes(params: {
           image: true,
           cuisine: true,
           category: true,
+          foodCategory: true,
           difficulty: true,
           prep_time: true,
           cook_time: true,
@@ -112,84 +168,79 @@ export async function getRecipes(params: {
       prisma.recipe.count({ where }),
     ]);
 
-    // Convert createdAt to string for JSON serialization
-    const recipesWithStringDates = recipes.map((recipe) => ({
-      ...recipe,
-      createdAt: recipe.createdAt.toISOString(),
-    }));
+    if (recipes.length > 0) {
+      const recipesWithStringDates = recipes.map((recipe) => ({
+        ...recipe,
+        createdAt: recipe.createdAt.toISOString(),
+      }));
 
-    // Also get 3 featured recipes if it's a search
-    let featured: any[] = [];
-    if (search || category || foodCategory) {
-      const fetched = await prisma.recipe.findMany({
-        take: 3,
-        orderBy: { createdAt: "desc" },
-        select: {
-          id: true,
-          slug: true,
-          title_en: true,
-          title_bn: true,
-          image: true,
-          cuisine: true,
-          category: true,
-          difficulty: true,
-          prep_time: true,
-          cook_time: true,
-          servings: true,
-          createdAt: true,
+      return {
+        recipes: recipesWithStringDates,
+        featured: recipesWithStringDates.slice(0, 3),
+        categoryStats: getSeedCategories(),
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages: Math.ceil(total / limit),
         },
-      });
-
-      const existingIds = new Set(recipes.map((r) => r.id));
-      featured = fetched
-        .filter((f) => !existingIds.has(f.id))
-        .map((recipe) => ({
-          ...recipe,
-          createdAt: recipe.createdAt.toISOString(),
-        }));
+      };
     }
-
-    // Compute filtered category stats using the same `where` filter so counts match the results
-    const [catGroups, foodCatGroups] = await Promise.all([
-      prisma.recipe.groupBy({ by: ["category"], where, _count: { _all: true } }),
-      prisma.recipe.groupBy({ by: ["foodCategory"], where, _count: { _all: true } }),
-    ]);
-
-    const catOut = catGroups
-      .filter((c) => c.category && String(c.category).trim() !== "")
-      .map((c) => ({
-        name: c.category!,
-        count: c._count._all,
-        type: "category" as const,
-      }))
-      .sort((a, b) => b.count - a.count);
-
-    const foodCatOut = foodCatGroups
-      .filter((c) => c.foodCategory && String(c.foodCategory).trim() !== "")
-      .map((c) => ({
-        name: c.foodCategory!,
-        count: c._count._all,
-        type: "foodCategory" as const,
-      }))
-      .sort((a, b) => b.count - a.count);
-
-    const categoryStats = [...catOut, ...foodCatOut];
-
-    return {
-      recipes: recipesWithStringDates,
-      featured,
-      categoryStats,
-      pagination: {
-        page,
-        limit,
-        total,
-        totalPages: Math.ceil(total / limit),
-      },
-    };
   } catch (error) {
-    console.error("Error fetching recipes:", error);
-    throw new Error("Failed to fetch recipes");
+    console.warn("DB query failed in getRecipes, using fallback seed dataset");
   }
+
+  // Resilient Seed Fallback (Filtering in memory)
+  let filtered = [...SEED_RECIPES];
+
+  if (search) {
+    const term = normalizeIngredient(search);
+    filtered = filtered.filter(
+      (r) =>
+        normalizeIngredient(r.title_en).includes(term) ||
+        normalizeIngredient(r.title_bn).includes(term) ||
+        normalizeIngredient(r.cuisine).includes(term) ||
+        normalizeIngredient(r.category).includes(term) ||
+        normalizeIngredient(r.foodCategory).includes(term) ||
+        r.ingredients.some(
+          (ing) =>
+            normalizeIngredient(ing.name_en).includes(term) ||
+            normalizeIngredient(ing.name_bn).includes(term)
+        )
+    );
+  }
+
+  if (category) {
+    const term = category.toLowerCase().trim();
+    filtered = filtered.filter(
+      (r) =>
+        r.category.toLowerCase() === term ||
+        r.foodCategory.toLowerCase() === term
+    );
+  }
+
+  if (foodCategory) {
+    const term = foodCategory.toLowerCase().trim();
+    filtered = filtered.filter(
+      (r) => r.foodCategory.toLowerCase() === term
+    );
+  }
+
+  const total = filtered.length;
+  const paginated = filtered.slice(skip, skip + limit);
+  const formatted = paginated.map(mapSeedRecipeToApiRecipe);
+
+  return {
+    recipes: formatted,
+    featured: formatted.slice(0, 3),
+    categoryStats: getSeedCategories(),
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit) || 1,
+    },
+  };
 }
 
 export async function getRecipeBySlug(slug: string) {
@@ -217,65 +268,19 @@ export async function getRecipeBySlug(slug: string) {
         blogContent: true,
       },
     });
-    return recipe;
-  } catch (error: any) {
-    console.error("Error fetching recipe by slug:", error);
-    // If the DB has schema drift (Prisma P2022), retry with an explicit select that avoids optional columns.
-    try {
-      if (error?.code === "P2022") {
-        const recipe = await prisma.recipe.findUnique({
-          where: { slug },
-          select: {
-            id: true,
-            slug: true,
-            title_en: true,
-            title_bn: true,
-            image: true,
-            youtube_url: true,
-            youtube_id: true,
-            cuisine: true,
-            category: true,
-            foodCategory: true,
-            difficulty: true,
-            prep_time: true,
-            cook_time: true,
-            servings: true,
-            createdAt: true,
-            updatedAt: true,
-            blogContent: true,
-            ingredients: {
-              include: {
-                ingredient: {
-                  select: {
-                    id: true,
-                    name_en: true,
-                    name_bn: true,
-                    img: true,
-                  },
-                },
-              },
-            },
-            steps: {
-              orderBy: { step_number: "asc" },
-              select: {
-                id: true,
-                recipe_id: true,
-                step_number: true,
-                instruction_en: true,
-                instruction_bn: true,
-                timestamp: true,
-              },
-            },
-          },
-        });
-        return recipe as any;
-      }
-    } catch (err2) {
-      console.error("Retry fetching recipe by slug failed:", err2);
-    }
 
-    return null;
+    if (recipe) return recipe;
+  } catch (error: any) {
+    console.warn("DB lookup failed for slug, falling back to seed recipes:", slug);
   }
+
+  // Fallback to Seed Recipes
+  const seed = getSeedRecipeBySlug(slug);
+  if (seed) {
+    return mapSeedRecipeToApiRecipe(seed);
+  }
+
+  return null;
 }
 
 export async function getYouTubeMetadata(videoId: string) {
@@ -285,7 +290,7 @@ export async function getYouTubeMetadata(videoId: string) {
         "User-Agent":
           "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
       },
-      next: { revalidate: 86400 }, // Cache for 24 hours
+      next: { revalidate: 86400 },
     });
 
     if (!response.ok) return null;
@@ -323,7 +328,6 @@ export async function getYouTubeMetadata(videoId: string) {
     }
     return null;
   } catch (error) {
-    console.error("Error fetching YouTube metadata in action:", error);
     return null;
   }
 }

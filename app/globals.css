@@ -2,8 +2,23 @@
 
 @theme {
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-bangla: "Hind Siliguri", "Inter", system-ui, sans-serif;
   --color-brand: #ef4444;
   --color-glass: rgba(255, 255, 255, 0.7);
+}
+
+.font-bangla {
+  font-family: "Hind Siliguri", "Inter", system-ui, sans-serif !important;
+}
+
+.font-english {
+  font-family: "Inter", system-ui, sans-serif !important;
+}
+
+html[lang="bn"],
+body.lang-bn,
+[data-lang="bn"] {
+  font-family: "Hind Siliguri", "Inter", system-ui, sans-serif;
 }
 
 :root {

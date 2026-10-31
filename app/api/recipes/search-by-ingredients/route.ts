@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { matchRecipesByPantry, SEED_RECIPES } from "@/data/recipesData";
 
-// Normalize string for matching (remove special chars, lowercase, trim)
 function normalizeStr(s?: string): string {
   if (!s) return "";
   const banglaDigits = "০১২৩৪৫৬৭৮৯";
@@ -22,7 +22,6 @@ function normalizeStr(s?: string): string {
   return out;
 }
 
-// Check if two ingredient strings match
 function itemMatches(a: string, b: string): boolean {
   if (!a || !b) return false;
   return a.includes(b) || b.includes(a);
@@ -42,110 +41,130 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Normalize user ingredients
-    const userIngredients = ingredients.map(normalizeStr).filter(Boolean);
+    try {
+      const userIngredients = ingredients.map(normalizeStr).filter(Boolean);
 
-    // Fetch all recipes with their ingredients (explicit select to avoid requesting missing columns)
-    const recipes = await prisma.recipe.findMany({
-      select: {
-        id: true,
-        slug: true,
-        title_en: true,
-        title_bn: true,
-        image: true,
-        cuisine: true,
-        category: true,
-        difficulty: true,
-        prep_time: true,
-        cook_time: true,
-        servings: true,
-        createdAt: true,
-        ingredients: {
-          include: {
-            ingredient: {
-              select: {
-                id: true,
-                name_en: true,
-                name_bn: true,
-                img: true,
+      const recipes = await prisma.recipe.findMany({
+        select: {
+          id: true,
+          slug: true,
+          title_en: true,
+          title_bn: true,
+          image: true,
+          cuisine: true,
+          category: true,
+          difficulty: true,
+          prep_time: true,
+          cook_time: true,
+          servings: true,
+          createdAt: true,
+          ingredients: {
+            include: {
+              ingredient: {
+                select: {
+                  id: true,
+                  name_en: true,
+                  name_bn: true,
+                  img: true,
+                },
               },
             },
           },
         },
-      },
-    });
-
-    // Calculate match scores for each recipe
-    const scoredRecipes = recipes
-      .map((recipe) => {
-        const recipeIngredients = recipe.ingredients.map((ri) => {
-          const ing = ri.ingredient;
-          return {
-            name_en: normalizeStr(ing.name_en),
-            name_bn: normalizeStr(ing.name_bn),
-          };
-        });
-
-        const totalIngredients = recipeIngredients.length || 1;
-        let matchedCount = 0;
-
-        // Count how many user ingredients match this recipe
-        for (const userIng of userIngredients) {
-          let foundMatch = false;
-          for (const recipeIng of recipeIngredients) {
-            if (
-              itemMatches(recipeIng.name_en, userIng) ||
-              itemMatches(recipeIng.name_bn, userIng)
-            ) {
-              foundMatch = true;
-              break;
-            }
-          }
-          if (foundMatch) {
-            matchedCount++;
-          }
-        }
-
-        // Calculate match percentage
-        const matchPercent = matchedCount / totalIngredients;
-        const missingCount = totalIngredients - matchedCount;
-
-        return {
-          recipe: {
-            id: recipe.id,
-            slug: recipe.slug,
-            title_en: recipe.title_en,
-            title_bn: recipe.title_bn,
-            image: recipe.image,
-            cuisine: recipe.cuisine,
-            category: recipe.category,
-            difficulty: recipe.difficulty,
-            prep_time: recipe.prep_time,
-            cook_time: recipe.cook_time,
-            servings: recipe.servings,
-            createdAt: recipe.createdAt,
-          },
-          matchPercent,
-          matchedCount,
-          totalIngredients,
-          missingCount,
-        };
-      })
-      .filter((r) => r.matchPercent > 0) // Only show recipes with at least 1 match
-      .sort((a, b) => {
-        // Sort by:
-        // 1. Complete matches first (100%)
-        if ((a.matchPercent === 1) !== (b.matchPercent === 1))
-          return a.matchPercent === 1 ? -1 : 1;
-        // 2. Higher match percentage
-        if (b.matchPercent !== a.matchPercent)
-          return b.matchPercent - a.matchPercent;
-        // 3. Fewer missing ingredients
-        if (a.missingCount !== b.missingCount)
-          return a.missingCount - b.missingCount;
-        // 4. Alphabetically by title
-        return a.recipe.title_en.localeCompare(b.recipe.title_en);
       });
+
+      if (recipes.length > 0) {
+        const scoredRecipes = recipes
+          .map((recipe) => {
+            const recipeIngredients = recipe.ingredients.map((ri) => ({
+              name_en: normalizeStr(ri.ingredient.name_en),
+              name_bn: normalizeStr(ri.ingredient.name_bn),
+            }));
+
+            const totalIngredients = recipeIngredients.length || 1;
+            let matchedCount = 0;
+
+            for (const userIng of userIngredients) {
+              for (const recipeIng of recipeIngredients) {
+                if (
+                  itemMatches(recipeIng.name_en, userIng) ||
+                  itemMatches(recipeIng.name_bn, userIng)
+                ) {
+                  matchedCount++;
+                  break;
+                }
+              }
+            }
+
+            const matchPercent = Math.min(1, matchedCount / totalIngredients);
+            const missingCount = Math.max(0, totalIngredients - matchedCount);
+
+            return {
+              recipe: {
+                id: recipe.id,
+                slug: recipe.slug,
+                title_en: recipe.title_en,
+                title_bn: recipe.title_bn,
+                image: recipe.image,
+                cuisine: recipe.cuisine,
+                category: recipe.category,
+                difficulty: recipe.difficulty,
+                prep_time: recipe.prep_time,
+                cook_time: recipe.cook_time,
+                servings: recipe.servings,
+                createdAt: recipe.createdAt,
+              },
+              matchPercent,
+              matchedCount,
+              totalIngredients,
+              missingCount,
+            };
+          })
+          .filter((r) => r.matchPercent > 0)
+          .sort((a, b) => {
+            if ((a.matchPercent === 1) !== (b.matchPercent === 1))
+              return a.matchPercent === 1 ? -1 : 1;
+            if (b.matchPercent !== a.matchPercent)
+              return b.matchPercent - a.matchPercent;
+            return a.missingCount - b.missingCount;
+          });
+
+        return NextResponse.json({
+          recipes: scoredRecipes,
+          total: scoredRecipes.length,
+          searchedIngredients: ingredients,
+        });
+      }
+    } catch (dbErr) {
+      console.warn("DB search-by-ingredients failed, using seed matcher:", dbErr);
+    }
+
+    // High quality Seed Matcher Fallback
+    const matches = matchRecipesByPantry(ingredients, SEED_RECIPES);
+    const scoredRecipes = matches.map((m) => ({
+      recipe: {
+        id: m.recipe.id,
+        slug: m.recipe.slug,
+        title_en: m.recipe.title_en,
+        title_bn: m.recipe.title_bn,
+        image: m.recipe.image,
+        cuisine: m.recipe.cuisine,
+        category: m.recipe.category,
+        difficulty: m.recipe.difficulty,
+        prep_time: m.recipe.prep_time,
+        cook_time: m.recipe.cook_time,
+        servings: m.recipe.servings,
+        createdAt: m.recipe.createdAt,
+        macros: m.recipe.macros,
+        spiceLevel: m.recipe.spiceLevel,
+      },
+      matchPercent: m.matchPercent,
+      matchedCount: m.matchedCount,
+      totalIngredients: m.totalIngredients,
+      missingCount: m.missingCount,
+      missingIngredients: m.missingIngredients.map((i) => i.name.en),
+      substitutions: m.missingSubstitutions,
+    }));
 
     return NextResponse.json({
       recipes: scoredRecipes,
@@ -153,10 +172,11 @@ export async function POST(request: NextRequest) {
       searchedIngredients: ingredients,
     });
   } catch (error) {
-    console.error("Error searching recipes by ingredients:", error);
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 }
-    );
+    console.error("Error in search-by-ingredients:", error);
+    return NextResponse.json({
+      recipes: [],
+      total: 0,
+      searchedIngredients: [],
+    });
   }
 }
