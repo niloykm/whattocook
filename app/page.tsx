@@ -1,151 +1,89 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useEffect, useMemo } from "react";
+import Navbar from "@/components/Navbar";
+import PantryFilter from "@/components/PantryFilter";
+import ModeSwitcher from "@/components/ModeSwitcher";
+import RecipeCard from "@/components/RecipeCard";
+import RecipeModal from "@/components/RecipeModal";
+import AIChefModal from "@/components/AIChefModal";
+import { RECIPES, filterAndRankRecipes, scoreRecipeByPantry } from "@/data/recipes";
+import { Recipe, DecisionMode, ScoredRecipe } from "@/types/culinary";
+import { useLanguage, toBengaliNumber } from "@/components/LanguageProvider";
 import {
-  ChefHat,
-  Search,
-  ArrowRight,
-  ClipboardList,
   Sparkles,
-  BookOpen,
+  Search,
   Filter,
+  RotateCcw,
+  ChefHat,
+  Clock,
+  ArrowRight,
+  SlidersHorizontal,
+  X,
+  CheckCircle2,
 } from "lucide-react";
-import Link from "next/link";
-import Navbar from "../components/Navbar";
-import Hero from "../components/Hero";
-import RecipeCardApi from "../components/RecipeCardApi";
-import IngredientMatchRecipeCard from "../components/IngredientMatchRecipeCard";
-import AIChefModal from "../components/AIChefModal";
-import { useLanguage, toBengaliNumber } from "../components/LanguageProvider";
-import {
-  SEED_RECIPES,
-  getSeedCategories,
-  matchRecipesByPantry,
-  normalizeIngredient,
-} from "../data/recipesData";
-import { GeneratedRecipe } from "../lib/aiChefEngine";
 
-type ApiRecipe = {
-  id: number;
-  slug: string;
-  title_en: string;
-  title_bn: string;
-  image: string;
-  cuisine: string;
-  category: string;
-  foodCategory?: string;
-  difficulty: string;
-  prep_time: number;
-  cook_time: number;
-  servings: number;
-  createdAt: string;
-  macros?: {
-    calories: number;
-    protein: number;
-    carbs: number;
-    fats: number;
-  };
-  spiceLevel?: {
-    en: string;
-    bn: string;
-  };
-  ingredients?: any[];
-  steps?: any[];
-};
+export default function HomePage() {
+  const { locale, t } = useLanguage();
 
-// Initial seed mapping to guarantee zero empty states
-const INITIAL_SEED_RECIPES: ApiRecipe[] = SEED_RECIPES.map((s) => ({
-  id: s.id,
-  slug: s.slug,
-  title_en: s.title_en,
-  title_bn: s.title_bn,
-  image: s.image,
-  cuisine: s.cuisine,
-  category: s.category,
-  foodCategory: s.foodCategory,
-  difficulty: s.difficulty,
-  prep_time: s.prep_time,
-  cook_time: s.cook_time,
-  servings: s.servings,
-  createdAt: s.createdAt,
-  macros: s.macros,
-  spiceLevel: s.spiceLevel,
-  ingredients: s.ingredients.map((ing, i) => ({
-    id: i + 1,
-    ingredient_id: i + 1,
-    quantity: String(ing.quantity),
-    unit_en: ing.unit_en,
-    unit_bn: ing.unit_bn,
-    notes_en: ing.notes?.en || null,
-    notes_bn: ing.notes?.bn || null,
-    ingredient: {
-      id: i + 1,
-      name_en: ing.name.en,
-      name_bn: ing.name.bn,
-      img: "https://www.themealdb.com/images/ingredients/Lime.png",
-    },
-  })),
-}));
+  // Mode switcher state
+  const [currentMode, setCurrentMode] = useState<DecisionMode>("pantry-match");
 
-export default function Page() {
-  const { locale, setLocale, t } = useLanguage();
+  // Pantry state persisted in localStorage
+  const [selectedPantry, setSelectedPantry] = useState<string[]>([]);
+  const [isClientLoaded, setIsClientLoaded] = useState(false);
 
-  // Recipes State initialized with Seed Recipes so page never renders empty
-  const [apiRecipes, setApiRecipes] = useState<ApiRecipe[]>(INITIAL_SEED_RECIPES);
-  const [apiRecipesLoading, setApiRecipesLoading] = useState(false);
+  // Search state
   const [searchQuery, setSearchQuery] = useState("");
-  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
   const [suggestions, setSuggestions] = useState<any[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
 
-  // Category filter state initialized with full seed categories
-  const [categoryStats, setCategoryStats] = useState(getSeedCategories());
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-
-  // Pantry State for Smart Pantry Hero Matcher
-  const [pantry, setPantry] = useState<string[]>([]);
-  const [ingredientSearchResults, setIngredientSearchResults] = useState<any[]>([]);
-  const [ingredientSearchLoading, setIngredientSearchLoading] = useState(false);
-  const [searchActivated, setSearchActivated] = useState(false);
-
-  // AI Chef Studio Modal State
+  // Modal states
+  const [activeModalRecipe, setActiveModalRecipe] = useState<Recipe | null>(null);
+  const [isRecipeModalOpen, setIsRecipeModalOpen] = useState(false);
   const [isAIChefOpen, setIsAIChefOpen] = useState(false);
-  const [aiChefIngredients, setAiChefIngredients] = useState<string[]>([]);
 
-  // Listen for global navbar event to trigger AI Chef Studio
+  // Mobile drawer state
+  const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+
+  // Load pantry from localStorage
   useEffect(() => {
-    const handleOpenAIChef = () => {
-      setAiChefIngredients(pantry.length > 0 ? pantry : ["Egg", "Chicken", "Onion", "Garlic"]);
-      setIsAIChefOpen(true);
-    };
+    try {
+      const saved = localStorage.getItem("wtc_selected_pantry");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          setSelectedPantry(parsed);
+        }
+      }
+    } catch {
+      // Ignore localStorage parse error
+    }
+    setIsClientLoaded(true);
+  }, []);
 
-    window.addEventListener("wtc_open_ai_chef", handleOpenAIChef);
-    return () => window.removeEventListener("wtc_open_ai_chef", handleOpenAIChef);
-  }, [pantry]);
-
-  // Debounce search query
+  // Save pantry to localStorage
   useEffect(() => {
-    const id = setTimeout(() => {
-      setDebouncedSearchQuery(searchQuery);
-    }, 300);
-    return () => clearTimeout(id);
-  }, [searchQuery]);
+    if (isClientLoaded) {
+      try {
+        localStorage.setItem("wtc_selected_pantry", JSON.stringify(selectedPantry));
+      } catch {}
+    }
+  }, [selectedPantry, isClientLoaded]);
 
-  // Autocomplete suggestions
+  // Autocomplete search suggestions
   useEffect(() => {
-    if (searchQuery.length < 2) {
+    if (!searchQuery.trim() || searchQuery.length < 2) {
       setSuggestions([]);
       return;
     }
-
     const q = searchQuery.toLowerCase().trim();
-    const matched = INITIAL_SEED_RECIPES.filter(
+    const matched = RECIPES.filter(
       (r) =>
         r.title_en.toLowerCase().includes(q) ||
         r.title_bn.includes(q) ||
         r.cuisine.toLowerCase().includes(q) ||
-        r.category.toLowerCase().includes(q)
+        r.tags.some((tag) => tag.toLowerCase().includes(q))
     ).slice(0, 5);
 
     setSuggestions(
@@ -158,380 +96,322 @@ export default function Page() {
     );
   }, [searchQuery]);
 
-  // Fetch API recipes when search or category changes, gracefully falling back to memory
-  useEffect(() => {
-    const fetchApiRecipes = async () => {
-      try {
-        const params = new URLSearchParams();
-        if (debouncedSearchQuery) params.append("search", debouncedSearchQuery);
-        if (selectedCategory) params.append("category", selectedCategory);
-
-        const response = await fetch(`/api/recipes?${params.toString()}`);
-        if (response.ok) {
-          const data = await response.json();
-          if (Array.isArray(data.recipes) && data.recipes.length > 0) {
-            setApiRecipes(data.recipes);
-            if (data.categoryStats && data.categoryStats.length > 0) {
-              setCategoryStats(data.categoryStats);
-            }
-            return;
-          }
-        }
-      } catch {
-        // Fallback to client-side filtering
-      }
-
-      // In-memory fallback
-      let filtered = [...INITIAL_SEED_RECIPES];
-      if (debouncedSearchQuery) {
-        const term = normalizeIngredient(debouncedSearchQuery);
-        filtered = filtered.filter(
-          (r) =>
-            normalizeIngredient(r.title_en).includes(term) ||
-            normalizeIngredient(r.title_bn).includes(term) ||
-            normalizeIngredient(r.cuisine).includes(term) ||
-            normalizeIngredient(r.category).includes(term)
-        );
-      }
-
-      if (selectedCategory) {
-        const cat = selectedCategory.toLowerCase();
-        filtered = filtered.filter(
-          (r) =>
-            r.category.toLowerCase() === cat ||
-            (r.foodCategory && r.foodCategory.toLowerCase() === cat)
-        );
-      }
-
-      setApiRecipes(filtered);
-    };
-
-    fetchApiRecipes();
-  }, [debouncedSearchQuery, selectedCategory]);
-
-  // Pantry Management
-  const addPantryItem = (raw: string) => {
-    const trimmed = raw.trim();
+  // Handle pantry chip toggling
+  const handleTogglePantryItem = (item: string) => {
+    const trimmed = item.trim();
     if (!trimmed) return;
-    if (pantry.map((p) => p.toLowerCase()).includes(trimmed.toLowerCase())) return;
-    setPantry((prev) => [...prev, trimmed]);
+    setSelectedPantry((prev) => {
+      const exists = prev.some((p) => p.toLowerCase() === trimmed.toLowerCase());
+      if (exists) {
+        return prev.filter((p) => p.toLowerCase() !== trimmed.toLowerCase());
+      } else {
+        return [...prev, trimmed];
+      }
+    });
   };
 
-  const removePantryItem = (idx: number) => {
-    setPantry((prev) => prev.filter((_, i) => i !== idx));
+  const handleClearPantry = () => {
+    setSelectedPantry([]);
   };
 
-  const clearPantry = () => {
-    setPantry([]);
-    setIngredientSearchResults([]);
-    setSearchActivated(false);
-  };
+  // Filter and dynamic ranking
+  const filteredScoredRecipes = useMemo(() => {
+    return filterAndRankRecipes(RECIPES, {
+      mode: currentMode,
+      searchQuery,
+      selectedPantry,
+    });
+  }, [currentMode, searchQuery, selectedPantry]);
 
-  // Find recipes by ingredients
-  const handleFind = () => {
-    if (pantry.length === 0) return;
-    setSearchActivated(true);
-    setIngredientSearchLoading(true);
-
-    const matches = matchRecipesByPantry(pantry, SEED_RECIPES);
-    const scored = matches.map((m) => ({
-      recipe: {
-        id: m.recipe.id,
-        slug: m.recipe.slug,
-        title_en: m.recipe.title_en,
-        title_bn: m.recipe.title_bn,
-        image: m.recipe.image,
-        cuisine: m.recipe.cuisine,
-        category: m.recipe.category,
-        difficulty: m.recipe.difficulty,
-        prep_time: m.recipe.prep_time,
-        cook_time: m.recipe.cook_time,
-        servings: m.recipe.servings,
-        createdAt: m.recipe.createdAt,
-        macros: m.recipe.macros,
-      },
-      matchPercent: m.matchPercent,
-      matchedCount: m.matchedCount,
-      totalIngredients: m.totalIngredients,
-      missingCount: m.missingCount,
-      missingIngredients: m.missingIngredients,
-      substitutions: m.missingSubstitutions,
-    }));
-
-    setIngredientSearchResults(scored);
-    setIngredientSearchLoading(false);
-
-    setTimeout(() => {
-      const el = document.getElementById("results-section");
-      if (el) el.scrollIntoView({ behavior: "smooth" });
-    }, 100);
-  };
-
-  const handleOpenAIChef = (ingredientsToPass: string[]) => {
-    setAiChefIngredients(ingredientsToPass.length > 0 ? ingredientsToPass : pantry);
-    setIsAIChefOpen(true);
-  };
-
-  const handleSearchEnter = () => {
-    setDebouncedSearchQuery(searchQuery);
-    setTimeout(() => {
-      const el = document.getElementById("recipes-section");
-      if (el) el.scrollIntoView({ behavior: "smooth" });
-    }, 100);
+  // Open recipe modal
+  const handleCookThis = (recipe: Recipe) => {
+    setActiveModalRecipe(recipe);
+    setIsRecipeModalOpen(true);
   };
 
   return (
-    <div className="min-h-screen selection:bg-red-100 selection:text-red-600 bg-[#fafafa] font-bangla">
-      {/* Unified Global Navbar */}
+    <div className="min-h-screen bg-stone-50 dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-bangla transition-colors">
+      {/* Global Navbar */}
       <Navbar
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         suggestions={suggestions}
         showSuggestions={showSuggestions}
         setShowSuggestions={setShowSuggestions}
-        handleSearchEnter={handleSearchEnter}
+        handleSearchEnter={() => {
+          const el = document.getElementById("recipes-grid");
+          if (el) el.scrollIntoView({ behavior: "smooth" });
+        }}
         onSelectSuggestion={(s) => {
-          window.location.href = `/recipes/${s.slug}`;
+          const found = RECIPES.find((r) => r.slug === s.slug);
+          if (found) {
+            handleCookThis(found);
+          } else {
+            window.location.href = `/recipes/${s.slug}`;
+          }
         }}
-        onOpenAIChef={() => handleOpenAIChef(pantry)}
+        onOpenAIChef={() => setIsAIChefOpen(true)}
       />
 
-      {/* Hero Section with Interactive Smart Pantry */}
-      <Hero
-        pantry={pantry}
-        onAdd={addPantryItem}
-        onRemove={removePantryItem}
-        onClear={clearPantry}
-        onFind={handleFind}
-        onOpenAIChef={handleOpenAIChef}
-        onSelectRecipe={(slug) => {
-          window.location.href = `/recipes/${slug}`;
-        }}
-        totalRecipes={24}
-      />
-
-      {/* AI Chef Trigger Banner */}
-      <div className="max-w-5xl mx-auto px-4 mb-10">
-        <div className="bg-gradient-to-r from-red-600 via-orange-600 to-amber-600 rounded-3xl p-5 sm:p-7 text-white shadow-xl shadow-red-500/15 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div className="space-y-1 text-center md:text-left">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-black uppercase tracking-wider">
-              <Sparkles size={13} className="text-yellow-200 animate-spin" />
-              <span>{t("Custom Culinary AI Generator", "কাস্টম এআই শেফ জেনারেটর")}</span>
+      {/* Main Container */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        {/* Above-the-Fold Sharp Utility Value Proposition */}
+        <section className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-lg p-5 sm:p-7 shadow-xs">
+          <div className="max-w-3xl space-y-2">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold uppercase tracking-wider bg-orange-50 dark:bg-orange-950/40 text-orange-700 dark:text-orange-400 border border-orange-200 dark:border-orange-900/60">
+              <ChefHat size={13} className="text-orange-600" />
+              <span>{t("Pantry-First Decision Engine", "প্যান্ট্রি-ফার্স্ট রেসিপি ডিসিশন")}</span>
             </div>
-            <h3 className="text-xl sm:text-2xl font-black tracking-tight">
-              {t("Have specific dietary goals or ingredients?", "নির্দিষ্ট ডায়েট বা উপকরণ দিয়ে রেসিপি বানাতে চান?")}
-            </h3>
-            <p className="text-xs sm:text-sm text-red-100 font-medium">
+
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-stone-900 dark:text-stone-50">
               {t(
-                "Generate a chef-crafted meal with exact macros, ingredient substitutions, and step-by-step kitchen timers.",
-                "তাৎক্ষণিক পুষ্টির হিসাব, বিকল্প উপকরণ এবং রান্নার টাইমারসহ কাস্টম রেসিপি পান।"
+                "Instant Meal Ideas From Ingredients Already in Your Pantry",
+                "রান্নাঘরে থাকা উপকরণ দিয়েই তাৎক্ষণিক খাবারের সঠিক সিদ্ধান্ত"
+              )}
+            </h1>
+
+            <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+              {t(
+                "No vague quizzes or endless browsing. Tap what you have in your fridge or kitchen right now to instantly unlock cookable recipes with exact match scores.",
+                "কোনো জটিল কুইজ বা অহেতুক স্ক্রলিং নয়। আপনার রান্নাঘরে যে উপকরণগুলো এই মুহূর্তে আছে তাতে ট্যাপ করুন — সাথে সাথে দেখুন কোন খাবারগুলো এখনই রান্না করা সম্ভব।"
               )}
             </p>
           </div>
 
+          {/* Frictionless Mode Switcher */}
+          <div className="mt-5 pt-5 border-t border-stone-200 dark:border-stone-800">
+            <ModeSwitcher
+              currentMode={currentMode}
+              onSelectMode={(mode) => setCurrentMode(mode)}
+            />
+          </div>
+        </section>
+
+        {/* Mobile Pantry Filter Quick Trigger Bar */}
+        <div className="lg:hidden flex items-center justify-between p-3 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-lg shadow-xs">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
+            <span className="text-xs font-semibold text-stone-800 dark:text-stone-200">
+              {selectedPantry.length > 0
+                ? `${selectedPantry.length} ${t("items in pantry", "উপকরণ যুক্ত")}`
+                : t("Kitchen items unselected", "কোনো উপকরণ যুক্ত নেই")}
+            </span>
+          </div>
+
           <button
-            onClick={() => handleOpenAIChef(pantry)}
-            className="px-6 py-3.5 rounded-2xl bg-white text-slate-900 hover:bg-yellow-50 font-black text-xs sm:text-sm shadow-lg hover:shadow-xl transition-all flex items-center gap-2 shrink-0 active:scale-95"
+            type="button"
+            onClick={() => setIsMobileFilterOpen(true)}
+            className="px-3 py-1.5 rounded-md text-xs font-medium bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 flex items-center gap-1.5"
           >
-            <Sparkles size={16} className="text-orange-600" />
-            <span>{t("Launch AI Chef Studio", "এআই শেফ চালু করুন")}</span>
-            <ArrowRight size={14} />
+            <SlidersHorizontal size={13} />
+            <span>{t("Select Pantry Items", "উপকরণ বাছাই")}</span>
           </button>
         </div>
-      </div>
 
-      <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pb-24">
-        {/* Ingredient Match Results Section (When user clicks Find My Recipes) */}
-        {searchActivated && (
-          <section id="results-section" className="mb-14 scroll-mt-24">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-2 border-b border-slate-200 pb-4">
+        {/* Mobile Filter Drawer Modal */}
+        {isMobileFilterOpen && (
+          <div className="fixed inset-0 z-50 bg-stone-950/70 backdrop-blur-xs flex flex-col justify-end lg:hidden">
+            <div className="bg-white dark:bg-stone-900 rounded-t-xl border-t border-stone-200 dark:border-stone-800 max-h-[85vh] overflow-y-auto p-4 space-y-4 shadow-2xl animate-in">
+              <div className="flex items-center justify-between pb-2 border-b border-stone-200 dark:border-stone-800">
+                <span className="text-sm font-bold text-stone-900 dark:text-stone-100">
+                  {t("Select Kitchen Ingredients", "রান্নাঘরের উপকরণ")}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsMobileFilterOpen(false)}
+                  className="p-1 rounded-md text-stone-500 hover:text-stone-900"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <PantryFilter
+                selectedPantry={selectedPantry}
+                onToggleIngredient={handleTogglePantryItem}
+                onClearPantry={handleClearPantry}
+                matchCount={filteredScoredRecipes.length}
+              />
+
+              <button
+                type="button"
+                onClick={() => setIsMobileFilterOpen(false)}
+                className="w-full py-2.5 rounded-md bg-orange-600 text-white text-xs font-semibold flex items-center justify-center gap-2"
+              >
+                <span>{t("Apply & View Recipes", "রেসিপি দেখুন")}</span>
+                <span>({filteredScoredRecipes.length})</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Workstation Split Layout (Sticky Left Filter on Desktop, Dense Grid on Right) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left Column: Desktop Sticky Pantry Filter Workstation */}
+          <aside className="hidden lg:block lg:col-span-4 sticky top-20">
+            <PantryFilter
+              selectedPantry={selectedPantry}
+              onToggleIngredient={handleTogglePantryItem}
+              onClearPantry={handleClearPantry}
+              matchCount={filteredScoredRecipes.length}
+            />
+
+            {/* AI Generator Teaser Card */}
+            <div className="mt-4 p-4 rounded-lg bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-stone-800 dark:text-stone-200">
+                <Sparkles size={13} className="text-orange-600" />
+                <span>{t("Custom Dish Generator", "কাস্টম রেসিপি বানান")}</span>
+              </div>
+              <p className="text-[11px] text-stone-500 dark:text-stone-400 leading-relaxed">
+                {t(
+                  "Have unusual ingredients or specific diet rules? Ask our AI Chef to formulate an exact recipe with timers and macro breakdown.",
+                  "ভিন্ন কোনো উপকরণ বা নির্দিষ্ট ডায়েটের খাবার চান? এআই শেফ দিয়ে তাৎক্ষণিক তৈরি করুন।"
+                )}
+              </p>
+              <button
+                type="button"
+                onClick={() => setIsAIChefOpen(true)}
+                className="w-full py-1.5 px-3 rounded-md bg-stone-900 hover:bg-stone-800 text-white dark:bg-stone-100 dark:text-stone-900 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <span>{t("Open AI Chef Studio", "এআই শেফ স্টুডিও")}</span>
+                <ArrowRight size={12} />
+              </button>
+            </div>
+          </aside>
+
+          {/* Right Column: High-Density Recipe Stream */}
+          <main id="recipes-grid" className="lg:col-span-8 space-y-4">
+            {/* Header Control Bar */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2 border-b border-stone-200 dark:border-stone-800">
               <div>
-                <h2 className="text-2xl sm:text-3xl font-black text-slate-900">
-                  {t("Pantry Match Results", "আপনার উপকরণের সাথে মেলা রেসিপি")}
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1">
-                  {locale === "bn"
-                    ? `${toBengaliNumber(ingredientSearchResults.length)}টি রেসিপিতে আপনার উপকরণের মিল পাওয়া গেছে`
-                    : `Found ${ingredientSearchResults.length} recipes ranked by ingredient match percentage`}
+                <div className="flex items-center gap-2">
+                  <h2 className="text-base sm:text-lg font-bold tracking-tight text-stone-900 dark:text-stone-100">
+                    {currentMode === "pantry-match"
+                      ? selectedPantry.length > 0
+                        ? t("Pantry Match Recommendations", "প্যান্ট্রি উপকরণের সেরা ম্যাচ")
+                        : t("All Everyday Recipes", "সব দৈনন্দিন রেসিপি")
+                      : currentMode === "quick-20"
+                      ? t("Fast Dinners (Under 20 Mins)", "২০ মিনিটের দ্রুত রান্না")
+                      : currentMode === "one-pot"
+                      ? t("One-Pot & Minimal Dish Meals", "ওয়ান-পট পরিচ্ছন্ন রান্না")
+                      : currentMode === "comfort-desi"
+                      ? t("Desi Comfort Classics", "চিরায়ত দেশীয় রান্না")
+                      : t("High Protein Fuel Meals", "উচ্চ প্রোটিন পুষ্টিকর খাবার")}
+                  </h2>
+                </div>
+
+                <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                  {selectedPantry.length > 0 ? (
+                    locale === "bn" ? (
+                      <span>
+                        উপকরণ মিল অনুযায়ী সাজানো — মোট{" "}
+                        <strong className="text-stone-800 dark:text-stone-200 font-mono">
+                          {toBengaliNumber(filteredScoredRecipes.length)}
+                        </strong>
+                        টি রেসিপি
+                      </span>
+                    ) : (
+                      <span>
+                        Ranked by pantry overlap —{" "}
+                        <strong className="text-stone-800 dark:text-stone-200 font-mono">
+                          {filteredScoredRecipes.length}
+                        </strong>{" "}
+                        meals found
+                      </span>
+                    )
+                  ) : (
+                    <span>
+                      {locale === "bn"
+                        ? `মোট ${toBengaliNumber(filteredScoredRecipes.length)}টি মানসম্মত রেসিপি প্রদর্শিত হচ্ছে`
+                        : `Showing ${filteredScoredRecipes.length} chef-crafted dishes`}
+                    </span>
+                  )}
                 </p>
               </div>
 
-              <button
-                onClick={() => handleOpenAIChef(pantry)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-50 text-orange-700 hover:bg-orange-100 font-bold text-xs border border-orange-200 transition-all self-start sm:self-auto"
-              >
-                <Sparkles size={14} />
-                <span>{t("✨ Invent New with AI", "✨ এআই দিয়ে নতুন বানান")}</span>
-              </button>
+              {/* Reset or Clear Filters pill if active */}
+              {(selectedPantry.length > 0 || searchQuery || currentMode !== "pantry-match") && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedPantry([]);
+                    setSearchQuery("");
+                    setCurrentMode("pantry-match");
+                  }}
+                  className="self-start sm:self-auto inline-flex items-center gap-1 text-xs text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 font-medium py-1 px-2 rounded hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+                >
+                  <RotateCcw size={12} />
+                  <span>{t("Reset all filters", "সব ফিল্টার মুছুন")}</span>
+                </button>
+              )}
             </div>
 
-            {ingredientSearchResults.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-                {ingredientSearchResults.map((result) => (
-                  <IngredientMatchRecipeCard
-                    key={result.recipe.id}
-                    recipe={result.recipe}
-                    matchPercent={result.matchPercent}
-                    matchedCount={result.matchedCount}
-                    totalIngredients={result.totalIngredients}
-                    missingCount={result.missingCount}
-                    locale={locale}
+            {/* Recipe Grid (1 col mobile, 2 col tablet, 3 col desktop) */}
+            {filteredScoredRecipes.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                {filteredScoredRecipes.map((item, idx) => (
+                  <RecipeCard
+                    key={item.recipe.id}
+                    recipe={item.recipe}
+                    matchPercent={item.matchPercent}
+                    matchedCount={item.matchedCount}
+                    totalIngredients={item.totalIngredients}
+                    missingIngredients={item.missingIngredients}
+                    onCookThis={handleCookThis}
+                    priority={idx < 4}
                   />
                 ))}
               </div>
             ) : (
-              <div className="text-center py-16 bg-white rounded-3xl border border-dashed border-slate-200 p-6">
-                <ChefHat size={40} className="mx-auto text-slate-300 mb-3" />
-                <h3 className="text-lg font-black text-slate-800">
-                  {t("No exact recipe match found", "কোনো হুবহু মিল পাওয়া যায়নি")}
+              /* High-utility empty state */
+              <div className="text-center py-16 px-4 bg-white dark:bg-stone-900 border border-dashed border-stone-300 dark:border-stone-800 rounded-lg">
+                <ChefHat size={36} className="mx-auto text-stone-400 mb-3" />
+                <h3 className="text-base font-bold text-stone-800 dark:text-stone-200">
+                  {t("No exact recipe matches this combination", "এই সংমিশ্রণে হুবহু রেসিপি পাওয়া যায়নি")}
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mt-1 mb-5">
+                <p className="text-xs text-stone-500 max-w-sm mx-auto mt-1 mb-5">
                   {t(
-                    "Try adding common items like Onion, Egg, Garlic, or ask our AI Chef to invent a custom recipe!",
-                    "পেঁয়াজ, ডিম বা রসুনের মতো সাধারণ উপকরণ যোগ করুন অথবা এআই শেফকে নতুন রেসিপি তৈরি করতে বলুন!"
+                    "Try unchecking one ingredient or launch our AI Recipe Studio to create a customized dish with what you have.",
+                    "একটি উপকরণ কমিয়ে দেখুন অথবা আপনার হাতের কাছে থাকা উপকরণগুলো দিয়ে এআই শেফকে কাস্টম রেসিপি বানাতে বলুন।"
                   )}
                 </p>
-                <button
-                  onClick={() => handleOpenAIChef(pantry)}
-                  className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-md transition-all"
-                >
-                  {t("✨ Ask AI Chef to Invent a Recipe", "✨ এআই শেফ দিয়ে রেসিপি বানান")}
-                </button>
+                <div className="flex items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleClearPantry}
+                    className="px-3.5 py-2 rounded-md bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 text-xs font-medium transition-colors"
+                  >
+                    {t("Clear Pantry", "উপকরণ মুছুন")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsAIChefOpen(true)}
+                    className="px-4 py-2 rounded-md bg-orange-600 hover:bg-orange-500 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs"
+                  >
+                    <Sparkles size={13} />
+                    <span>{t("Generate Custom with AI", "এআই দিয়ে বানান")}</span>
+                  </button>
+                </div>
               </div>
             )}
-          </section>
-        )}
+          </main>
+        </div>
+      </div>
 
-        {/* Featured Recipes Section */}
-        <section id="recipes-section" className="scroll-mt-24">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-8 gap-4">
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <span className="w-2.5 h-2.5 rounded-full bg-red-600" />
-                <span className="text-xs font-black uppercase tracking-wider text-red-600">
-                  {t("Curated Collection", "কিউরেটেড কালেকশন")}
-                </span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900">
-                {t("Featured Regional & Global Recipes", "নির্বাচিত দেশি ও বিদেশি রেসিপি")}
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-600 font-medium mt-1">
-                {t(
-                  "Explore 16+ authentic dishes with dynamic servings scaler, cooking timers & macros.",
-                  "১৬+ খাঁটি দেশি ও বৈশ্বিক খাবার আবিষ্কার করুন সম্পূর্ণ উপকরণ ও রান্নার টাইমারসহ।"
-                )}
-              </p>
-            </div>
+      {/* Interactive Recipe Modal (Serving Scaler, Ingredients Checklist, Cooking Mode Trigger) */}
+      <RecipeModal
+        recipe={activeModalRecipe}
+        isOpen={isRecipeModalOpen}
+        onClose={() => setIsRecipeModalOpen(false)}
+      />
 
-            {/* Category Filter: Desktop Pills + Mobile <select> */}
-            <div className="flex items-center gap-2 w-full lg:w-auto">
-              {/* Desktop Filter Pills */}
-              <div className="hidden sm:flex gap-1.5 overflow-x-auto pb-1 max-w-xl scrollbar-hidden">
-                <button
-                  type="button"
-                  onClick={() => setSelectedCategory(null)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 ${
-                    selectedCategory === null
-                      ? "bg-slate-900 text-white shadow-md"
-                      : "bg-white text-slate-600 border border-slate-200 hover:border-red-200 hover:text-red-600"
-                  }`}
-                >
-                  {t("All", "সব")}
-                </button>
-
-                {categoryStats.map((cat) => (
-                  <button
-                    key={cat.name}
-                    type="button"
-                    onClick={() => setSelectedCategory(cat.name)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 ${
-                      selectedCategory === cat.name
-                        ? "bg-red-600 text-white shadow-md"
-                        : "bg-white text-slate-600 border border-slate-200 hover:border-red-200 hover:text-red-600"
-                    }`}
-                  >
-                    <span>{cat.name}</span>
-                    <span
-                      className={`px-1.5 py-0.2 rounded-md text-[10px] ${
-                        selectedCategory === cat.name ? "bg-white/20" : "bg-slate-100"
-                      }`}
-                    >
-                      {locale === "bn" ? toBengaliNumber(cat.count) : cat.count}
-                    </span>
-                  </button>
-                ))}
-              </div>
-
-              {/* Mobile <select> Filter - Always fully populated! */}
-              <div className="sm:hidden w-full">
-                <select
-                  value={selectedCategory ?? ""}
-                  onChange={(e) => setSelectedCategory(e.target.value || null)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800 shadow-xs outline-none focus:border-red-500"
-                >
-                  <option value="">{t("All Categories", "সকল ক্যাটাগরি")}</option>
-                  {categoryStats.map((cat) => (
-                    <option key={cat.name} value={cat.name}>
-                      {cat.name} ({locale === "bn" ? toBengaliNumber(cat.count) : cat.count})
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          </div>
-
-          {/* Recipe Grid - Zero Empty State Guaranteed */}
-          {apiRecipes.length > 0 ? (
-            <motion.div
-              layout
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
-            >
-              {apiRecipes.map((recipe) => (
-                <RecipeCardApi key={recipe.id} recipe={recipe} locale={locale} />
-              ))}
-            </motion.div>
-          ) : (
-            <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-slate-200 p-6">
-              <Search size={44} className="mx-auto text-slate-300 mb-3" />
-              <h3 className="text-lg font-black text-slate-800">
-                {t("No recipes match your filter", "কোনো রেসিপি পাওয়া যায়নি")}
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-500 mt-1 mb-4">
-                {t("Try clearing your search or category filter", "ফিল্টার রিসেট করে আবার চেষ্টা করুন")}
-              </p>
-              <button
-                onClick={() => {
-                  setSelectedCategory(null);
-                  setSearchQuery("");
-                }}
-                className="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs"
-              >
-                {t("Reset Filters", "ফিল্টার রিসেট")}
-              </button>
-            </div>
-          )}
-
-          {/* See All Recipes Button */}
-          <div className="mt-12 text-center">
-            <Link
-              href="/recipes"
-              className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200/90 text-slate-800 font-extrabold text-xs sm:text-sm shadow-md hover:shadow-xl transition-all active:scale-95"
-            >
-              <BookOpen size={16} className="text-red-600" />
-              <span>{t("Explore Full Recipe Catalog", "সম্পূর্ণ রেসিপি ক্যাটালগ দেখুন")}</span>
-              <ArrowRight size={14} />
-            </Link>
-          </div>
-        </section>
-      </main>
-
-      {/* Interactive AI Chef Studio Modal */}
+      {/* AI Chef Studio Modal */}
       <AIChefModal
         isOpen={isAIChefOpen}
         onClose={() => setIsAIChefOpen(false)}
-        initialIngredients={aiChefIngredients}
+        initialIngredients={selectedPantry.length > 0 ? selectedPantry : ["Egg", "Chicken", "Onion"]}
+        onRecipeSaved={() => {
+          setIsAIChefOpen(false);
+        }}
       />
     </div>
   );

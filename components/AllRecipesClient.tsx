@@ -202,18 +202,18 @@ export default function AllRecipesClient({
 
       <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-8 sm:py-12">
         {/* Header with Title & AI Chef Shortcut */}
-        <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 sm:mb-10">
+        <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 pb-5 border-b border-stone-200 dark:border-stone-800">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-100 text-red-700 text-xs font-black uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 text-xs font-semibold uppercase tracking-wider mb-2 font-mono border border-stone-200 dark:border-stone-700">
               <BookOpen size={13} />
-              <span>{t("Complete Recipe Catalog", "সম্পূর্ণ রেসিপি ভাণ্ডার")}</span>
+              <span>{t("Recipe Catalog", "রেসিপি ক্যাটালগ")}</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-stone-100 tracking-tight">
               {t("Explore All Recipes", "সব রেসিপি অন্বেষণ করুন")}
             </h1>
-            <p className="text-sm sm:text-base text-slate-600 font-medium mt-1">
+            <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 mt-1">
               {t(
-                "Filter by cuisine, dietary goal, or prep time with complete nutrition macros and step timers.",
+                "Filter by category, dietary goal, or prep time with complete nutrition macros and step timers.",
                 "কুইজিন, ডায়েট ও রান্নার সময় অনুযায়ী ব্রাউজ করুন পুষ্টিমান ও টাইমারসহ।"
               )}
             </p>
@@ -221,10 +221,10 @@ export default function AllRecipesClient({
 
           <button
             onClick={() => setIsAIChefOpen(true)}
-            className="px-5 py-3 rounded-2xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-black text-xs sm:text-sm shadow-md hover:shadow-xl transition-all flex items-center gap-2 self-start md:self-auto active:scale-95"
+            className="px-4 py-2 rounded-md bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-white text-white dark:text-stone-900 font-semibold text-xs shadow-xs transition-all flex items-center gap-1.5 self-start md:self-auto active:scale-95"
           >
-            <Sparkles size={16} className="text-yellow-200 animate-pulse" />
-            <span>{t("✨ Launch AI Chef Studio", "✨ এআই শেফ চালু করুন")}</span>
+            <Sparkles size={14} className="text-orange-500" />
+            <span>{t("AI Chef Studio", "এআই শেফ স্টুডিও")}</span>
           </button>
         </header>
 
@@ -244,25 +244,25 @@ export default function AllRecipesClient({
 
           {/* Active filter summary & clear button */}
           {(selectedCategory || debouncedSearchQuery) && (
-            <div className="flex items-center justify-between bg-white px-4 py-2.5 rounded-2xl border border-slate-200 shadow-2xs">
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
+            <div className="flex items-center justify-between bg-white dark:bg-stone-900 px-3.5 py-2 rounded-md border border-stone-200 dark:border-stone-800 shadow-2xs text-xs">
+              <div className="flex items-center gap-2 font-medium text-stone-700 dark:text-stone-300">
                 <span>{t("Active filter:", "সক্রিয় ফিল্টার:")}</span>
                 {selectedCategory && (
-                  <span className="px-2.5 py-0.5 rounded-lg bg-red-50 text-red-700 border border-red-200">
+                  <span className="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 border border-stone-300 dark:border-stone-700 font-mono text-[11px]">
                     {selectedCategory}
                   </span>
                 )}
                 {debouncedSearchQuery && (
-                  <span className="px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-800">
+                  <span className="px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 font-mono text-[11px]">
                     &quot;{debouncedSearchQuery}&quot;
                   </span>
                 )}
               </div>
               <button
                 onClick={clearFilters}
-                className="text-xs font-bold text-red-600 hover:text-red-700 flex items-center gap-1"
+                className="text-xs font-semibold text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 flex items-center gap-1"
               >
-                <X size={14} />
+                <X size={13} />
                 <span>{t("Clear", "মুছুন")}</span>
               </button>
             </div>

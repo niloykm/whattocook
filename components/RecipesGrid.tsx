@@ -35,16 +35,16 @@ export default function RecipesGrid({
 }: RecipesGridProps) {
   if (loading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {[...Array(6)].map((_, i) => (
           <div
             key={i}
-            className="bg-white rounded-2xl overflow-hidden shadow-md border border-slate-100/80 animate-pulse"
+            className="bg-white dark:bg-stone-900 rounded-lg overflow-hidden border border-stone-200 dark:border-stone-800 animate-pulse"
           >
-            <div className="aspect-4/3 bg-linear-to-br from-slate-100 to-slate-200" />
-            <div className="p-6 space-y-3">
-              <div className="h-4 bg-slate-200 rounded w-3/4" />
-              <div className="h-4 bg-slate-200 rounded w-1/2" />
+            <div className="aspect-[16/10] bg-stone-200 dark:bg-stone-800" />
+            <div className="p-4 space-y-2.5">
+              <div className="h-4 bg-stone-200 dark:bg-stone-800 rounded w-3/4" />
+              <div className="h-3 bg-stone-200 dark:bg-stone-800 rounded w-1/2" />
             </div>
           </div>
         ))}
@@ -54,20 +54,17 @@ export default function RecipesGrid({
 
   if (recipes.length === 0) {
     return (
-      <div className="text-center py-24 bg-white/60 backdrop-blur-sm rounded-3xl border border-slate-100/80 shadow-sm">
-        <div className="w-20 h-20 bg-linear-to-br from-red-100 to-orange-100 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-sm">
-          <Search
-            size={40}
-            className="text-red-600"
-          />
+      <div className="text-center py-16 bg-white dark:bg-stone-900 rounded-lg border border-stone-200 dark:border-stone-800">
+        <div className="w-12 h-12 bg-stone-100 dark:bg-stone-800 rounded-md flex items-center justify-center mx-auto mb-3">
+          <Search size={22} className="text-stone-400" />
         </div>
-        <h3 className="text-2xl font-black text-slate-900 mb-2">
+        <h3 className="text-base font-semibold text-stone-900 dark:text-stone-100 mb-1">
           {locale === "en" ? "No recipes found" : "কোনো রেসিপি পাওয়া যায়নি"}
         </h3>
-        <p className="text-slate-600 font-medium">
+        <p className="text-xs text-stone-500 font-medium">
           {locale === "en"
-            ? "Try searching with different keywords"
-            : "ভিন্ন কীওয়ার্ড দিয়ে খুঁজে দেখুন"}
+            ? "Try searching with different ingredients or keywords"
+            : "ভিন্ন কীওয়ার্ড বা উপকরণ দিয়ে খুঁজে দেখুন"}
         </p>
       </div>
     );
@@ -77,15 +74,15 @@ export default function RecipesGrid({
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.3 }}
-      className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8"
+      transition={{ duration: 0.2 }}
+      className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
     >
       {recipes.map((recipe, index) => (
         <motion.div
           key={recipe.id}
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: index * 0.05 }}
+          transition={{ duration: 0.2, delay: index * 0.03 }}
         >
           <RecipeCardApi recipe={recipe} locale={locale} priority={index < 3} />
         </motion.div>
