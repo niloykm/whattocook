@@ -67,7 +67,7 @@ function normalizeImageUrl(img: string | null) {
 }
 
 export async function POST(req: NextRequest) {
-  if (!checkAdminAuth(req)) return unauthorizedResponse();
+  if (!(await checkAdminAuth(req))) return unauthorizedResponse();
 
   const { fix } = (await req.json().catch(() => ({}))) as { fix?: boolean };
 

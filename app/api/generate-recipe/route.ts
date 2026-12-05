@@ -1,20 +1,56 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { synthesizeRecipe, GeneratedRecipe } from "@/lib/aiChefEngine";
+import { getClientIp, rateLimit, tooManyRequests } from "@/lib/rateLimit";
 
 export const maxDuration = 30;
 
 export async function POST(request: NextRequest) {
-  try {
-    const body = await request.json();
-    const { ingredients = [], diet = "High Protein", language = "en", servings = 2 } = body;
+  const ip = getClientIp(request);
+  const rl = rateLimit(`gen:${ip}`, 10, 60_000);
+  if (!rl.ok) return tooManyRequests(rl.retryAfterSec);
 
-    if (!Array.isArray(ingredients) || ingredients.length === 0) {
+  try {
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    }
+
+    const rawIngredients = (body as any).ingredients;
+    if (!Array.isArray(rawIngredients) || rawIngredients.length === 0 || rawIngredients.length > 30) {
       return NextResponse.json(
-        { error: "Please provide at least one ingredient" },
+        { error: "Please provide between 1 and 30 ingredients" },
         { status: 400 }
       );
     }
+    const ingredients: string[] = [];
+    for (const item of rawIngredients) {
+      if (typeof item !== "string") {
+        return NextResponse.json({ error: "Each ingredient must be a string" }, { status: 400 });
+      }
+      const trimmed = item.trim();
+      if (!trimmed || trimmed.length > 60) {
+        return NextResponse.json({ error: "Ingredient must be 1 to 60 characters" }, { status: 400 });
+      }
+      ingredients.push(trimmed);
+    }
+
+    const rawDiet = (body as any).diet;
+    if (rawDiet !== undefined && (typeof rawDiet !== "string" || rawDiet.length > 40)) {
+      return NextResponse.json({ error: "Invalid diet" }, { status: 400 });
+    }
+    const diet = typeof rawDiet === "string" && rawDiet.trim() ? rawDiet.trim() : "High Protein";
+
+    const rawLang = (body as any).language;
+    if (rawLang !== undefined && rawLang !== "en" && rawLang !== "bn") {
+      return NextResponse.json({ error: "Invalid language" }, { status: 400 });
+    }
+    const language = rawLang === "bn" ? "bn" : "en";
+
+    const rawServings = Number((body as any).servings ?? 2);
+    const servings = Number.isFinite(rawServings)
+      ? Math.min(12, Math.max(1, Math.round(rawServings)))
+      : 2;
 
     // Try Gemini if API key is present
     const apiKey = process.env.GEMINI_API_KEY;

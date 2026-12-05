@@ -1,23 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { getUserIdFromRequest } from "@/lib/userAuth";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-
-async function getUserIdFromAuth(req: NextRequest) {
-  const auth = req.headers.get("authorization");
-  if (!auth || !SUPABASE_URL) return null;
-  try {
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-      headers: { Authorization: auth },
-    });
-    if (!res.ok) return null;
-    const json = await res.json();
-    return json?.id || null;
-  } catch (e) {
-    console.warn("Failed to validate supabase token:", e);
-    return null;
-  }
-}
 
 function ensureSupabaseConfigured() {
   if (!SUPABASE_URL) {
@@ -35,7 +20,7 @@ export async function GET(req: NextRequest) {
     const missing = ensureSupabaseConfigured();
     if (missing) return missing;
 
-    const userId = await getUserIdFromAuth(req);
+    const userId = await getUserIdFromRequest(req);
     if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const favs = await prisma.favorite.findMany({ where: { userId }, select: { recipeId: true, createdAt: true } });
@@ -52,7 +37,7 @@ export async function POST(req: NextRequest) {
     const missing = ensureSupabaseConfigured();
     if (missing) return missing;
 
-    const userId = await getUserIdFromAuth(req);
+    const userId = await getUserIdFromRequest(req);
     if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const body = await req.json();
@@ -79,7 +64,7 @@ export async function DELETE(req: NextRequest) {
     const missing = ensureSupabaseConfigured();
     if (missing) return missing;
 
-    const userId = await getUserIdFromAuth(req);
+    const userId = await getUserIdFromRequest(req);
     if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const body = await req.json();

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { checkAdminAuth, unauthorizedResponse } from "@/lib/adminAuth";
 
 const SEED_INGREDIENTS = [
   { id: 1, name_en: "Egg", name_bn: "ডিম", img: "https://www.themealdb.com/images/ingredients/Egg.png" },
@@ -109,6 +110,7 @@ export async function GET(request: NextRequest) {
 
 // POST /api/ingredients - Minimal create or lookup
 export async function POST(request: NextRequest) {
+  if (!(await checkAdminAuth(request))) return unauthorizedResponse();
   try {
     const body = await request.json();
     const rawName = String(body.name || body.name_en || body.name_bn || "").trim();

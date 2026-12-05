@@ -17,6 +17,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { API_PATHS } from "@/lib/api-paths";
 import { useGlobalScrollCapture } from "./ScrollCaptureProvider";
+import { useScrolledPast } from "@/hooks/useScrolledPast";
 
 interface Message {
   role: "user" | "assistant";
@@ -27,6 +28,7 @@ interface Message {
 export default function ChatBot() {
   const { locale: language } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
+  const revealed = useScrolledPast(160) || isOpen;
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -306,7 +308,11 @@ export default function ChatBot() {
   };
 
   return (
-    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[150] flex flex-col items-end pointer-events-none">
+    <div
+      className={`fixed right-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] sm:bottom-6 sm:right-6 z-[150] flex flex-col items-end pointer-events-none transition-all duration-300 ${
+        revealed ? "opacity-100 visible translate-y-0" : "opacity-0 invisible translate-y-4"
+      }`}
+    >
       {/* Chat Window */}
       <AnimatePresence>
         {isOpen && (
@@ -711,7 +717,7 @@ export default function ChatBot() {
         whileHover={{ scale: 1.1, rotate: isOpen ? 180 : 0 }}
         whileTap={{ scale: 0.95 }}
         transition={{ type: "spring", stiffness: 400, damping: 17 }}
-        className="bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white p-4 rounded-full shadow-xl hover:shadow-2xl hover:shadow-red-500/30 transition-all duration-300 flex items-center justify-center group border-2 border-white/20 backdrop-blur-sm z-[151] pointer-events-auto"
+        className="w-12 h-12 sm:w-auto sm:h-auto sm:p-4 bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white rounded-full shadow-xl hover:shadow-2xl hover:shadow-red-500/30 transition-all duration-300 flex items-center justify-center group border-2 border-white/20 backdrop-blur-sm z-[151] pointer-events-auto"
       >
         <AnimatePresence mode="wait">
           {isOpen ? (

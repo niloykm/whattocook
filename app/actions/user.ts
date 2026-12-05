@@ -1,9 +1,25 @@
 "use server";
 
 import prisma from "@/lib/prisma";
+import { getUserIdFromAccessToken } from "@/lib/userAuth";
 
-export async function getUserFavorites(userId: string) {
+async function ownsProgress(
+  accessToken: string | null,
+  cookingProgressId: number
+): Promise<boolean> {
+  const userId = await getUserIdFromAccessToken(accessToken);
+  if (!userId) return false;
+  const row = await prisma.cookingProgress.findFirst({
+    where: { id: cookingProgressId, userId },
+    select: { id: true },
+  });
+  return !!row;
+}
+
+export async function getUserFavorites(accessToken: string | null) {
   try {
+    const userId = await getUserIdFromAccessToken(accessToken);
+    if (!userId) return [];
     const favs = await prisma.favorite.findMany({
       where: { userId },
       select: { recipeId: true },
@@ -14,8 +30,10 @@ export async function getUserFavorites(userId: string) {
   }
 }
 
-export async function getFavoriteRecipes(userId: string) {
+export async function getFavoriteRecipes(accessToken: string | null) {
   try {
+    const userId = await getUserIdFromAccessToken(accessToken);
+    if (!userId) return [];
     const favs = await prisma.favorite.findMany({
       where: { userId },
       include: {
@@ -43,8 +61,10 @@ export async function getFavoriteRecipes(userId: string) {
   }
 }
 
-export async function toggleFavorite(userId: string, recipeId: number) {
+export async function toggleFavorite(accessToken: string | null, recipeId: number) {
   try {
+    const userId = await getUserIdFromAccessToken(accessToken);
+    if (!userId) return { success: false, error: "Unauthorized" };
     const existing = await prisma.favorite.findUnique({
       where: { userId_recipeId: { userId, recipeId } },
     });
@@ -66,8 +86,10 @@ export async function toggleFavorite(userId: string, recipeId: number) {
   }
 }
 
-export async function getUserWishlist(userId: string) {
+export async function getUserWishlist(accessToken: string | null) {
   try {
+    const userId = await getUserIdFromAccessToken(accessToken);
+    if (!userId) return [];
     return await prisma.wishlistIngredient.findMany({
       where: { userId },
       include: {
@@ -87,13 +109,15 @@ export async function getUserWishlist(userId: string) {
 }
 
 export async function toggleWishlistIngredient(params: {
-  userId: string;
+  accessToken: string | null;
   ingredientId?: number;
   name_en: string;
   name_bn?: string;
 }) {
-  const { userId, ingredientId, name_en, name_bn } = params;
+  const { accessToken, ingredientId, name_en, name_bn } = params;
   try {
+    const userId = await getUserIdFromAccessToken(accessToken);
+    if (!userId) return { success: false, error: "Unauthorized" };
     // If we have ingredientId, try to find by that, else by name
     const existing = await prisma.wishlistIngredient.findFirst({
       where: {
@@ -119,8 +143,10 @@ export async function toggleWishlistIngredient(params: {
   }
 }
 
-export async function getActiveCookingProgress(userId: string) {
+export async function getActiveCookingProgress(accessToken: string | null) {
   try {
+    const userId = await getUserIdFromAccessToken(accessToken);
+    if (!userId) return [];
     return await prisma.cookingProgress.findMany({
       where: { userId, status: "in_progress" },
       include: {
@@ -150,8 +176,10 @@ export async function getActiveCookingProgress(userId: string) {
   }
 }
 
-export async function startCooking(userId: string, recipeId: number) {
+export async function startCooking(accessToken: string | null, recipeId: number) {
   try {
+    const userId = await getUserIdFromAccessToken(accessToken);
+    if (!userId) return null;
     const existing = await prisma.cookingProgress.findUnique({
       where: { userId_recipeId: { userId, recipeId } },
     });
@@ -180,11 +208,13 @@ export async function startCooking(userId: string, recipeId: number) {
 }
 
 export async function updateStepProgress(
+  accessToken: string | null,
   cookingProgressId: number,
   stepNumber: number,
   isCompleted: boolean
 ) {
   try {
+    if (!(await ownsProgress(accessToken, cookingProgressId))) return null;
     return await prisma.cookingStepProgress.upsert({
       where: {
         cookingProgressId_stepNumber: { cookingProgressId, stepNumber },
@@ -198,11 +228,13 @@ export async function updateStepProgress(
   }
 }
 export async function updateIngredientProgress(
+  accessToken: string | null,
   cookingProgressId: number,
   ingredientId: number,
   isHave: boolean
 ) {
   try {
+    if (!(await ownsProgress(accessToken, cookingProgressId))) return null;
     return await prisma.cookingIngredientProgress.upsert({
       where: {
         cookingProgressId_ingredientId: { cookingProgressId, ingredientId },
@@ -215,8 +247,9 @@ export async function updateIngredientProgress(
     return null;
   }
 }
-export async function finishCooking(cookingProgressId: number) {
+export async function finishCooking(accessToken: string | null, cookingProgressId: number) {
   try {
+    if (!(await ownsProgress(accessToken, cookingProgressId))) return null;
     return await prisma.cookingProgress.update({
       where: { id: cookingProgressId },
       data: { status: "completed", completedAt: new Date() },
@@ -226,8 +259,9 @@ export async function finishCooking(cookingProgressId: number) {
   }
 }
 
-export async function deleteCookingProgress(cookingProgressId: number) {
+export async function deleteCookingProgress(accessToken: string | null, cookingProgressId: number) {
   try {
+    if (!(await ownsProgress(accessToken, cookingProgressId))) return { success: false };
     await prisma.cookingProgress.delete({
       where: { id: cookingProgressId },
     });

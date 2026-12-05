@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { useActiveUser } from "@/hooks/useActiveUser";
 import { getFavoriteRecipes, toggleFavorite } from "@/app/actions/user";
+import { getAccessToken } from "@/lib/clientAuth";
 import RecipeCard from "@/components/RecipeCard";
 import { Heart, ArrowLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
@@ -24,14 +25,17 @@ export default function MyFavoritesPage() {
   async function loadFavorites() {
     if (!user) return;
     setLoading(true);
-    const data = await getFavoriteRecipes(user.id);
+    const token = await getAccessToken();
+    const data = token ? await getFavoriteRecipes(token) : [];
     setRecipes(data);
     setLoading(false);
   }
 
   async function handleRemove(recipeId: number) {
     if (!user) return;
-    const res = await toggleFavorite(user.id, recipeId);
+    const token = await getAccessToken();
+    if (!token) return;
+    const res = await toggleFavorite(token, recipeId);
     if (res.success) {
       setRecipes((prev) => prev.filter((r) => r.id !== recipeId));
     }

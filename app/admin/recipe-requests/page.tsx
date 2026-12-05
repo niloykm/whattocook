@@ -50,7 +50,7 @@ export default function RecipeRequestsPage() {
 
   const fetchRequests = async () => {
     try {
-      const response = await fetch(API_PATHS.RECIPE_REQUESTS);
+      const response = await fetch(API_PATHS.RECIPE_REQUESTS, { headers: { Authorization: `Bearer ${localStorage.getItem("adminToken") ?? ""}` } });
       const data = await response.json();
       setRequests(data.requests || []);
     } catch (error) {
@@ -69,7 +69,7 @@ export default function RecipeRequestsPage() {
     try {
       const response = await fetch(API_PATHS.RECIPE_REQUEST_BY_ID(id), {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("adminToken") ?? ""}` },
         body: JSON.stringify({ status, adminNotes }),
       });
 

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenerativeAI, SchemaType } from "@google/generative-ai";
 import prisma from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
+import { getClientIp, rateLimit, tooManyRequests } from "@/lib/rateLimit";
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
 
@@ -169,10 +170,30 @@ async function searchIngredientsByName(name: string) {
 
 
 export async function POST(req: NextRequest) {
+  const ip = getClientIp(req);
+  const rl = rateLimit(`chat:${ip}`, 20, 60_000);
+  if (!rl.ok) return tooManyRequests(rl.retryAfterSec);
+
   try {
-    const { messages, language } = await req.json();
-    console.log("[Chat API] Incoming messages:", JSON.stringify(messages));
-    console.log("[Chat API] Language:", language);
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    }
+    const rawMessages = (body as any).messages;
+    const rawLang = (body as any).language;
+    const language = rawLang === "bn" ? "bn" : rawLang === undefined || rawLang === "en" ? "en" : null;
+    if (!language) {
+      return NextResponse.json({ error: "Invalid language" }, { status: 400 });
+    }
+    if (!Array.isArray(rawMessages) || rawMessages.length === 0 || rawMessages.length > 50) {
+      return NextResponse.json({ error: "messages must be an array of 1 to 50 items" }, { status: 400 });
+    }
+    for (const m of rawMessages) {
+      if (!m || typeof m.content !== "string" || m.content.length === 0 || m.content.length > 2000) {
+        return NextResponse.json({ error: "Each message must have string content (1-2000 chars)" }, { status: 400 });
+      }
+    }
+    const messages = rawMessages;
 
     const model = genAI.getGenerativeModel({
       model: "models/gemini-flash-latest",
@@ -331,6 +352,6 @@ export async function POST(req: NextRequest) {
 
   } catch (error: any) {
     console.error("Chat API error:", error);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { checkAdminAuth, unauthorizedResponse } from "@/lib/adminAuth";
 
 // GET /api/recipe-requests - List all recipe requests (admin only)
 export async function GET(request: NextRequest) {
+  if (!(await checkAdminAuth(request))) return unauthorizedResponse();
   try {
     const { searchParams } = new URL(request.url);
     const status = searchParams.get("status") || "";

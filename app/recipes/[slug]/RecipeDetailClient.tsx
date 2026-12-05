@@ -39,6 +39,7 @@ import {
   getUserWishlist,
   startCooking,
 } from "@/app/actions/user";
+import { getAccessToken } from "@/lib/clientAuth";
 
 type Props = {
   recipe: any;
@@ -77,17 +78,19 @@ export default function RecipeDetailClient({ recipe, videoStats }: Props) {
 
   useEffect(() => {
     if (user) {
-      const userId = user.id || user.email;
-      getUserFavorites(userId).then((favs) => {
-        setIsFavorite(favs.includes(recipe.id));
-      });
-      getUserWishlist(userId).then((list) => {
-        setWishlistIds(
-          list
-            .filter((i) => i.ingredientId)
-            .map((i) => i.ingredientId!) as number[]
-        );
-        setWishlistNames(list.map((i) => i.name_en));
+      getAccessToken().then((token) => {
+        if (!token) return;
+        getUserFavorites(token).then((favs) => {
+          setIsFavorite(favs.includes(recipe.id));
+        });
+        getUserWishlist(token).then((list) => {
+          setWishlistIds(
+            list
+              .filter((i) => i.ingredientId)
+              .map((i) => i.ingredientId!) as number[]
+          );
+          setWishlistNames(list.map((i) => i.name_en));
+        });
       });
     }
   }, [user, recipe.id]);
@@ -210,8 +213,17 @@ export default function RecipeDetailClient({ recipe, videoStats }: Props) {
     }
     setButtonLoading("favorite", true);
     try {
-      const userId = user.id || user.email;
-      const res = await toggleFavorite(userId, recipe.id);
+      const token = await getAccessToken();
+      if (!token) {
+        setAlert({
+          isOpen: true,
+          title: t("Sign in required", "সাইন ইন করুন"),
+          message: t("Please login to save favorites", "পছন্দে যোগ করতে সাইন ইন করুন"),
+          type: "info",
+        });
+        return;
+      }
+      const res = await toggleFavorite(token, recipe.id);
       if (res.success) {
         setIsFavorite(res.action === "added");
       }
@@ -230,11 +242,20 @@ export default function RecipeDetailClient({ recipe, videoStats }: Props) {
       });
       return;
     }
-    const userId = user.id || user.email;
+    const token = await getAccessToken();
+    if (!token) {
+      setAlert({
+        isOpen: true,
+        title: t("Sign in required", "সাইন ইন করুন"),
+        message: t("Please login to use wishlist", "উইশলিস্ট ব্যবহার করতে সাইন ইন করুন"),
+        type: "info",
+      });
+      return;
+    }
     setButtonLoading(`wishlist-${item.ingredient.id}`, true);
     try {
       const res = await toggleWishlistIngredient({
-        userId,
+        accessToken: token,
         ingredientId: item.ingredient.id,
         name_en: item.ingredient.name_en,
         name_bn: item.ingredient.name_bn,
@@ -266,8 +287,17 @@ export default function RecipeDetailClient({ recipe, videoStats }: Props) {
     }
     setButtonLoading("cooking", true);
     try {
-      const userId = user.id || user.email;
-      const res = await startCooking(userId, recipe.id);
+      const token = await getAccessToken();
+      if (!token) {
+        setAlert({
+          isOpen: true,
+          title: t("Sign in required", "সাইন ইন করুন"),
+          message: t("Please login to track cooking progress", "রান্নার অগ্রগতি ট্র্যাক করতে সাইন ইন করুন"),
+          type: "info",
+        });
+        return;
+      }
+      const res = await startCooking(token, recipe.id);
       if (res) {
         window.dispatchEvent(new CustomEvent("refreshCookingProgress"));
         setAlert({

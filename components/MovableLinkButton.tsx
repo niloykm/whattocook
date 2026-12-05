@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
+import { useScrolledPast } from "@/hooks/useScrolledPast";
 import {
   Home,
   Flag,
@@ -21,9 +22,11 @@ export default function MovableLinkButton({
   href?: string;
   label?: string;
 }) {
-  const key = "wtc_movable_github_v1";
+  const key = "wtc_movable_github_v2";
   const ref = useRef<HTMLButtonElement | null>(null);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  const [size, setSize] = useState<number>(52);
+  const sizeRef = useRef<number>(52);
   const [zIndexState, setZIndexState] = useState<number>(130);
   const dragRef = useRef<{
     dragging: boolean;
@@ -37,22 +40,44 @@ export default function MovableLinkButton({
   const [anchorSide, setAnchorSide] = useState<"left" | "right">("left");
   const rafRef = useRef<number | null>(null);
   const router = useRouter();
+  const revealed = useScrolledPast(160) || showMenu;
 
   useEffect(() => {
     // run only on client
+    const winW = window.innerWidth || 800;
+    const winH = window.innerHeight || 600;
+    const isMobile = winW < 640;
+    const btnSize = isMobile ? 44 : 52;
+    sizeRef.current = btnSize;
+    setSize(btnSize);
+
+    const clampPos = (p: { x: number; y: number }, s: number, w: number, h: number) => ({
+      x: Math.min(Math.max(12, p.x), Math.max(12, w - s - 12)),
+      y: Math.min(Math.max(12, p.y), Math.max(12, h - s - 12)),
+    });
+
     try {
       const raw = localStorage.getItem(key);
       if (raw) {
-        const parsed = JSON.parse(raw);
+        const parsed = clampPos(JSON.parse(raw), btnSize, winW, winH);
         setPos(parsed);
         posRef.current = parsed;
+        setAnchorSide(parsed.x + btnSize / 2 < winW / 2 ? "left" : "right");
+      } else if (isMobile) {
+        // Stack above the bottom-right chat FAB on narrow mobile screens
+        const initial = {
+          x: Math.max(12, winW - btnSize - 12),
+          y: Math.max(12, winH - 12 - 48 - 12 - btnSize),
+        };
+        setPos(initial);
+        posRef.current = initial;
+        setAnchorSide("right");
       } else {
-        // default to bottom-left corner with some margin (avoid bottom-right FAB overlap)
-        const btnW = 52;
         const margin = 16;
-        const defaultX = margin;
-        const defaultY = Math.max(margin, (window.innerHeight || 600) - btnW - 20);
-        const initial = { x: defaultX, y: defaultY };
+        const initial = {
+          x: margin,
+          y: Math.max(margin, winH - btnSize - 20),
+        };
         setPos(initial);
         posRef.current = initial;
         setAnchorSide("left");
@@ -63,6 +88,21 @@ export default function MovableLinkButton({
       posRef.current = fallback;
       setAnchorSide("left");
     }
+
+    const onResize = () => {
+      const w = window.innerWidth || 800;
+      const h = window.innerHeight || 600;
+      const s = w < 640 ? 44 : 52;
+      sizeRef.current = s;
+      setSize(s);
+      if (posRef.current) {
+        const clamped = clampPos(posRef.current, s, w, h);
+        posRef.current = clamped;
+        setPos(clamped);
+      }
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
   }, []);
 
   // apply transform when pos state changes (non-dragging)
@@ -82,7 +122,7 @@ export default function MovableLinkButton({
       // clamp to viewport so the button stays visible while dragging
       const winW = window.innerWidth || 800;
       const winH = window.innerHeight || 600;
-      const btnW = 52;
+      const btnW = sizeRef.current;
       const margin = 8;
       const x = Math.min(Math.max(margin, rawX), winW - btnW - margin);
       const y = Math.min(Math.max(margin, rawY), winH - btnW - margin);
@@ -109,7 +149,7 @@ export default function MovableLinkButton({
         try {
           if (posRef.current) {
             // snap to left or right edge when released
-            const btnW = 52; // match actual button size
+            const btnW = sizeRef.current; // match actual button size
             const margin = 12;
             const winW = window.innerWidth || 800;
             const cur = { ...posRef.current };
@@ -196,13 +236,16 @@ export default function MovableLinkButton({
           left: 0,
           top: 0,
           zIndex: zIndexState,
-          width: 52,
-          height: 52,
+          width: size,
+          height: size,
           pointerEvents: "auto",
           touchAction: "none",
           willChange: "transform",
+          opacity: revealed ? 1 : 0,
+          visibility: revealed ? "visible" : "hidden",
+          transition: "opacity 200ms",
         }}
-        className="bg-white/80 backdrop-blur-xl text-slate-800 rounded-full shadow-xl hover:shadow-2xl hover:bg-white active:scale-95 transition-all flex items-center justify-center p-0 overflow-hidden group border border-white/50"
+        className="bg-white/80 backdrop-blur-xl text-slate-800 rounded-full shadow-xl hover:shadow-2xl hover:bg-white active:scale-95 transition-shadow flex items-center justify-center p-0 overflow-hidden group border border-white/50"
       >
         <div className="absolute inset-0 bg-gradient-to-tr from-blue-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
         <img
@@ -297,7 +340,7 @@ export default function MovableLinkButton({
 
                 {/* 3. GITHUB - Bottom Right */}
                 <a
-                  href="https://github.com/niloydiu"
+                  href="https://github.com/niloykm"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="absolute transition-all duration-300 hover:scale-110 active:scale-90 shadow-[0_10px_25px_rgba(15,23,42,0.2)] rounded-full"

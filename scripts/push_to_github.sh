@@ -5,7 +5,7 @@ set -euo pipefail
 # Requires GitHub CLI (`gh`) authenticated, or edit to use your preferred method.
 
 REPO_NAME=whattocook
-OWNER=niloydiu
+OWNER=niloykm
 
 echo "Creating GitHub repo ${OWNER}/${REPO_NAME} (public) and pushing..."
 

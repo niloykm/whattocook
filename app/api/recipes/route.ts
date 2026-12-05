@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { checkAdminAuth, unauthorizedResponse } from "@/lib/adminAuth";
 import {
   SEED_RECIPES,
   getSeedCategories,
@@ -214,6 +215,7 @@ export async function GET(request: NextRequest) {
 
 // POST /api/recipes - Create a new recipe
 export async function POST(request: NextRequest) {
+  if (!(await checkAdminAuth(request))) return unauthorizedResponse();
   try {
     const body = await request.json();
     const { slug, title_en, title_bn } = body;

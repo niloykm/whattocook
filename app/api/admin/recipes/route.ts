@@ -4,7 +4,7 @@ import { checkAdminAuth, unauthorizedResponse } from "@/lib/adminAuth";
 
 // GET /api/admin/recipes - Get all recipes with pagination
 export async function GET(request: NextRequest) {
-  if (!checkAdminAuth(request)) {
+  if (!(await checkAdminAuth(request))) {
     return unauthorizedResponse();
   }
 
@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
 
 // POST /api/admin/recipes - Create a new recipe
 export async function POST(request: NextRequest) {
-  if (!checkAdminAuth(request)) {
+  if (!(await checkAdminAuth(request))) {
     return unauthorizedResponse();
   }
 
@@ -141,7 +141,7 @@ export async function POST(request: NextRequest) {
 
 // DELETE /api/admin/recipes - Bulk delete recipes
 export async function DELETE(request: NextRequest) {
-  if (!checkAdminAuth(request)) {
+  if (!(await checkAdminAuth(request))) {
     return unauthorizedResponse();
   }
 

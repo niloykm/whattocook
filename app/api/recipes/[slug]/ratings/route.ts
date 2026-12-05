@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { validateBody, RatingSchema } from "@/lib/validation/schemas";
+import { getUserIdFromRequest } from "@/lib/userAuth";
 
 // GET /api/recipes/[slug]/ratings - Get ratings for a recipe
 export async function GET(
@@ -50,7 +51,7 @@ export async function POST(
 ) {
   try {
     const { slug } = await params;
-    const userId = request.headers.get("x-user-id");
+    const userId = await getUserIdFromRequest(request);
 
     if (!userId) {
       return NextResponse.json({ error: "Authentication required" }, { status: 401 });

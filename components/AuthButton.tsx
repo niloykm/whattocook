@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import supabase from "@/lib/supabaseClient";
 import Link from "next/link";
 import { LogIn, Heart, ShoppingCart, User } from "lucide-react";
-import { checkSupabaseHealth, getSupabaseAuthUrl } from "@/lib/supabaseHealth";
 
 type AuthButtonProps = {
   inline?: boolean;
@@ -15,7 +14,6 @@ export default function AuthButton({ inline }: AuthButtonProps) {
   const [open, setOpen] = useState(false);
   const [supabaseAvailable, setSupabaseAvailable] = useState<boolean | null>(null);
   const [fallbackVisible, setFallbackVisible] = useState(false);
-  const [fallbackUrl, setFallbackUrl] = useState("");
   const isDev = process.env.NODE_ENV !== "production";
 
   useEffect(() => {
@@ -41,13 +39,24 @@ export default function AuthButton({ inline }: AuthButtonProps) {
       } catch (e) {}
     })();
 
-    // quick client-side health check for Supabase so we avoid redirecting to an unreachable host
+    // Check Supabase availability via our own API so the browser never hits a dead host
     (async () => {
       try {
-        const r = await checkSupabaseHealth(2000);
-        setSupabaseAvailable(r.ok);
+        const res = await fetch("/api/auth/status");
+        const j = await res.json();
+        const available = !!j.available;
+        if (!mounted) return;
+        setSupabaseAvailable(available);
+        if (!available) {
+          try {
+            supabase.auth.stopAutoRefresh();
+          } catch (stopErr) {
+            console.warn("[AuthButton] failed to stop auto refresh", stopErr);
+          }
+        }
       } catch (e) {
-        setSupabaseAvailable(false);
+        console.warn("[AuthButton] failed to check auth status", e);
+        if (mounted) setSupabaseAvailable(false);
       }
     })();
 
@@ -83,8 +92,6 @@ export default function AuthButton({ inline }: AuthButtonProps) {
     }
     // If health-check indicates Supabase is unreachable, show a fallback UI instead of redirecting
     if (supabaseAvailable === false) {
-      const url = getSupabaseAuthUrl(window.location.href || "/");
-      setFallbackUrl(url);
       setFallbackVisible(true);
       return;
     }
@@ -135,26 +142,9 @@ export default function AuthButton({ inline }: AuthButtonProps) {
           </button>
         )}
           {fallbackVisible && (
-            <div className="mt-2 p-2 bg-yellow-50 border border-yellow-200 rounded text-sm">
-              <div>Auth host appears unreachable.</div>
+            <div className="mt-2 p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900">
+              <div>Sign-in is temporarily unavailable.</div>
               <div className="mt-2 flex gap-2">
-                <button
-                  onClick={() => {
-                    try {
-                      navigator.clipboard.writeText(fallbackUrl || getSupabaseAuthUrl(window.location.href || "/"));
-                      alert("Copied OAuth URL to clipboard");
-                    } catch (e) {}
-                  }}
-                  className="px-2 py-1 bg-white border rounded"
-                >
-                  Copy link
-                </button>
-                <button
-                  onClick={() => window.open(fallbackUrl || getSupabaseAuthUrl(window.location.href || "/"), "_blank")}
-                  className="px-2 py-1 bg-white border rounded"
-                >
-                  Open link
-                </button>
                 {isDev && (
                   <button
                     onClick={() => {
@@ -170,6 +160,12 @@ export default function AuthButton({ inline }: AuthButtonProps) {
                     Use local sign-in
                   </button>
                 )}
+                <button
+                  onClick={() => setFallbackVisible(false)}
+                  className="px-2 py-1 bg-white border rounded"
+                >
+                  Dismiss
+                </button>
               </div>
             </div>
           )}
@@ -180,14 +176,27 @@ export default function AuthButton({ inline }: AuthButtonProps) {
   return (
     <div className="fixed right-4 top-3 md:top-5 z-[130]">
       {!user ? (
-        <button
-          onClick={signIn}
-          title="Sign in"
-          aria-label="Sign in"
-          className="w-10 h-10 md:w-10 md:h-10 flex items-center justify-center bg-white rounded-full shadow-md hover:shadow-lg border border-slate-200/60 text-slate-700 hover:text-red-600 hover:border-red-300 transition-all active:scale-95"
-        >
-          <LogIn size={18} />
-        </button>
+        <div className="relative">
+          <button
+            onClick={signIn}
+            title="Sign in"
+            aria-label="Sign in"
+            className="w-10 h-10 md:w-10 md:h-10 flex items-center justify-center bg-white rounded-full shadow-md hover:shadow-lg border border-slate-200/60 text-slate-700 hover:text-red-600 hover:border-red-300 transition-all active:scale-95"
+          >
+            <LogIn size={18} />
+          </button>
+          {fallbackVisible && (
+            <div className="absolute right-0 mt-2 w-60 p-3 bg-white rounded-xl shadow-xl border border-amber-200 text-xs text-slate-700">
+              <p className="font-medium text-amber-900">Sign-in is temporarily unavailable.</p>
+              <button
+                onClick={() => setFallbackVisible(false)}
+                className="mt-2 px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-700"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+        </div>
       ) : (
         <div className="relative">
           <button

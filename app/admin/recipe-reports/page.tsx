@@ -29,7 +29,7 @@ export default function AdminReports() {
   async function fetchReports() {
     setLoading(true);
     try {
-      const res = await fetch(`/api/reports`);
+      const res = await fetch(`/api/reports`, { headers: { Authorization: `Bearer ${localStorage.getItem("adminToken") ?? ""}` } });
       const data = await res.json();
       setReports(data.reports || []);
     } catch (err) {
@@ -43,7 +43,7 @@ export default function AdminReports() {
     try {
       const res = await fetch(`/api/reports/${id}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("adminToken") ?? ""}` },
         body: JSON.stringify({ status }),
       });
       const data = await res.json();
@@ -61,7 +61,7 @@ export default function AdminReports() {
     try {
       const res = await fetch("/api/reports", {
         method: "DELETE",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("adminToken") ?? ""}` },
         body: JSON.stringify({ ids: selectedIds }),
       });
       if (res.ok) {

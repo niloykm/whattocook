@@ -114,7 +114,7 @@ export default function AddRecipePage() {
         <h1 className="text-3xl font-bold text-gray-900">Add New Recipe</h1>
         <p className="mt-2 text-gray-600">
           Paste your recipe JSON data below. Ingredients will be automatically
-          validated and created if they don't exist.
+          validated and created if they don&apos;t exist.
         </p>
       </div>
 
@@ -170,7 +170,7 @@ export default function AddRecipePage() {
             Ingredients are validated by <code>name_en</code> or{" "}
             <code>name_bn</code>
           </li>
-          <li>If an ingredient doesn't exist, it will be created automatically</li>
+          <li>If an ingredient doesn&apos;t exist, it will be created automatically</li>
           <li>All fields are validated before recipe creation</li>
           <li>YouTube ID is extracted from the URL if not provided</li>
           <li>

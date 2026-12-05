@@ -6,7 +6,7 @@
     "dev": "npm run openapi:generate && next dev",
     "build": "prisma generate && next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "db:studio": "prisma studio",
     "openapi:generate": "node scripts/generate-openapi.js",
     "openapi:watch": "node scripts/watch-openapi.js",
@@ -22,7 +22,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/niloydiu/whattocook.git"
+    "url": "https://github.com/niloykm/whattocook.git"
   },
   "dependencies": {
     "@google/generative-ai": "0.24.1",
@@ -51,6 +51,8 @@
     "@types/react": "19.2.7",
     "autoprefixer": "10.4.23",
     "dotenv": "^17.2.3",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.1.1",
     "postcss": "8.5.6",
     "tailwindcss": "4.1.18",
     "ts-node": "^10.9.2",

@@ -326,7 +326,7 @@ export default function ImportFromYoutube() {
           </li>
           <li className="flex items-start gap-2">
             <span className="w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center flex-shrink-0 font-bold text-xs">2</span>
-            <span className="font-medium">Click "Preview Recipe" — AI analyzes the video and extracts everything</span>
+            <span className="font-medium">Click &quot;Preview Recipe&quot; — AI analyzes the video and extracts everything</span>
           </li>
           <li className="flex items-start gap-2">
             <span className="w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center flex-shrink-0 font-bold text-xs">3</span>
@@ -334,7 +334,7 @@ export default function ImportFromYoutube() {
           </li>
           <li className="flex items-start gap-2">
             <span className="w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center flex-shrink-0 font-bold text-xs">4</span>
-            <span className="font-medium">Click "Confirm & Import" to save to the database</span>
+            <span className="font-medium">Click &quot;Confirm &amp; Import&quot; to save to the database</span>
           </li>
         </ul>
       </div>

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { checkAdminAuth, unauthorizedResponse } from "@/lib/adminAuth";
 
 // GET /api/recipes/[slug] - Get a single recipe by slug
 export async function GET(
@@ -81,6 +82,7 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) {
+  if (!(await checkAdminAuth(request))) return unauthorizedResponse();
   const { slug } = await params;
   try {
     const body = await request.json();
@@ -272,6 +274,7 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) {
+  if (!(await checkAdminAuth(request))) return unauthorizedResponse();
   const { slug } = await params;
   try {
     const existing = await prisma.recipe.findUnique({ where: { slug } });

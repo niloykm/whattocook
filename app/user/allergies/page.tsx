@@ -328,7 +328,7 @@ export default function MyAllergiesPage() {
           Sign in to manage allergies
         </h1>
         <p className="text-slate-600 font-medium mb-8 text-center max-w-md">
-          Track ingredients you're allergic to and get warnings when browsing
+          Track ingredients you&apos;re allergic to and get warnings when browsing
           recipes.
         </p>
         <Link
@@ -408,7 +408,7 @@ export default function MyAllergiesPage() {
               My Allergies
             </h1>
             <p className="text-slate-600 font-medium text-sm sm:text-base">
-              Manage ingredients you're allergic to
+              Manage ingredients you&apos;re allergic to
             </p>
           </div>
         </div>
@@ -496,7 +496,7 @@ export default function MyAllergiesPage() {
               No allergies set
             </h3>
             <p className="text-slate-600 font-medium text-sm sm:text-base">
-              Add ingredients you're allergic to so we can warn you when a
+              Add ingredients you&apos;re allergic to so we can warn you when a
               recipe contains them.
             </p>
           </div>
@@ -555,15 +555,15 @@ export default function MyAllergiesPage() {
           <ul className="space-y-1.5 sm:space-y-2 text-xs sm:text-sm text-amber-800">
             <li className="flex items-start gap-2">
               <span className="text-amber-500 font-bold">1.</span>
-              <span>Add ingredients you're allergic to your list</span>
+              <span>Add ingredients you&apos;re allergic to your list</span>
             </li>
             <li className="flex items-start gap-2">
               <span className="text-amber-500 font-bold">2.</span>
-              <span>We'll scan recipes and warn you about allergens</span>
+              <span>We&apos;ll scan recipes and warn you about allergens</span>
             </li>
             <li className="flex items-start gap-2">
               <span className="text-amber-500 font-bold">3.</span>
-              <span>Cook safely knowing what's in your food</span>
+              <span>Cook safely knowing what&apos;s in your food</span>
             </li>
           </ul>
         </motion.div>

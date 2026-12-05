@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { useActiveUser } from "@/hooks/useActiveUser";
 import { getUserWishlist, toggleWishlistIngredient } from "@/app/actions/user";
+import { getAccessToken } from "@/lib/clientAuth";
 import { ShoppingCart, Trash2, ArrowLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -23,15 +24,18 @@ export default function WishlistPage() {
   async function loadWishlist() {
     if (!user) return;
     setLoading(true);
-    const data = await getUserWishlist(user.id);
+    const token = await getAccessToken();
+    const data = token ? await getUserWishlist(token) : [];
     setWishlist(data);
     setLoading(false);
   }
 
   async function handleRemove(item: any) {
     if (!user) return;
+    const token = await getAccessToken();
+    if (!token) return;
     const res = await toggleWishlistIngredient({
-      userId: user.id,
+      accessToken: token,
       ingredientId: item.ingredientId,
       name_en: item.name_en,
     });

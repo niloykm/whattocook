@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { getUserIdFromRequest } from "@/lib/userAuth";
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
 
@@ -13,36 +14,12 @@ function ensureSupabaseConfigured() {
   return null;
 }
 
-async function getUserIdFromAuth(req: NextRequest) {
-  const auth = req.headers.get("authorization");
-  if (!auth || !SUPABASE_URL) return null;
-  try {
-    // Call Supabase Auth REST endpoint to get user for the provided access token
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 2500);
-    try {
-      const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-        headers: { Authorization: auth },
-        signal: controller.signal,
-      });
-      if (!res.ok) return null;
-      const json = await res.json();
-      return json?.id || null;
-    } finally {
-      clearTimeout(timeout);
-    }
-  } catch (e) {
-    console.warn("Failed to validate supabase token:", e);
-    return null;
-  }
-}
-
 // GET /api/chat/history
 export async function GET(req: NextRequest) {
   try {
     const missing = ensureSupabaseConfigured();
     if (missing) return missing;
-    const userId = await getUserIdFromAuth(req);
+    const userId = await getUserIdFromRequest(req);
     if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const session = await prisma.chatSession.findUnique({ where: { userId } });
@@ -60,7 +37,7 @@ export async function POST(req: NextRequest) {
   try {
     const missing = ensureSupabaseConfigured();
     if (missing) return missing;
-    const userId = await getUserIdFromAuth(req);
+    const userId = await getUserIdFromRequest(req);
     if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     const body = await req.json();

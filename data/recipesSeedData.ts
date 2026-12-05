@@ -1415,7 +1415,7 @@ export const SEED_RECIPES: SeedRecipe[] = [
       en: "Al dente fettuccine tossed in a velvety cream sauce with golden butter-sautéed mushrooms, minced garlic, and freshly grated parmesan.",
       bn: "আল দান্তে সেদ্ধ পাস্তা, মাখনে ভাজা মাশরুম, রসুন এবং পারমেসান চিজে তৈরি অত্যন্ত সুস্বাদু ও বিলাসবহুল ক্রিমি পাস্তা।",
     },
-    image: "https://images.unsplash.com/photo-1621996346565-e3d5d6281292?auto=format&fit=crop&w=1200&q=80",
+    image: "https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=1200&q=80",
     cuisine: "Italian",
     category: "Comfort Food",
     foodCategory: "Vegetarian",

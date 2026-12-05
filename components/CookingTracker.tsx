@@ -24,6 +24,7 @@ import {
   deleteCookingProgress,
   updateIngredientProgress,
 } from "@/app/actions/user";
+import { getAccessToken } from "@/lib/clientAuth";
 
 export default function CookingTracker() {
   const { user } = useActiveUser();
@@ -57,8 +58,8 @@ export default function CookingTracker() {
 
   async function refreshProgress() {
     if (!user) return;
-    const userId = user.id || user.email; // Fallback for dev mode
-    const data = await getActiveCookingProgress(userId);
+    const token = await getAccessToken();
+    const data = token ? await getActiveCookingProgress(token) : [];
     setActiveRecipes(data || []);
     if (data && data.length > 0 && selectedIndex >= data.length) {
       setSelectedIndex(0);
@@ -258,7 +259,10 @@ export default function CookingTracker() {
                                   <button
                                     key={item.ingredient.id}
                                     onClick={async () => {
+                                      const token = await getAccessToken();
+                                      if (!token) return;
                                       await updateIngredientProgress(
+                                        token,
                                         currentRecipe.id,
                                         item.ingredient.id,
                                         !isHave
@@ -317,7 +321,10 @@ export default function CookingTracker() {
                                 <button
                                   key={step.id}
                                   onClick={async () => {
+                                    const token = await getAccessToken();
+                                    if (!token) return;
                                     await updateStepProgress(
+                                      token,
                                       currentRecipe.id,
                                       step.step_number,
                                       !isDone
@@ -376,7 +383,9 @@ export default function CookingTracker() {
                         ? "Stop cooking this recipe? Your progress will be deleted."
                         : "এই রেসিপির রান্না বন্ধ করবেন? আপনার অগ্রগতি মুছে ফেলা হবে।",
                       onConfirm: async () => {
-                        await deleteCookingProgress(currentRecipe.id);
+                        const token = await getAccessToken();
+                        if (!token) return;
+                        await deleteCookingProgress(token, currentRecipe.id);
                         refreshProgress();
                         setConfirm((s) => ({ ...s, isOpen: false }));
                       },
@@ -389,7 +398,9 @@ export default function CookingTracker() {
                 </button>
                 <button
                   onClick={async () => {
-                    await finishCooking(currentRecipe.id);
+                    const token = await getAccessToken();
+                    if (!token) return;
+                    await finishCooking(token, currentRecipe.id);
                     setAlert({
                       isOpen: true,
                       title: t ? "Well done!" : "অভিনন্দন!",

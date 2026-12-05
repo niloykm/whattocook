@@ -96,3 +96,9 @@ body {
 .scrollbar-hidden::-webkit-scrollbar {
   display: none; /* Safari and Chrome */
 }
+
+@media (max-width: 639px) {
+  body {
+    padding-bottom: calc(7.5rem + env(safe-area-inset-bottom));
+  }
+}

@@ -58,6 +58,7 @@ export default async function RecipePage({
   }
 
   // Build simple JSON-LD recipe schema
+  let schemaJson: string | null = null;
   try {
     const schema: any = {
       "@context": "https://schema.org/",
@@ -83,17 +84,20 @@ export default async function RecipePage({
       prepTime: recipe.prep_time ? `PT${recipe.prep_time}M` : undefined,
       recipeYield: recipe.servings ? String(recipe.servings) : undefined,
     };
+    schemaJson = JSON.stringify(schema);
+  } catch (err) {
+    console.warn("[recipe page] failed to build JSON-LD schema", err);
+  }
 
-    return (
-      <>
+  return (
+    <>
+      {schemaJson && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+          dangerouslySetInnerHTML={{ __html: schemaJson }}
         />
-        <RecipeDetailClient recipe={recipe} videoStats={videoStats} />
-      </>
-    );
-  } catch (err) {
-    return <RecipeDetailClient recipe={recipe} videoStats={videoStats} />;
-  }
+      )}
+      <RecipeDetailClient recipe={recipe} videoStats={videoStats} />
+    </>
+  );
 }

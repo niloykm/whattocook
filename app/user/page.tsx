@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import supabase from "@/lib/supabaseClient";
 import { useActiveUser } from "@/hooks/useActiveUser";
 import { getFavoriteRecipes, getUserWishlist } from "@/app/actions/user";
+import { getAccessToken } from "@/lib/clientAuth";
 import Link from "next/link";
 import {
   Users,
@@ -39,15 +40,14 @@ export default function UserProfilePage() {
 
     (async () => {
       try {
-        const favs = await getFavoriteRecipes(user.id);
+        const token = await getAccessToken();
+        const favs = token ? await getFavoriteRecipes(token) : [];
         setFavoritesCount(Array.isArray(favs) ? favs.length : 0);
 
-        const w = await getUserWishlist(user.id);
+        const w = token ? await getUserWishlist(token) : [];
         setWishlistCount(Array.isArray(w) ? w.length : 0);
 
         // allergies via API (server route)
-        const { data: sessionResp } = await supabase.auth.getSession();
-        const token = (sessionResp as any)?.session?.access_token;
         const headers: any = { "Content-Type": "application/json" };
         if (token) headers["Authorization"] = `Bearer ${token}`;
         const res = await fetch(`/api/user/allergies`, { headers });

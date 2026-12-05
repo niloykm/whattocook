@@ -12,7 +12,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const owner = "niloydiu";
+  const owner = "niloykm";
   const repo = "whattocook";
   const workflow_id = "export-remote.yml";
   const url = `https://api.github.com/repos/${owner}/${repo}/actions/workflows/${workflow_id}/dispatches`;
