@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { matchRecipesByPantry, SEED_RECIPES } from "@/data/recipesData";
+import { SearchByIngredientsSchema } from "@/lib/validation/schemas";
+import { getClientIp, rateLimit, tooManyRequests } from "@/lib/rateLimit";
 
 function normalizeStr(s?: string): string {
   if (!s) return "";
@@ -28,23 +30,31 @@ function itemMatches(a: string, b: string): boolean {
 }
 
 // POST /api/recipes/search-by-ingredients
-// Body: { ingredients: string[] }
 export async function POST(request: NextRequest) {
-  try {
-    const body = await request.json();
-    const { ingredients } = body;
+  const ip = getClientIp(request);
+  const rl = rateLimit(`search-ing:${ip}`, 30, 60_000);
+  if (!rl.ok) return tooManyRequests(rl.retryAfterSec);
 
-    if (!Array.isArray(ingredients) || ingredients.length === 0) {
+  try {
+    const rawBody = await request.json().catch(() => null);
+    const parsed = SearchByIngredientsSchema.safeParse(rawBody);
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: "Please provide at least one ingredient" },
+        { error: parsed.error.issues[0]?.message || "Invalid ingredients payload" },
         { status: 400 }
       );
     }
+
+    const { ingredients, page = 1, limit = 24, excludeAllergens } = parsed.data;
+    const cappedLimit = Math.min(50, Math.max(1, limit));
+    const safePage = Math.max(1, page);
+    const allergenSet = new Set(excludeAllergens || []);
 
     try {
       const userIngredients = ingredients.map(normalizeStr).filter(Boolean);
 
       const recipes = await prisma.recipe.findMany({
+        take: 250,
         select: {
           id: true,
           slug: true,
@@ -75,27 +85,32 @@ export async function POST(request: NextRequest) {
 
       if (recipes.length > 0) {
         const scoredRecipes = recipes
+          .filter((recipe) => {
+            if (allergenSet.size === 0) return true;
+            return !recipe.ingredients.some((ri) => allergenSet.has(ri.ingredient.id));
+          })
           .map((recipe) => {
             const recipeIngredients = recipe.ingredients.map((ri) => ({
+              id: ri.ingredient.id,
               name_en: normalizeStr(ri.ingredient.name_en),
               name_bn: normalizeStr(ri.ingredient.name_bn),
             }));
 
             const totalIngredients = recipeIngredients.length || 1;
-            let matchedCount = 0;
+            const matchedIngredientIds = new Set<number>();
 
-            for (const userIng of userIngredients) {
-              for (const recipeIng of recipeIngredients) {
-                if (
+            for (const recipeIng of recipeIngredients) {
+              const isMatched = userIngredients.some(
+                (userIng) =>
                   itemMatches(recipeIng.name_en, userIng) ||
                   itemMatches(recipeIng.name_bn, userIng)
-                ) {
-                  matchedCount++;
-                  break;
-                }
+              );
+              if (isMatched) {
+                matchedIngredientIds.add(recipeIng.id);
               }
             }
 
+            const matchedCount = matchedIngredientIds.size;
             const matchPercent = Math.min(1, matchedCount / totalIngredients);
             const missingCount = Math.max(0, totalIngredients - matchedCount);
 
@@ -129,9 +144,15 @@ export async function POST(request: NextRequest) {
             return a.missingCount - b.missingCount;
           });
 
+        const total = scoredRecipes.length;
+        const start = (safePage - 1) * cappedLimit;
+        const paginated = scoredRecipes.slice(start, start + cappedLimit);
+
         return NextResponse.json({
-          recipes: scoredRecipes,
-          total: scoredRecipes.length,
+          recipes: paginated,
+          total,
+          page: safePage,
+          limit: cappedLimit,
           searchedIngredients: ingredients,
         });
       }
@@ -139,9 +160,11 @@ export async function POST(request: NextRequest) {
       console.warn("DB search-by-ingredients failed, using seed matcher:", dbErr);
     }
 
-    // High quality Seed Matcher Fallback
+    // Seed Matcher Fallback
     const matches = matchRecipesByPantry(ingredients, SEED_RECIPES);
-    const scoredRecipes = matches.map((m) => ({
+    const total = matches.length;
+    const start = (safePage - 1) * cappedLimit;
+    const scoredRecipes = matches.slice(start, start + cappedLimit).map((m) => ({
       recipe: {
         id: m.recipe.id,
         slug: m.recipe.slug,
@@ -168,15 +191,16 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       recipes: scoredRecipes,
-      total: scoredRecipes.length,
+      total,
+      page: safePage,
+      limit: cappedLimit,
       searchedIngredients: ingredients,
     });
   } catch (error) {
     console.error("Error in search-by-ingredients:", error);
-    return NextResponse.json({
-      recipes: [],
-      total: 0,
-      searchedIngredients: [],
-    });
+    return NextResponse.json(
+      { error: "Failed to search recipes by ingredients" },
+      { status: 500 }
+    );
   }
 }

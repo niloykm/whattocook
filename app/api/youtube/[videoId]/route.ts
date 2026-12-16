@@ -1,26 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
 import { importRecipeFromYoutube } from "@/app/actions/importer";
+import { checkAdminAuth, unauthorizedResponse } from "@/lib/adminAuth";
+import { getClientIp, rateLimit, tooManyRequests } from "@/lib/rateLimit";
 
-// GET /api/youtube/[videoId] - Get YouTube video metadata and optionally import
+const YOUTUBE_ID_REGEX = /^[A-Za-z0-9_-]{11}$/;
+
+// GET /api/youtube/[videoId] - Get YouTube video metadata (read-only, no DB import)
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ videoId: string }> }
 ) {
   const { videoId } = await params;
-  const { searchParams } = new URL(request.url);
-  const shouldImport = searchParams.get("import") === "true";
+
+  if (!YOUTUBE_ID_REGEX.test(videoId)) {
+    return NextResponse.json(
+      { error: "Invalid YouTube video ID" },
+      { status: 400 }
+    );
+  }
 
   try {
-    // If importing, skip metadata extraction and go straight to import
-    if (shouldImport) {
-      const preview = searchParams.get("preview") === "true";
-      const result = await importRecipeFromYoutube(videoId, { preview });
-      return NextResponse.json(result);
-    }
-
-    // Method 1: Try to scrape from YouTube page (no API key needed)
     const response = await fetch(
-      `https://www.youtube.com/watch?v=${videoId}`,
+      `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`,
       {
         headers: {
           "User-Agent":
@@ -34,26 +35,20 @@ export async function GET(
     }
 
     const html = await response.text();
+    const match = html.match(/var ytInitialPlayerResponse = ({.+?});var/);
 
-    // Extract data from the initial player response
-    const match = html.match(
-      /var ytInitialPlayerResponse = ({.+?});var/
-    );
-    
     if (match && match[1]) {
       const playerResponse = JSON.parse(match[1]);
       const videoDetails = playerResponse.videoDetails;
       const microformat = playerResponse.microformat?.playerMicroformatRenderer;
 
       if (videoDetails) {
-        // Convert seconds to readable format
-        const seconds = parseInt(videoDetails.lengthSeconds || "0");
+        const seconds = parseInt(videoDetails.lengthSeconds || "0", 10);
         const minutes = Math.floor(seconds / 60);
         const remainingSeconds = seconds % 60;
         const duration = `${minutes}:${remainingSeconds.toString().padStart(2, "0")}`;
 
-        // Format view count
-        const views = parseInt(videoDetails.viewCount || "0");
+        const views = parseInt(videoDetails.viewCount || "0", 10);
         const viewCount = views.toLocaleString();
 
         return NextResponse.json({
@@ -70,15 +65,49 @@ export async function GET(
       }
     }
 
-    // Fallback: Return basic info
     return NextResponse.json({
       error: "Could not extract full metadata",
       videoId,
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Error fetching YouTube metadata:", error);
     return NextResponse.json(
       { error: "Failed to fetch video metadata", videoId },
+      { status: 500 }
+    );
+  }
+}
+
+// POST /api/youtube/[videoId] - Admin-authenticated YouTube recipe import
+export async function POST(
+  request: NextRequest,
+  { params }: { params: Promise<{ videoId: string }> }
+) {
+  if (!(await checkAdminAuth(request))) {
+    return unauthorizedResponse();
+  }
+
+  const ip = getClientIp(request);
+  const rl = rateLimit(`yt-import:${ip}`, 10, 60_000);
+  if (!rl.ok) return tooManyRequests(rl.retryAfterSec);
+
+  const { videoId } = await params;
+  if (!YOUTUBE_ID_REGEX.test(videoId)) {
+    return NextResponse.json(
+      { error: "Invalid YouTube video ID" },
+      { status: 400 }
+    );
+  }
+
+  try {
+    const { searchParams } = new URL(request.url);
+    const preview = searchParams.get("preview") === "true";
+    const result = await importRecipeFromYoutube(videoId, { preview });
+    return NextResponse.json(result, { status: result.success ? 200 : 400 });
+  } catch (error) {
+    console.error("Error importing YouTube recipe:", error);
+    return NextResponse.json(
+      { success: false, error: "Failed to import recipe from YouTube" },
       { status: 500 }
     );
   }

@@ -65,7 +65,13 @@ export default function ImportFromYoutube() {
     setImportStatus("Fetching transcript & calling AI...");
 
     try {
-      const res = await fetch(`/api/youtube/${videoId}?import=true&preview=true`);
+      const token = localStorage.getItem("adminToken") || "";
+      const res = await fetch(`/api/youtube/${videoId}?preview=true`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
       const data = await res.json();
 
       if (res.ok && data.success) {
@@ -100,7 +106,13 @@ export default function ImportFromYoutube() {
     setImportStatus("Saving recipe to database...");
 
     try {
-      const res = await fetch(`/api/youtube/${videoId}?import=true`);
+      const token = localStorage.getItem("adminToken") || "";
+      const res = await fetch(`/api/youtube/${videoId}`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
       const data = await res.json();
 
       if (res.ok && data.success) {

@@ -56,101 +56,104 @@ export async function PUT(
 
   try {
     const data = await request.json();
-    const recipeId = parseInt(id);
+    const recipeId = Number(id);
+    if (!Number.isInteger(recipeId) || recipeId <= 0) {
+      return NextResponse.json({ error: "Invalid recipe ID" }, { status: 400 });
+    }
 
-    // Delete existing ingredients and steps
-    await prisma.recipeIngredient.deleteMany({
-      where: { recipe_id: recipeId },
-    });
-    await prisma.recipeStep.deleteMany({
-      where: { recipe_id: recipeId },
-    });
+    const recipe = await prisma.$transaction(async (tx) => {
+      await tx.recipeIngredient.deleteMany({
+        where: { recipe_id: recipeId },
+      });
+      await tx.recipeStep.deleteMany({
+        where: { recipe_id: recipeId },
+      });
 
-    // Update recipe with new data
-    const recipe = await prisma.recipe.update({
-      where: { id: recipeId },
-      data: {
-        slug: data.slug,
-        title_en: data.title_en,
-        title_bn: data.title_bn,
-        image: data.image,
-        youtube_url: data.youtube_url,
-        youtube_id: data.youtube_id,
-        cuisine: data.cuisine,
-        category: data.category,
-        foodCategory: data.foodCategory,
-        difficulty: data.difficulty,
-        prep_time: data.prep_time,
-        cook_time: data.cook_time,
-        servings: data.servings,
-        ingredients: {
-          create: data.ingredients.map((ing: any) => ({
-            ingredient_id: ing.ingredient_id,
-            quantity: ing.quantity,
-            unit_en: ing.unit_en,
-            unit_bn: ing.unit_bn,
-            notes_en: ing.notes_en,
-            notes_bn: ing.notes_bn,
-          })),
-        },
-        steps: {
-          create: data.steps.map((step: any) => ({
-            step_number: step.step_number,
-            instruction_en: step.instruction_en,
-            instruction_bn: step.instruction_bn,
-            timestamp: step.timestamp,
-          })),
-        },
-        blogContent: data.blogContent
-          ? {
-              upsert: {
-                create: {
-                  intro_en: data.blogContent.intro_en,
-                  intro_bn: data.blogContent.intro_bn,
-                  what_makes_it_special_en:
-                    data.blogContent.what_makes_it_special_en,
-                  what_makes_it_special_bn:
-                    data.blogContent.what_makes_it_special_bn,
-                  cooking_tips_en: data.blogContent.cooking_tips_en,
-                  cooking_tips_bn: data.blogContent.cooking_tips_bn,
-                  serving_en: data.blogContent.serving_en,
-                  serving_bn: data.blogContent.serving_bn,
-                  storage_en: data.blogContent.storage_en,
-                  storage_bn: data.blogContent.storage_bn,
-                  full_blog_en: data.blogContent.full_blog_en,
-                  full_blog_bn: data.blogContent.full_blog_bn,
-                },
-                update: {
-                  intro_en: data.blogContent.intro_en,
-                  intro_bn: data.blogContent.intro_bn,
-                  what_makes_it_special_en:
-                    data.blogContent.what_makes_it_special_en,
-                  what_makes_it_special_bn:
-                    data.blogContent.what_makes_it_special_bn,
-                  cooking_tips_en: data.blogContent.cooking_tips_en,
-                  cooking_tips_bn: data.blogContent.cooking_tips_bn,
-                  serving_en: data.blogContent.serving_en,
-                  serving_bn: data.blogContent.serving_bn,
-                  storage_en: data.blogContent.storage_en,
-                  storage_bn: data.blogContent.storage_bn,
-                  full_blog_en: data.blogContent.full_blog_en,
-                  full_blog_bn: data.blogContent.full_blog_bn,
-                },
-              },
-            }
-          : undefined,
-      },
-      include: {
-        ingredients: {
-          include: {
-            ingredient: true,
+      return tx.recipe.update({
+        where: { id: recipeId },
+        data: {
+          slug: data.slug,
+          title_en: data.title_en,
+          title_bn: data.title_bn,
+          image: data.image,
+          youtube_url: data.youtube_url,
+          youtube_id: data.youtube_id,
+          cuisine: data.cuisine,
+          category: data.category,
+          foodCategory: data.foodCategory,
+          difficulty: data.difficulty,
+          prep_time: data.prep_time,
+          cook_time: data.cook_time,
+          servings: data.servings,
+          ingredients: {
+            create: data.ingredients.map((ing: any) => ({
+              ingredient_id: ing.ingredient_id,
+              quantity: ing.quantity,
+              unit_en: ing.unit_en,
+              unit_bn: ing.unit_bn,
+              notes_en: ing.notes_en,
+              notes_bn: ing.notes_bn,
+            })),
           },
+          steps: {
+            create: data.steps.map((step: any) => ({
+              step_number: step.step_number,
+              instruction_en: step.instruction_en,
+              instruction_bn: step.instruction_bn,
+              timestamp: step.timestamp,
+            })),
+          },
+          blogContent: data.blogContent
+            ? {
+                upsert: {
+                  create: {
+                    intro_en: data.blogContent.intro_en,
+                    intro_bn: data.blogContent.intro_bn,
+                    what_makes_it_special_en:
+                      data.blogContent.what_makes_it_special_en,
+                    what_makes_it_special_bn:
+                      data.blogContent.what_makes_it_special_bn,
+                    cooking_tips_en: data.blogContent.cooking_tips_en,
+                    cooking_tips_bn: data.blogContent.cooking_tips_bn,
+                    serving_en: data.blogContent.serving_en,
+                    serving_bn: data.blogContent.serving_bn,
+                    storage_en: data.blogContent.storage_en,
+                    storage_bn: data.blogContent.storage_bn,
+                    full_blog_en: data.blogContent.full_blog_en,
+                    full_blog_bn: data.blogContent.full_blog_bn,
+                  },
+                  update: {
+                    intro_en: data.blogContent.intro_en,
+                    intro_bn: data.blogContent.intro_bn,
+                    what_makes_it_special_en:
+                      data.blogContent.what_makes_it_special_en,
+                    what_makes_it_special_bn:
+                      data.blogContent.what_makes_it_special_bn,
+                    cooking_tips_en: data.blogContent.cooking_tips_en,
+                    cooking_tips_bn: data.blogContent.cooking_tips_bn,
+                    serving_en: data.blogContent.serving_en,
+                    serving_bn: data.blogContent.serving_bn,
+                    storage_en: data.blogContent.storage_en,
+                    storage_bn: data.blogContent.storage_bn,
+                    full_blog_en: data.blogContent.full_blog_en,
+                    full_blog_bn: data.blogContent.full_blog_bn,
+                  },
+                },
+              }
+            : undefined,
         },
-        steps: {
-          orderBy: { step_number: "asc" },
+        include: {
+          ingredients: {
+            include: {
+              ingredient: true,
+            },
+          },
+          steps: {
+            orderBy: { step_number: "asc" },
+          },
+          blogContent: true,
         },
-        blogContent: true,
-      },
+      });
     });
 
     return NextResponse.json(recipe);

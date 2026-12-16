@@ -1,8 +1,11 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-  --font-bangla: "Hind Siliguri", "Inter", system-ui, sans-serif;
+@theme inline {
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-bangla: var(--font-hind-siliguri), var(--font-inter), system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   --color-stone-50: #fafaf9;
   --color-stone-100: #f5f5f4;
   --color-stone-200: #e7e5e4;
@@ -14,23 +17,9 @@
   --color-stone-800: #292524;
   --color-stone-900: #1c1917;
   --color-stone-950: #0c0a09;
-  --color-terracotta: #ea580c;
+  --color-terracotta: #c2410c;
   --color-rosemary: #4d7c0f;
   --color-basil: #059669;
-}
-
-.font-bangla {
-  font-family: "Hind Siliguri", "Inter", system-ui, sans-serif !important;
-}
-
-.font-english {
-  font-family: "Inter", system-ui, sans-serif !important;
-}
-
-html[lang="bn"],
-body.lang-bn,
-[data-lang="bn"] {
-  font-family: "Hind Siliguri", "Inter", system-ui, sans-serif;
 }
 
 :root {
@@ -39,29 +28,70 @@ body.lang-bn,
   --card: #ffffff;
   --card-foreground: #1c1917;
   --border: #e7e5e4;
-  --accent-terracotta: #ea580c;
+  --accent-terracotta: #c2410c;
   --accent-olive: #4d7c0f;
   --accent-emerald: #059669;
 }
 
-.dark {
-  --background: #0c0a09;
-  --foreground: #f5f5f4;
-  --card: #1c1917;
-  --card-foreground: #f5f5f4;
-  --border: #292524;
+/* Apply Hind Siliguri only when Bengali locale is active */
+html[lang="bn"] body,
+html[lang="bn"] .font-bangla,
+body.lang-bn,
+body.lang-bn .font-bangla,
+[data-lang="bn"] {
+  font-family: var(--font-bangla), var(--font-sans), system-ui, sans-serif;
 }
 
-* {
-  scroll-behavior: smooth;
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+.font-english {
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
   min-height: 100vh;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Global accessible focus-visible ring */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-terracotta);
+  outline-offset: 2px;
+}
+
+/* GPU-composited entrance animation */
+@keyframes animateIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-in {
+  animation: animateIn 220ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-in {
+    animation: none;
+  }
 }
 
 /* Custom Scrollbar */
@@ -90,11 +120,11 @@ body {
 
 /* Hide scrollbar but keep scrolling functional */
 .scrollbar-hidden {
-  -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 .scrollbar-hidden::-webkit-scrollbar {
-  display: none; /* Safari and Chrome */
+  display: none;
 }
 
 @media (max-width: 639px) {

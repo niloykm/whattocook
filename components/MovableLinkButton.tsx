@@ -3,7 +3,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { useScrolledPast } from "@/hooks/useScrolledPast";
 import {
   Home,
   Flag,
@@ -27,7 +26,7 @@ export default function MovableLinkButton({
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const [size, setSize] = useState<number>(52);
   const sizeRef = useRef<number>(52);
-  const [zIndexState, setZIndexState] = useState<number>(130);
+  const [zIndexState, setZIndexState] = useState<number>(35);
   const dragRef = useRef<{
     dragging: boolean;
     moved: boolean;
@@ -40,7 +39,7 @@ export default function MovableLinkButton({
   const [anchorSide, setAnchorSide] = useState<"left" | "right">("left");
   const rafRef = useRef<number | null>(null);
   const router = useRouter();
-  const revealed = useScrolledPast(160) || showMenu;
+  const revealed = true;
 
   useEffect(() => {
     // run only on client
@@ -64,14 +63,14 @@ export default function MovableLinkButton({
         posRef.current = parsed;
         setAnchorSide(parsed.x + btnSize / 2 < winW / 2 ? "left" : "right");
       } else if (isMobile) {
-        // Stack above the bottom-right chat FAB on narrow mobile screens
+        // Anchor on bottom-left so bottom-right remains clear for ChatBot & CookingTracker
         const initial = {
-          x: Math.max(12, winW - btnSize - 12),
-          y: Math.max(12, winH - 12 - 48 - 12 - btnSize),
+          x: 12,
+          y: Math.max(12, winH - 12 - btnSize),
         };
         setPos(initial);
         posRef.current = initial;
-        setAnchorSide("right");
+        setAnchorSide("left");
       } else {
         const margin = 16;
         const initial = {
@@ -175,7 +174,7 @@ export default function MovableLinkButton({
         } catch (e) {}
       }
       // restore z-index after interaction
-      setZIndexState(9999);
+      setZIndexState(35);
     };
     if (typeof window !== "undefined") {
       window.addEventListener("pointermove", onMove);
@@ -263,16 +262,20 @@ export default function MovableLinkButton({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-slate-900/20 backdrop-blur-md"
+              className="absolute inset-0 bg-stone-950/30 backdrop-blur-sm"
               onMouseDown={() => setShowMenu(false)}
             />
 
             {/* Anchored menu positioned near the button */}
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Quick navigation menu"
               ref={menuRef}
-              initial={{ opacity: 0, scale: 0.8 }}
+              initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
               onMouseDown={(e) => e.stopPropagation()}
               style={(function () {
                 const size = 320;
@@ -312,29 +315,33 @@ export default function MovableLinkButton({
               <div className="relative w-full h-full flex items-center justify-center">
                 {/* 1. HOME - Top */}
                 <button
+                  type="button"
+                  aria-label="Go to Home"
                   onClick={() => {
                     setShowMenu(false);
                     router.push("/");
                   }}
-                  className="absolute transition-all duration-300 hover:scale-110 active:scale-90 shadow-[0_10px_25px_rgba(79,70,229,0.15)] rounded-full group"
+                  className="absolute transition-transform duration-200 hover:scale-110 active:scale-95 shadow-md rounded-full group"
                   style={{ transform: "translate(0px, -100px)" }}
                 >
-                  <div className="w-16 h-16 rounded-full bg-[#EEF2FF] text-[#4F46E5] flex items-center justify-center border border-indigo-100/50">
-                    <Home size={28} strokeWidth={2.5} />
+                  <div className="w-14 h-14 rounded-full bg-stone-100 text-stone-900 flex items-center justify-center border border-stone-200">
+                    <Home size={24} strokeWidth={2.2} />
                   </div>
                 </button>
 
-                {/* 2. REPORT - Top Right */}
+                {/* 2. REQUEST RECIPE - Top Right */}
                 <button
+                  type="button"
+                  aria-label="Submit a Recipe Request"
                   onClick={() => {
                     setShowMenu(false);
                     router.push("/request-recipe/submit");
                   }}
-                  className="absolute transition-all duration-300 hover:scale-110 active:scale-90 shadow-[0_10px_25px_rgba(225,29,72,0.15)] rounded-full"
+                  className="absolute transition-transform duration-200 hover:scale-110 active:scale-95 shadow-md rounded-full"
                   style={{ transform: "translate(86.6px, -50px)" }}
                 >
-                  <div className="w-16 h-16 rounded-full bg-[#FFF1F2] text-[#E11D48] flex items-center justify-center border border-rose-100/50">
-                    <Flag size={28} strokeWidth={2.5} />
+                  <div className="w-14 h-14 rounded-full bg-orange-50 text-orange-700 flex items-center justify-center border border-orange-200">
+                    <Flag size={24} strokeWidth={2.2} />
                   </div>
                 </button>
 
@@ -343,11 +350,12 @@ export default function MovableLinkButton({
                   href="https://github.com/niloykm"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="absolute transition-all duration-300 hover:scale-110 active:scale-90 shadow-[0_10px_25px_rgba(15,23,42,0.2)] rounded-full"
+                  aria-label="GitHub profile"
+                  className="absolute transition-transform duration-200 hover:scale-110 active:scale-95 shadow-md rounded-full"
                   style={{ transform: "translate(86.6px, 50px)" }}
                 >
-                  <div className="w-16 h-16 rounded-full bg-[#0F172A] text-white flex items-center justify-center border border-slate-700">
-                    <Github size={28} strokeWidth={2} />
+                  <div className="w-14 h-14 rounded-full bg-stone-900 text-white flex items-center justify-center border border-stone-700">
+                    <Github size={24} strokeWidth={2} />
                   </div>
                 </a>
 
@@ -356,14 +364,15 @@ export default function MovableLinkButton({
                   href="https://niloykm.vercel.app/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="absolute transition-all duration-300 hover:scale-110 active:scale-90 shadow-[0_10px_25px_rgba(0,0,0,0.06)] rounded-full"
+                  aria-label="Creator portfolio"
+                  className="absolute transition-transform duration-200 hover:scale-110 active:scale-95 shadow-md rounded-full"
                   style={{ transform: "translate(0px, 100px)" }}
                 >
-                  <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center border border-slate-100 overflow-hidden p-3 bg-slate-50">
+                  <div className="w-14 h-14 rounded-full bg-white flex items-center justify-center border border-stone-200 overflow-hidden p-3">
                     <img
                       src="/favicon.png"
                       alt="portfolio"
-                      className="w-full h-full object-contain filter "
+                      className="w-full h-full object-contain"
                     />
                   </div>
                 </a>
@@ -373,11 +382,12 @@ export default function MovableLinkButton({
                   href="https://www.linkedin.com/in/niloykumarmohonta000/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="absolute transition-all duration-300 hover:scale-110 active:scale-90 shadow-[0_10px_25px_rgba(10,102,194,0.2)] rounded-full"
+                  aria-label="LinkedIn profile"
+                  className="absolute transition-transform duration-200 hover:scale-110 active:scale-95 shadow-md rounded-full"
                   style={{ transform: "translate(-86.6px, 50px)" }}
                 >
-                  <div className="w-16 h-16 rounded-full bg-[#0A66C2] text-white flex items-center justify-center border border-white/20">
-                    <Linkedin size={26} fill="currentColor" strokeWidth={0} />
+                  <div className="w-14 h-14 rounded-full bg-[#0A66C2] text-white flex items-center justify-center border border-white/20">
+                    <Linkedin size={22} fill="currentColor" strokeWidth={0} />
                   </div>
                 </a>
 
@@ -386,21 +396,24 @@ export default function MovableLinkButton({
                   href="https://x.com/niloykmohonta"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="absolute transition-all duration-300 hover:scale-110 active:scale-90 shadow-[0_20px_40px_rgba(0,0,0,0.15)] rounded-full"
+                  aria-label="X profile"
+                  className="absolute transition-transform duration-200 hover:scale-110 active:scale-95 shadow-md rounded-full"
                   style={{ transform: "translate(-86.6px, -50px)" }}
                 >
-                  <div className="w-16 h-16 rounded-full bg-black text-white flex items-center justify-center border border-white/10">
-                    <Twitter size={26} fill="currentColor" strokeWidth={0} />
+                  <div className="w-14 h-14 rounded-full bg-black text-white flex items-center justify-center border border-white/10">
+                    <Twitter size={22} fill="currentColor" strokeWidth={0} />
                   </div>
                 </a>
 
                 {/* CENTRAL CLOSE BUTTON */}
                 <button
+                  type="button"
+                  aria-label="Close navigation menu"
                   onClick={() => setShowMenu(false)}
-                  className="absolute transition-all duration-300 hover:scale-110 active:scale-95 group z-50 shadow-[0_5px_15px_rgba(0,0,0,0.08)]"
+                  className="absolute transition-transform duration-200 hover:scale-110 active:scale-95 group z-50 shadow-sm rounded-full"
                 >
-                  <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center text-slate-400 group-hover:text-red-500 border border-slate-100 transition-colors">
-                    <X size={24} strokeWidth={3} />
+                  <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center text-stone-600 group-hover:text-orange-700 border border-stone-200 transition-colors">
+                    <X size={22} strokeWidth={2.5} />
                   </div>
                 </button>
               </div>

@@ -48,12 +48,12 @@ export default function PantryFilter({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-4 border-b border-stone-200 dark:border-stone-800">
         <div>
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
-            <h2 className="text-sm font-semibold tracking-tight text-stone-900 dark:text-stone-100 uppercase">
+            <span className="w-2 h-2 rounded-full bg-lime-700" />
+            <h2 className="text-sm font-semibold tracking-tight text-stone-900">
               {t("What's in Your Kitchen?", "আপনার রান্নাঘরে কী আছে?")}
             </h2>
           </div>
-          <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+          <p className="text-xs text-stone-600 mt-0.5">
             {t(
               "Tap items you have on hand to instantly rank cookable meals",
               "হাতে থাকা উপকরণগুলোতে ট্যাপ করে তাৎক্ষণিক রান্নাযোগ্য খাবার খুঁজুন"
@@ -113,20 +113,21 @@ export default function PantryFilter({
             <div key={catGroup.category} className="space-y-2">
               <button
                 type="button"
+                aria-expanded={!isCollapsed}
                 onClick={() => toggleCategoryCollapse(catGroup.category)}
-                className="w-full flex items-center justify-between text-left group"
+                className="w-full min-h-[32px] flex items-center justify-between text-left group"
               >
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-stone-700 dark:text-stone-300 group-hover:text-stone-900 dark:group-hover:text-stone-100">
+                  <span className="text-xs font-semibold text-stone-700 group-hover:text-stone-900">
                     {locale === "bn" ? catGroup.category_bn : catGroup.category}
                   </span>
                   {selectedInCat > 0 && (
-                    <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-md bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 font-medium">
+                    <span className="text-xs px-1.5 py-0.5 rounded bg-stone-100 text-stone-800 font-medium tabular-nums">
                       {selectedInCat}
                     </span>
                   )}
                 </div>
-                <span className="text-stone-400 group-hover:text-stone-600">
+                <span className="text-stone-600 group-hover:text-stone-900">
                   {isCollapsed ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
                 </span>
               </button>
@@ -141,16 +142,17 @@ export default function PantryFilter({
                       <button
                         key={item.id}
                         type="button"
+                        aria-pressed={active}
                         onClick={() => onToggleIngredient(item.name_en)}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-all duration-150 active:scale-95 ${
+                        className={`inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors active:scale-95 ${
                           active
-                            ? "bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 shadow-xs ring-1 ring-stone-900 dark:ring-stone-100"
-                            : "bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700 border border-stone-200/60 dark:border-stone-700/60"
+                            ? "bg-stone-900 text-white shadow-xs ring-1 ring-stone-900"
+                            : "bg-stone-100 text-stone-800 hover:bg-stone-200 border border-stone-200"
                         }`}
                       >
                         <span className="text-xs select-none">{item.icon}</span>
                         <span>{displayName}</span>
-                        {active && <Check size={12} className="ml-0.5 text-emerald-400 dark:text-emerald-600" />}
+                        {active && <Check size={12} className="ml-0.5 text-lime-400" />}
                       </button>
                     );
                   })}

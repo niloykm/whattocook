@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: any) {
     recipe.title_en ||
     recipe.title_bn ||
     "Delicious recipe";
-  const image = recipe.image || "/recipe-placeholder.jpg";
+  const image = recipe.image || "/recipe-placeholder.svg";
 
   return {
     title,
@@ -64,7 +64,7 @@ export default async function RecipePage({
       "@context": "https://schema.org/",
       "@type": "Recipe",
       name: recipe.title_en || recipe.title_bn,
-      image: recipe.image ? [recipe.image] : ["/recipe-placeholder.jpg"],
+      image: recipe.image ? [recipe.image] : ["/recipe-placeholder.svg"],
       recipeCuisine: recipe.cuisine || undefined,
       recipeCategory: recipe.category || undefined,
       recipeIngredient: recipe.ingredients

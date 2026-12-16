@@ -97,9 +97,13 @@ export default function Navbar({
           </div>
 
           {/* Search Bar (Desktop) */}
-          <div className="hidden md:flex relative items-center bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-md px-2.5 py-1.5 w-full max-w-xs focus-within:ring-1 focus-within:ring-stone-400 dark:focus-within:ring-stone-600 transition-all">
-            <Search size={14} className="text-stone-400 mr-2 shrink-0" />
+          <div className="hidden md:flex relative items-center bg-white border border-stone-200 rounded-md px-2.5 py-1.5 w-full max-w-xs focus-within:ring-2 focus-within:ring-orange-700/30 focus-within:border-orange-700 transition-colors">
+            <Search size={14} className="text-stone-500 mr-2 shrink-0" />
+            <label htmlFor="navbar-desktop-search" className="sr-only">
+              {t("Search by dish or ingredient", "খাবার বা উপকরণ খুঁজুন")}
+            </label>
             <input
+              id="navbar-desktop-search"
               type="text"
               placeholder={t("Search by dish or ingredient...", "খাবার বা উপকরণ খুঁজুন...")}
               value={searchQuery}
@@ -114,13 +118,14 @@ export default function Navbar({
                   setShowSuggestions(false);
                 }
               }}
-              className="flex-1 bg-transparent outline-none text-xs text-stone-800 dark:text-stone-100 placeholder-stone-400 min-w-0"
+              className="flex-1 bg-transparent outline-none text-xs text-stone-900 placeholder-stone-500 min-w-0"
             />
             {searchQuery && (
               <button
                 type="button"
+                aria-label={t("Clear search", "অনুসন্ধান মুছুন")}
                 onClick={() => setSearchQuery("")}
-                className="text-stone-400 hover:text-stone-600 mr-1 text-xs"
+                className="p-1 text-stone-500 hover:text-stone-800 mr-0.5 rounded transition-colors"
               >
                 <X size={13} />
               </button>
@@ -165,23 +170,27 @@ export default function Navbar({
             {/* Mobile Search & Menu Toggle Buttons */}
             <div className="flex md:hidden items-center gap-1">
               <button
+                type="button"
                 onClick={() => {
                   setMobileSearchOpen(!mobileSearchOpen);
                   setMobileMenuOpen(false);
                 }}
-                className="p-1.5 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 rounded-md"
-                aria-label="Toggle search"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center text-stone-700 hover:bg-stone-100 rounded-md transition-colors"
+                aria-label={t("Toggle search", "অনুসন্ধান খুলুন")}
+                aria-expanded={mobileSearchOpen}
               >
-                <Search size={16} />
+                <Search size={18} />
               </button>
 
               <button
+                type="button"
                 onClick={() => {
                   setMobileMenuOpen(!mobileMenuOpen);
                   setMobileSearchOpen(false);
                 }}
-                className="p-1.5 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 rounded-md"
-                aria-label="Toggle menu"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center text-stone-700 hover:bg-stone-100 rounded-md transition-colors"
+                aria-label={t("Toggle menu", "মেনু খুলুন")}
+                aria-expanded={mobileMenuOpen}
               >
                 {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
               </button>
@@ -189,18 +198,23 @@ export default function Navbar({
           </div>
         </div>
 
-        {/* Mobile Search Drawer */}
+        {/* Mobile Search Drawer (GPU transform/opacity only) */}
         <AnimatePresence>
           {mobileSearchOpen && (
             <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              className="md:hidden border-t border-stone-200 dark:border-stone-800 py-2.5"
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+              className="md:hidden border-t border-stone-200 py-2.5"
             >
-              <div className="relative flex items-center bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-md px-2.5 py-1.5">
-                <Search size={14} className="text-stone-400 mr-2 shrink-0" />
+              <div className="relative flex items-center bg-white border border-stone-200 rounded-md px-2.5 py-1.5">
+                <Search size={14} className="text-stone-500 mr-2 shrink-0" />
+                <label htmlFor="navbar-mobile-search" className="sr-only">
+                  {t("Search recipes or ingredients", "খাবার বা উপকরণ খুঁজুন")}
+                </label>
                 <input
+                  id="navbar-mobile-search"
                   type="text"
                   placeholder={t("Search recipes or ingredients...", "খাবার বা উপকরণ খুঁজুন...")}
                   value={searchQuery}
@@ -211,36 +225,41 @@ export default function Navbar({
                       setMobileSearchOpen(false);
                     }
                   }}
-                  className="flex-1 bg-transparent outline-none text-xs text-stone-900 dark:text-stone-100 placeholder-stone-400"
+                  className="flex-1 bg-transparent outline-none text-xs text-stone-900 placeholder-stone-500"
                   autoFocus
                 />
                 <button
+                  type="button"
+                  aria-label={t("Submit search", "অনুসন্ধান জমা দিন")}
                   onClick={() => {
                     handleSearchEnter();
                     setMobileSearchOpen(false);
                   }}
-                  className="ml-1 p-1 bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 rounded"
+                  className="ml-1 min-w-[36px] min-h-[36px] flex items-center justify-center bg-stone-900 text-white rounded transition-colors"
                 >
-                  <ArrowRight size={13} />
+                  <ArrowRight size={14} />
                 </button>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* Mobile Navigation Drawer */}
+        {/* Mobile Navigation Drawer (GPU transform/opacity only) */}
         <AnimatePresence>
           {mobileMenuOpen && (
             <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              className="md:hidden border-t border-stone-200 dark:border-stone-800 py-3 space-y-1 font-bangla"
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+              className={`md:hidden border-t border-stone-200 py-3 space-y-1 ${
+                locale === "bn" ? "font-bangla" : ""
+              }`}
             >
               <Link
                 href="/recipes"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-medium text-stone-800 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800"
+                className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-md text-xs font-medium text-stone-800 hover:bg-stone-100 transition-colors"
               >
                 <BookOpen size={15} />
                 <span>{t("All Recipes", "সব রেসিপি")}</span>
@@ -256,10 +275,10 @@ export default function Navbar({
                     window.dispatchEvent(new CustomEvent("wtc_open_ai_chef"));
                   }
                 }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-medium text-orange-600 dark:text-orange-400 hover:bg-orange-50/50 dark:hover:bg-stone-800 text-left"
+                className="w-full flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-md text-xs font-semibold text-orange-700 hover:bg-orange-50 text-left transition-colors"
               >
                 <Sparkles size={15} />
-                <span>{t("✨ AI Recipe Studio", "✨ এআই রেসিপি")}</span>
+                <span>{t("AI Recipe Studio", "এআই রেসিপি স্টুডিও")}</span>
               </button>
 
               <Link

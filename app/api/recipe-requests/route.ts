@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { checkAdminAuth, unauthorizedResponse } from "@/lib/adminAuth";
+import { getClientIp, rateLimit, tooManyRequests } from "@/lib/rateLimit";
 
 // GET /api/recipe-requests - List all recipe requests (admin only)
 export async function GET(request: NextRequest) {
@@ -9,8 +10,8 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const status = searchParams.get("status") || "";
     const type = searchParams.get("type") || "";
-    const page = parseInt(searchParams.get("page") || "1");
-    const limit = parseInt(searchParams.get("limit") || "20");
+    const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10) || 1);
+    const limit = Math.min(50, Math.max(1, parseInt(searchParams.get("limit") || "20", 10) || 20));
 
     const skip = (page - 1) * limit;
 
@@ -48,6 +49,10 @@ export async function GET(request: NextRequest) {
 
 // POST /api/recipe-requests - Create a new recipe request
 export async function POST(request: NextRequest) {
+  const ip = getClientIp(request);
+  const rl = rateLimit(`recipe-req:${ip}`, 10, 60_000);
+  if (!rl.ok) return tooManyRequests(rl.retryAfterSec);
+
   try {
     const body = await request.json();
     const {

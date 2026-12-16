@@ -73,18 +73,19 @@ export default function RecipeCardApi({
 
   return (
     <motion.article
-      layout
-      initial={{ opacity: 0, scale: 0.98 }}
-      animate={{ opacity: 1, scale: 1 }}
-      whileHover={{ y: -3 }}
-      transition={{ duration: 0.2 }}
-      className="bg-white dark:bg-stone-900 rounded-lg overflow-hidden shadow-xs hover:shadow-md border border-stone-200 dark:border-stone-800 transition-all group flex flex-col font-bangla h-full"
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      whileHover={{ y: -2 }}
+      transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+      className={`bg-white rounded-lg overflow-hidden shadow-xs hover:shadow-md border border-stone-200 transition-shadow group flex flex-col h-full ${
+        locale === "bn" ? "font-bangla" : ""
+      }`}
     >
       {/* 16:10 Image Container */}
-      <div className="relative aspect-[16/10] overflow-hidden bg-stone-100 dark:bg-stone-800">
+      <div className="relative aspect-[16/10] overflow-hidden bg-stone-100">
         <Link href={`/recipes/${recipe.slug}`} className="block w-full h-full relative">
           <Image
-            src={recipe.image || "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=1200&q=80"}
+            src={recipe.image || "/recipe-placeholder.svg"}
             alt={title}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -137,19 +138,19 @@ export default function RecipeCardApi({
       {/* Card Content Area */}
       <div className="p-3.5 flex-1 flex flex-col justify-between gap-3">
         <div>
-          <Link href={`/recipes/${recipe.slug}`} className="block group-hover:text-orange-600 transition-colors">
-            <h3 className="text-sm sm:text-base font-semibold text-stone-900 dark:text-stone-100 line-clamp-1 tracking-tight">
+          <Link href={`/recipes/${recipe.slug}`} className="block group-hover:text-orange-700 transition-colors">
+            <h3 className="text-sm sm:text-base font-semibold text-stone-900 line-clamp-1 tracking-tight">
               {title}
             </h3>
           </Link>
 
           {/* Micro-Metadata */}
-          <div className="flex items-center justify-between text-[11px] font-mono text-stone-500 dark:text-stone-400 mt-1.5 tabular-nums">
+          <div className="flex items-center justify-between text-xs text-stone-600 mt-1.5 tabular-nums">
             <span>
               {recipe.prep_time || 15}m prep · {recipe.cook_time || 20}m cook
             </span>
             {recipe.macros?.protein && (
-              <span className="font-medium text-stone-700 dark:text-stone-300">
+              <span className="font-medium text-stone-800">
                 {recipe.macros.protein}g protein
               </span>
             )}
@@ -157,8 +158,8 @@ export default function RecipeCardApi({
         </div>
 
         {/* Footer info and button */}
-        <div className="pt-2 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between">
-          <div className="flex items-center gap-1 text-[11px] font-mono text-stone-500">
+        <div className="pt-2 border-t border-stone-100 flex items-center justify-between">
+          <div className="flex items-center gap-1 text-xs text-stone-600">
             <Users size={12} />
             <span className="tabular-nums">
               {locale === "bn" ? toBengaliNumber(recipe.servings) : recipe.servings}{" "}
@@ -168,7 +169,7 @@ export default function RecipeCardApi({
 
           <Link
             href={`/recipes/${recipe.slug}`}
-            className="text-[11px] font-semibold text-orange-600 dark:text-orange-400 hover:text-orange-700 flex items-center gap-0.5"
+            className="text-xs font-semibold text-orange-700 hover:text-orange-800 flex items-center gap-0.5"
           >
             <span>{locale === "bn" ? "দেখুন" : "Cook"}</span>
             <ArrowRight size={11} />

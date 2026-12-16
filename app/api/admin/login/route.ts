@@ -4,8 +4,13 @@ import prisma from "@/lib/prisma";
 import { signToken } from "@/lib/adminAuth";
 import { validateBody, LoginSchema } from "@/lib/validation/schemas";
 import { logAudit } from "@/lib/auditLog";
+import { getClientIp, rateLimit, tooManyRequests } from "@/lib/rateLimit";
 
 export async function POST(request: NextRequest) {
+  const ip = getClientIp(request);
+  const rl = rateLimit(`admin-login:${ip}`, 5, 60_000);
+  if (!rl.ok) return tooManyRequests(rl.retryAfterSec);
+
   try {
     const body = await request.json();
     const validation = validateBody(LoginSchema, body);

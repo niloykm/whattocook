@@ -128,7 +128,7 @@ export async function POST(
   } catch (err: any) {
     console.error("Error checking recipe url:", err?.stack || err);
     return NextResponse.json(
-      { error: err?.message || String(err), stack: err?.stack },
+      { error: "Failed to check recipe URL" },
       { status: 500 }
     );
   }

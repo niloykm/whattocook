@@ -80,29 +80,31 @@ export default function CookingTracker() {
 
   return (
     <>
-      {/* Floating Messenger-style Bubble */}
+      {/* Floating Tracker Bubble — stacked cleanly above bottom-right ChatBot */}
       <motion.div
         initial={{ scale: 0, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0, opacity: 0 }}
-        className="fixed bottom-6 right-6 z-50 pointer-events-auto"
+        className="fixed bottom-24 right-3 sm:bottom-24 sm:right-6 z-[140] pointer-events-auto"
       >
         <div className="relative">
           <button
+            type="button"
             onClick={() => setIsOpen(!isOpen)}
-            className="w-16 h-16 bg-gradient-to-r from-red-600 to-orange-600 text-white rounded-full shadow-2xl flex items-center justify-center hover:from-red-700 hover:to-orange-700 transition-all group overflow-hidden border-4 border-white hover:scale-110 active:scale-95"
+            aria-label={isOpen ? "Close cooking tracker" : "Open cooking tracker"}
+            aria-expanded={isOpen}
+            className="w-12 h-12 sm:w-14 sm:h-14 bg-orange-700 hover:bg-orange-800 text-white rounded-full shadow-xl flex items-center justify-center transition-colors group overflow-hidden border-2 border-white active:scale-95"
           >
             <ChefHat
-              className={`transition-transform duration-300 ${
+              className={`transition-transform duration-200 ${
                 isOpen ? "rotate-12 scale-110" : ""
               }`}
-              size={28}
+              size={24}
             />
-            <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity" />
 
             {/* Badge for multiple recipes */}
             {activeRecipes.length > 1 && (
-              <div className="absolute -top-1 -right-1 bg-red-600">
+              <div className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-stone-900 text-white text-[11px] font-bold flex items-center justify-center border border-white tabular-nums">
                 {activeRecipes.length}
               </div>
             )}
@@ -113,35 +115,45 @@ export default function CookingTracker() {
       {/* Main Modal */}
       <AnimatePresence>
         {isOpen && (
-          <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-4 sm:p-6 bg-black/40 backdrop-blur-sm">
+          <div
+            className="fixed inset-0 z-[160] flex items-end sm:items-center justify-center p-4 sm:p-6 bg-stone-950/50 backdrop-blur-sm"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setIsOpen(false);
+            }}
+          >
             <motion.div
-              initial={{ y: 100, opacity: 0 }}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Cooking Mode Tracker"
+              initial={{ y: 40, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 100, opacity: 0 }}
-              transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="bg-white rounded-3xl shadow-2xl border border-slate-100/80 w-full max-w-2xl h-[85vh] sm:h-[75vh] overflow-hidden flex flex-col"
+              exit={{ y: 40, opacity: 0 }}
+              transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+              className="bg-white rounded-xl shadow-2xl border border-stone-200 w-full max-w-2xl h-[85vh] sm:h-[75vh] overflow-hidden flex flex-col"
             >
               {/* Header */}
-              <div className="p-6 border-b border-slate-100 bg-gradient-to-r from-red-50/50 to-orange-50/50">
+              <div className="p-5 sm:p-6 border-b border-stone-200 bg-stone-50">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-gradient-to-br from-red-100 to-orange-100 rounded-xl flex items-center justify-center shadow-sm">
-                      <ChefHat size={24} className="text-red-600" />
+                    <div className="w-11 h-11 bg-orange-50 border border-orange-200 rounded-lg flex items-center justify-center">
+                      <ChefHat size={22} className="text-orange-700" />
                     </div>
                     <div>
-                      <h2 className="text-2xl font-black text-slate-900">
+                      <h2 className="font-display text-xl sm:text-2xl font-semibold text-stone-900">
                         Cooking Mode
                       </h2>
-                      <p className="text-sm text-slate-600 font-medium">
+                      <p className="text-xs sm:text-sm text-stone-600">
                         Tracking your progress
                       </p>
                     </div>
                   </div>
                   <button
+                    type="button"
                     onClick={() => setIsOpen(false)}
-                    className="p-2 hover:bg-white/80 rounded-xl transition-all active:scale-95"
+                    aria-label="Close cooking tracker"
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-stone-200/70 rounded-lg transition-colors active:scale-95 text-stone-700"
                   >
-                    <X size={20} className="text-slate-600" />
+                    <X size={20} />
                   </button>
                 </div>
 
@@ -150,12 +162,13 @@ export default function CookingTracker() {
                   <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hidden">
                     {activeRecipes.map((item, idx) => (
                       <button
+                        type="button"
                         key={item.id}
                         onClick={() => setSelectedIndex(idx)}
-                        className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap border-2 shadow-sm hover:shadow-md active:scale-95 ${
+                        className={`min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap border active:scale-95 ${
                           selectedIndex === idx
-                            ? "bg-gradient-to-r from-red-600 to-orange-600 text-white border-red-600 shadow-md"
-                            : "bg-white border-slate-200 text-slate-700 hover:border-red-300 hover:bg-slate-50"
+                            ? "bg-orange-700 text-white border-orange-700"
+                            : "bg-white border-stone-200 text-stone-700 hover:bg-stone-100"
                         }`}
                       >
                         {item.recipe.title_en}
@@ -204,22 +217,22 @@ export default function CookingTracker() {
                       /* Ingredients Checklist */
                       <div className="space-y-4">
                         <div className="flex items-center justify-between">
-                          <h4 className="font-bold text-slate-900">
-                            <ShoppingCart size={18} className="text-red-600" />
-                            Ingredients Checklist
+                          <h4 className="font-bold text-stone-900 flex items-center gap-2">
+                            <ShoppingCart size={18} className="text-orange-700" />
+                            <span>Ingredients Checklist</span>
                           </h4>
                         </div>
                         <div className="grid gap-2">
                           {currentRecipe.recipe.ingredients.map((ing: any) => (
                             <label
                               key={ing.id}
-                              className="flex items-center gap-3 p-4 bg-white/80 backdrop-blur-sm rounded-xl border-2 border-slate-100 hover:border-slate-200 transition-all cursor-pointer"
+                              className="flex items-center gap-3 p-3.5 bg-white rounded-lg border border-stone-200 hover:border-stone-300 transition-colors cursor-pointer"
                             >
                               <input
                                 type="checkbox"
-                                className="w-5 h-5 rounded-lg accent-red-600"
+                                className="w-5 h-5 rounded accent-orange-700"
                               />
-                              <span className="text-sm font-medium text-slate-700">
+                              <span className="text-sm font-medium text-stone-800">
                                 {ing.quantity} {ing.unit_en}{" "}
                                 {ing.ingredient.name_en}
                               </span>
@@ -233,14 +246,14 @@ export default function CookingTracker() {
                         {/* Ingredients Checklist */}
                         <div>
                           <div className="flex items-center justify-between mb-4">
-                          <h4 className="font-bold text-slate-900">
-                            <ShoppingCart
-                              size={18}
-                              className="text-orange-600"
-                            />
-                              {t ? "Ingredients Check" : "উপকরণ যাচাই"}
+                            <h4 className="font-bold text-stone-900 flex items-center gap-2">
+                              <ShoppingCart
+                                size={18}
+                                className="text-orange-700"
+                              />
+                              <span>{t ? "Ingredients Check" : "উপকরণ যাচাই"}</span>
                             </h4>
-                            <span className="text-[10px] bg-orange-100">
+                            <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-orange-50 text-orange-800 border border-orange-200 tabular-nums">
                               {currentRecipe.ingredientProgress?.filter(
                                 (i: any) => i.isHave
                               ).length || 0}{" "}
@@ -257,6 +270,7 @@ export default function CookingTracker() {
                                   )?.isHave;
                                 return (
                                   <button
+                                    type="button"
                                     key={item.ingredient.id}
                                     onClick={async () => {
                                       const token = await getAccessToken();
@@ -269,22 +283,22 @@ export default function CookingTracker() {
                                       );
                                       refreshProgress();
                                     }}
-                                    className={`flex items-center gap-3 p-4 rounded-2xl border-2 transition-all text-left shadow-sm hover:shadow-md active:scale-95 ${
+                                    className={`flex items-center gap-3 p-3.5 rounded-lg border transition-colors text-left active:scale-[0.98] ${
                                       isHave
-                                        ? "bg-gradient-to-r from-orange-50 to-amber-50 border-orange-200 text-orange-800"
-                                        : "bg-white border-slate-200 hover:border-orange-200"
+                                        ? "bg-orange-50 border-orange-200 text-orange-900"
+                                        : "bg-white border-stone-200 hover:border-stone-300 text-stone-800"
                                     }`}
                                   >
                                     <div
-                                      className={`shrink-0 w-6 h-6 rounded-lg flex items-center justify-center border-2 shadow-sm ${
+                                      className={`shrink-0 w-5 h-5 rounded flex items-center justify-center border ${
                                         isHave
-                                          ? "bg-gradient-to-r from-orange-600 to-amber-600 border-orange-600 text-white"
-                                          : "border-slate-300 bg-white"
+                                          ? "bg-orange-700 border-orange-700 text-white"
+                                          : "border-stone-300 bg-white"
                                       }`}
                                     >
-                                      {isHave && <CheckCircle2 size={14} />}
+                                      {isHave && <CheckCircle2 size={13} />}
                                     </div>
-                                    <span className="text-xs font-bold truncate">
+                                    <span className="text-xs font-semibold truncate">
                                       {t
                                         ? item.ingredient.name_en
                                         : item.ingredient.name_bn}
@@ -299,11 +313,11 @@ export default function CookingTracker() {
                         {/* Steps Checklist */}
                         <div className="space-y-4">
                           <div className="flex items-center justify-between">
-                            <h4 className="font-bold text-slate-900">
-                              <ListTodo size={18} className="text-red-600" />
-                              {t ? "Step-by-Step Guide" : "ধাপে ধাপে নির্দেশনা"}
+                            <h4 className="font-bold text-stone-900 flex items-center gap-2">
+                              <ListTodo size={18} className="text-orange-700" />
+                              <span>{t ? "Step-by-Step Guide" : "ধাপে ধাপে নির্দেশনা"}</span>
                             </h4>
-                            <span className="text-[10px] bg-slate-100">
+                            <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-stone-100 text-stone-700 border border-stone-200 tabular-nums">
                               {
                                 currentRecipe.stepProgress.filter(
                                   (s: any) => s.isCompleted
@@ -319,6 +333,7 @@ export default function CookingTracker() {
                               )?.isCompleted;
                               return (
                                 <button
+                                  type="button"
                                   key={step.id}
                                   onClick={async () => {
                                     const token = await getAccessToken();
@@ -331,28 +346,28 @@ export default function CookingTracker() {
                                     );
                                     refreshProgress();
                                   }}
-                                  className={`w-full text-left p-5 rounded-3xl transition-all border-2 shadow-sm hover:shadow-md active:scale-95 ${
+                                  className={`w-full text-left p-4 rounded-lg transition-colors border active:scale-[0.99] ${
                                     isDone
-                                      ? "bg-gradient-to-r from-red-50 to-orange-50 border-red-200 text-red-900"
-                                      : "bg-white border-slate-200 hover:border-red-200"
+                                      ? "bg-lime-50/70 border-lime-200 text-stone-700"
+                                      : "bg-white border-stone-200 hover:border-stone-300 text-stone-800"
                                   }`}
                                 >
-                                  <div className="flex gap-4">
+                                  <div className="flex gap-3.5 items-start">
                                     <div
-                                      className={`shrink-0 w-10 h-10 rounded-full flex items-center justify-center font-black text-sm shadow-sm ${
+                                      className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs tabular-nums ${
                                         isDone
-                                          ? "bg-gradient-to-r from-red-600 to-orange-600 text-white"
-                                          : "bg-slate-100 text-slate-600 border-2 border-slate-200"
+                                          ? "bg-lime-700 text-white"
+                                          : "bg-stone-100 text-stone-700 border border-stone-200"
                                       }`}
                                     >
                                       {isDone ? (
-                                        <CheckCircle2 size={16} />
+                                        <CheckCircle2 size={15} />
                                       ) : (
                                         step.step_number
                                       )}
                                     </div>
                                     <p
-                                      className={`text-sm leading-relaxed font-medium ${
+                                      className={`text-sm leading-relaxed ${
                                         isDone ? "line-through opacity-70" : ""
                                       }`}
                                     >
@@ -373,8 +388,9 @@ export default function CookingTracker() {
               </div>
 
               {/* Footer Actions */}
-              <div className="p-6 border-t border-slate-100">
+              <div className="p-4 sm:p-5 border-t border-stone-200 bg-stone-50 flex items-center gap-3">
                 <button
+                  type="button"
                   onClick={async () => {
                     setConfirm({
                       isOpen: true,
@@ -391,12 +407,13 @@ export default function CookingTracker() {
                       },
                     });
                   }}
-                  className="flex-1 py-4 bg-white"
+                  className="flex-1 min-h-[44px] py-2.5 px-4 bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 transition-colors"
                 >
-                  <Trash2 size={18} />
-                  Stop Cooking
+                  <Trash2 size={16} />
+                  <span>Stop Cooking</span>
                 </button>
                 <button
+                  type="button"
                   onClick={async () => {
                     const token = await getAccessToken();
                     if (!token) return;
@@ -411,10 +428,10 @@ export default function CookingTracker() {
                     });
                     refreshProgress();
                   }}
-                  className="flex-[2] py-4 bg-red-600 text-white rounded-2xl font-black text-sm hover:bg-red-700 shadow-xl shadow-red-200 transition-all flex items-center justify-center gap-2"
+                  className="flex-[2] min-h-[44px] py-2.5 px-4 bg-orange-700 hover:bg-orange-800 text-white rounded-lg font-semibold text-sm transition-colors flex items-center justify-center gap-2"
                 >
-                  <CheckCircle2 size={18} />
-                  Complete Dish
+                  <CheckCircle2 size={16} />
+                  <span>Complete Dish</span>
                 </button>
               </div>
             </motion.div>

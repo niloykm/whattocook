@@ -6,7 +6,7 @@ export const RECIPES: Recipe[] = [
   ...SEED_RECIPES.map((r) => {
     const totalTime = (r.prep_time || 0) + (r.cook_time || 0);
     const tags = [...r.tags];
-    if (totalTime <= 25 && !tags.includes("Under 20 Min")) tags.push("Under 20 Min");
+    if (totalTime <= 20 && !tags.includes("Under 20 Min")) tags.push("Under 20 Min");
     if (r.macros.protein >= 20 && !tags.includes("High Protein")) tags.push("High Protein");
     if (["Bangladeshi", "Indian", "Bengali"].includes(r.cuisine) && !tags.includes("Desi")) tags.push("Desi");
     if (
@@ -269,7 +269,7 @@ export const RECIPES: Recipe[] = [
         },
         instruction_en: "Sauté garlic in melted butter until fragrant.",
         instruction_bn: "মাখনে রসুন ১ মিনিট ভাজুন।",
-        timerMinutes: 2,
+        timerMinutes: 1,
       },
       {
         step_number: 2,
@@ -511,6 +511,15 @@ export const RECIPES: Recipe[] = [
         unit_bn: "চা চামচ",
         category: "seasoning",
       },
+      {
+        name: { en: "Fresh Basil Leaves (Torn)", bn: "তাজা বেসিল পাতা" },
+        name_en: "Basil",
+        name_bn: "বেসিল",
+        quantity: 0.25,
+        unit_en: "cup",
+        unit_bn: "কাপ",
+        category: "seasoning",
+      },
     ],
     steps: [
       {
@@ -536,11 +545,11 @@ export const RECIPES: Recipe[] = [
       {
         step_number: 3,
         instruction: {
-          en: "Finish with a drizzle of olive oil or parmesan cheese if desired, and serve straight from the pan.",
-          bn: "উপর দিয়ে সামান্য অলিভ অয়েল ছড়িয়ে গরম গরম পরিবেশন করুন।",
+          en: "Remove from heat, fold in torn fresh basil leaves and a drizzle of olive oil, and serve straight from the pan.",
+          bn: "চুলা বন্ধ করে তাজা বেসিল পাতা ও সামান্য অলিভ অয়েল ছড়িয়ে গরম গরম পরিবেশন করুন।",
         },
-        instruction_en: "Drizzle with extra olive oil and serve immediately.",
-        instruction_bn: "অলিভ অয়েল দিয়ে সাথে সাথে পরিবেশন করুন।",
+        instruction_en: "Fold in fresh basil, drizzle with extra olive oil, and serve immediately.",
+        instruction_bn: "বেসিল ও অলিভ অয়েল দিয়ে সাথে সাথে পরিবেশন করুন।",
         timerMinutes: 1,
       },
     ],
@@ -565,15 +574,17 @@ const INGREDIENT_SYNONYMS: Record<string, string[]> = {
   garlic: ["roshun", "rosun", "রসুন"],
   ginger: ["ada", "আদা"],
   tomato: ["tomatoes", "টমেটো"],
-  fish: ["mach", "maach", "ilish", "rui", "fish fillet", "prawn", "prawns", "shrimp", "মাছ", "চিংড়ি"],
-  paneer: ["cheese", "cottage cheese", "tofu", "পনির"],
+  fish: ["mach", "maach", "ilish", "rui", "fish fillet", "মাছ"],
+  shrimp: ["prawn", "prawns", "chingri", "চিংড়ি"],
+  paneer: ["cheese", "cottage cheese", "পনির"],
+  tofu: ["soybean curd", "টোফু"],
   pasta: ["noodles", "spaghetti", "macaroni", "penne", "fusilli", "পাস্তা"],
   spinach: ["palong", "palong shak", "পালং শাক"],
   beef: ["gorur mangsho", "meat", "গরুর মাংস"],
   mushroom: ["mushrooms", "মাশরুম"],
   chili: ["mirch", "morich", "green chili", "chili flakes", "কাঁচা মরিচ", "মরিচ"],
-  butter: ["makhan", "ghee", "মাখন", "ঘি"],
-  ghee: ["butter", "makhan", "mustard oil", "oil", "ঘি", "সরিষার তেল"],
+  butter: ["makhan", "মাখন"],
+  ghee: ["clarified butter", "ঘি"],
   mustard: ["shorshe", "sorisa", "mustard oil", "সরিষা", "সর্ষে"],
   "mustard oil": ["mustard", "oil", "shorshe", "sorisa", "সরিষার তেল"],
   flour: ["atta", "maida", "moyda", "flour", "ময়দা", "আটা"],

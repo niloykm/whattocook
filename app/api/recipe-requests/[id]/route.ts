@@ -1,12 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { checkAdminAuth, unauthorizedResponse } from "@/lib/adminAuth";
+import {
+  checkAdminAuth,
+  getAdminFromRequest,
+  unauthorizedResponse,
+} from "@/lib/adminAuth";
 
-// GET /api/recipe-requests/:id - Get a single recipe request
-export async function GET(request: NextRequest, context: any) {
-  const { params } = context;
+function parsePositiveInt(raw: string): number | null {
+  const num = Number(raw);
+  return Number.isInteger(num) && num > 0 ? num : null;
+}
+
+// GET /api/recipe-requests/:id - Get a single recipe request (admin only)
+export async function GET(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  if (!(await checkAdminAuth(request))) return unauthorizedResponse();
+
   try {
-    const id = parseInt(params.id);
+    const { id: rawId } = await context.params;
+    const id = parsePositiveInt(rawId);
+    if (!id) {
+      return NextResponse.json({ error: "Invalid request ID" }, { status: 400 });
+    }
 
     const recipeRequest = await prisma.recipeRequest.findUnique({
       where: { id },
@@ -29,29 +46,56 @@ export async function GET(request: NextRequest, context: any) {
   }
 }
 
-// PATCH /api/recipe-requests/:id - Update recipe request status
-export async function PATCH(request: NextRequest, context: any) {
-  if (!(await checkAdminAuth(request))) return unauthorizedResponse();
-  const { params } = context;
-  try {
-    const id = parseInt(params.id);
-    const body = await request.json();
-    const { status, adminNotes, processedBy } = body;
+// PATCH /api/recipe-requests/:id - Update recipe request status (admin only)
+export async function PATCH(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const admin = await getAdminFromRequest(request);
+  if (!admin) return unauthorizedResponse();
 
-    if (status && !["pending", "approved", "rejected"].includes(status)) {
+  try {
+    const { id: rawId } = await context.params;
+    const id = parsePositiveInt(rawId);
+    if (!id) {
+      return NextResponse.json({ error: "Invalid request ID" }, { status: 400 });
+    }
+
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object") {
+      return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    }
+    const { status, adminNotes } = body as { status?: unknown; adminNotes?: unknown };
+
+    if (
+      status !== undefined &&
+      (typeof status !== "string" || !["pending", "approved", "rejected"].includes(status))
+    ) {
       return NextResponse.json(
         { error: "Invalid status. Must be: pending, approved, or rejected" },
         { status: 400 }
       );
     }
 
-    const updateData: any = {};
-    if (status) {
+    if (adminNotes !== undefined && typeof adminNotes !== "string") {
+      return NextResponse.json({ error: "Invalid adminNotes" }, { status: 400 });
+    }
+
+    const updateData: {
+      status?: string;
+      processedAt?: Date;
+      processedBy?: string;
+      adminNotes?: string;
+    } = {};
+
+    if (typeof status === "string") {
       updateData.status = status;
       updateData.processedAt = new Date();
+      updateData.processedBy = admin.username;
     }
-    if (adminNotes) updateData.adminNotes = adminNotes;
-    if (processedBy) updateData.processedBy = processedBy;
+    if (typeof adminNotes === "string") {
+      updateData.adminNotes = adminNotes.slice(0, 2000);
+    }
 
     const updated = await prisma.recipeRequest.update({
       where: { id },
@@ -63,7 +107,10 @@ export async function PATCH(request: NextRequest, context: any) {
       message: "Recipe request updated successfully",
       request: updated,
     });
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.code === "P2025") {
+      return NextResponse.json({ error: "Recipe request not found" }, { status: 404 });
+    }
     console.error("Error updating recipe request:", error);
     return NextResponse.json(
       { error: "Internal server error" },
@@ -72,12 +119,19 @@ export async function PATCH(request: NextRequest, context: any) {
   }
 }
 
-// DELETE /api/recipe-requests/:id - Delete a recipe request
-export async function DELETE(request: NextRequest, context: any) {
+// DELETE /api/recipe-requests/:id - Delete a recipe request (admin only)
+export async function DELETE(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
   if (!(await checkAdminAuth(request))) return unauthorizedResponse();
-  const { params } = context;
+
   try {
-    const id = parseInt(params.id);
+    const { id: rawId } = await context.params;
+    const id = parsePositiveInt(rawId);
+    if (!id) {
+      return NextResponse.json({ error: "Invalid request ID" }, { status: 400 });
+    }
 
     await prisma.recipeRequest.delete({
       where: { id },
@@ -87,7 +141,10 @@ export async function DELETE(request: NextRequest, context: any) {
       success: true,
       message: "Recipe request deleted successfully",
     });
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.code === "P2025") {
+      return NextResponse.json({ error: "Recipe request not found" }, { status: 404 });
+    }
     console.error("Error deleting recipe request:", error);
     return NextResponse.json(
       { error: "Internal server error" },

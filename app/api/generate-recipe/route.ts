@@ -2,82 +2,95 @@ import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { synthesizeRecipe, GeneratedRecipe } from "@/lib/aiChefEngine";
 import { getClientIp, rateLimit, tooManyRequests } from "@/lib/rateLimit";
+import {
+  GenerateRecipeRequestSchema,
+  GeneratedRecipeSchema,
+} from "@/lib/validation/generatedRecipe";
 
 export const maxDuration = 30;
 
-export async function POST(request: NextRequest) {
-  const ip = getClientIp(request);
-  const rl = rateLimit(`gen:${ip}`, 10, 60_000);
-  if (!rl.ok) return tooManyRequests(rl.retryAfterSec);
+const GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"] as const;
 
+const SYSTEM_INSTRUCTION = `You are an elite bilingual (English & Bengali) executive chef and culinary nutritionist.
+Return ONLY valid JSON matching the requested recipe schema.
+Culinary & Accuracy Standards:
+1. List realistic, practical ingredient quantities scaled accurately for the requested servings, and ensure EVERY ingredient referenced in the steps appears in the ingredients array (including cooking oil, water, salt, aromatics).
+2. Write steps in true chronological cooking order. Every step must specify heat level (low, medium, medium-high, high), approximate time, and a concrete visual/texture doneness cue.
+3. Provide accurate PER-SERVING macronutrient estimates (calories, protein, carbs, fats).
+4. Provide natural, idiomatic Bengali translations for all "bn" fields.`;
+
+function extractJsonObject(rawText: string): unknown {
+  const cleaned = rawText.replace(/```json|```/gi, "").trim();
   try {
-    const body = await request.json().catch(() => null);
-    if (!body || typeof body !== "object") {
-      return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    return JSON.parse(cleaned);
+  } catch {
+    const firstBrace = cleaned.indexOf("{");
+    const lastBrace = cleaned.lastIndexOf("}");
+    if (firstBrace >= 0 && lastBrace > firstBrace) {
+      return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
     }
+    throw new Error("No valid JSON object found in model output");
+  }
+}
 
-    const rawIngredients = (body as any).ingredients;
-    if (!Array.isArray(rawIngredients) || rawIngredients.length === 0 || rawIngredients.length > 30) {
-      return NextResponse.json(
-        { error: "Please provide between 1 and 30 ingredients" },
-        { status: 400 }
-      );
+async function callGeminiRecipe(
+  genAI: GoogleGenerativeAI,
+  prompt: string
+): Promise<string> {
+  for (const modelName of GEMINI_MODELS) {
+    try {
+      const model = genAI.getGenerativeModel({
+        model: modelName,
+        systemInstruction: SYSTEM_INSTRUCTION,
+        generationConfig: {
+          responseMimeType: "application/json",
+          temperature: 0.5,
+        },
+      });
+
+      const result = await Promise.race([
+        model.generateContent(prompt),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error("Gemini timeout")), 7000)
+        ),
+      ]);
+
+      const text = result.response.text();
+      if (text && text.trim()) return text;
+    } catch {
+      // Try next configured model
+      continue;
     }
-    const ingredients: string[] = [];
-    for (const item of rawIngredients) {
-      if (typeof item !== "string") {
-        return NextResponse.json({ error: "Each ingredient must be a string" }, { status: 400 });
-      }
-      const trimmed = item.trim();
-      if (!trimmed || trimmed.length > 60) {
-        return NextResponse.json({ error: "Ingredient must be 1 to 60 characters" }, { status: 400 });
-      }
-      ingredients.push(trimmed);
-    }
+  }
+  throw new Error("All Gemini models failed or timed out");
+}
 
-    const rawDiet = (body as any).diet;
-    if (rawDiet !== undefined && (typeof rawDiet !== "string" || rawDiet.length > 40)) {
-      return NextResponse.json({ error: "Invalid diet" }, { status: 400 });
-    }
-    const diet = typeof rawDiet === "string" && rawDiet.trim() ? rawDiet.trim() : "High Protein";
+function buildUserPrompt(
+  ingredients: string[],
+  diet: string,
+  servings: number,
+  previousIssues?: string[]
+): string {
+  const repairNote =
+    previousIssues && previousIssues.length > 0
+      ? `\n\nREPAIR NOTE: Your previous JSON response failed schema validation on these fields: ${previousIssues.join(
+          "; "
+        )}. Fix all issues and return a complete valid JSON object.`
+      : "";
 
-    const rawLang = (body as any).language;
-    if (rawLang !== undefined && rawLang !== "en" && rawLang !== "bn") {
-      return NextResponse.json({ error: "Invalid language" }, { status: 400 });
-    }
-    const language = rawLang === "bn" ? "bn" : "en";
+  return `Available pantry ingredients: ${ingredients.join(", ")}
+Dietary goal: ${diet}
+Target servings: ${servings}
 
-    const rawServings = Number((body as any).servings ?? 2);
-    const servings = Number.isFinite(rawServings)
-      ? Math.min(12, Math.max(1, Math.round(rawServings)))
-      : 2;
-
-    // Try Gemini if API key is present
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (apiKey) {
-      try {
-        const genAI = new GoogleGenerativeAI(apiKey);
-        // Attempt using available models in order
-        const modelNames = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-flash-latest"];
-        
-        let rawText = "";
-        for (const modelName of modelNames) {
-          try {
-            const model = genAI.getGenerativeModel({ model: modelName });
-            const prompt = `You are an elite bilingual executive chef and nutritionist.
-Given these available pantry ingredients: ${ingredients.join(", ")}.
-Target diet: ${diet}.
-Target servings: ${servings}.
-
-Invent a mouth-watering, practical recipe using primarily these ingredients.
-Output ONLY valid JSON matching this exact TypeScript structure without markdown fences:
+Return a single JSON object with this exact shape:
 {
   "title": { "en": "English Name", "bn": "বাংলা নাম" },
-  "tagline": { "en": "Appetizing 1-sentence description", "bn": "বাংলা বিবরণ" },
+  "tagline": { "en": "1-sentence description", "bn": "বাংলা বিবরণ" },
   "cuisine": "Cuisine type",
   "prepTime": 10,
   "cookTime": 15,
-  "difficulty": "Easy",
+  "servings": ${servings},
+  "difficulty": "Easy" | "Medium" | "Hard",
   "spiceLevel": { "en": "Medium Spice", "bn": "মাঝারি ঝাল" },
   "macros": { "calories": 420, "protein": 32, "carbs": 24, "fats": 14 },
   "ingredients": [
@@ -85,83 +98,131 @@ Output ONLY valid JSON matching this exact TypeScript structure without markdown
       "name": { "en": "Ingredient", "bn": "উপকরণ" },
       "quantity": 2,
       "unit": { "en": "tbsp", "bn": "টেবিল চামচ" },
-      "notes": { "en": "optional note", "bn": "নোট" }
+      "notes": { "en": "prep cue", "bn": "নোট" }
     }
   ],
   "steps": [
     {
       "step_number": 1,
-      "instruction": { "en": "Step instruction", "bn": "ধাপ বিবরণ" },
+      "instruction": { "en": "Step with heat level, time, and doneness cue", "bn": "ধাপ বিবরণ" },
       "timerMinutes": 5
     }
   ],
   "substitutions": [
     {
-      "ingredient": { "en": "Missing item", "bn": "অনুপস্থিত উপকরণ" },
+      "ingredient": { "en": "Item", "bn": "উপকরণ" },
       "substitute": { "en": "Alternative", "bn": "বিকল্প" },
       "reason": { "en": "Why it works", "bn": "কারণ" }
     }
   ],
   "chefTips": { "en": "Pro culinary tip", "bn": "টিপস" }
-}`;
+}${repairNote}`;
+}
 
-            const result = await Promise.race([
-              model.generateContent(prompt),
-              new Promise((_, reject) =>
-                setTimeout(() => reject(new Error("Gemini timeout")), 6000)
-              ),
-            ]);
+export async function POST(request: NextRequest) {
+  const ip = getClientIp(request);
+  const rl = rateLimit(`gen:${ip}`, 10, 60_000);
+  if (!rl.ok) return tooManyRequests(rl.retryAfterSec);
 
-            const res = (result as any).response;
-            rawText = res.text();
-            if (rawText) break;
-          } catch (modelErr) {
-            // try next model
-            continue;
+  let rawBody: unknown;
+  try {
+    rawBody = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+
+  const reqValidation = GenerateRecipeRequestSchema.safeParse(rawBody);
+  if (!reqValidation.success) {
+    return NextResponse.json(
+      {
+        error: reqValidation.error.issues[0]?.message || "Invalid request parameters",
+      },
+      { status: 400 }
+    );
+  }
+
+  const ingredients = reqValidation.data.ingredients;
+  const diet = reqValidation.data.diet ?? "High Protein";
+  const language = reqValidation.data.language ?? "en";
+  const servings = reqValidation.data.servings ?? 2;
+
+  try {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (apiKey) {
+      const genAI = new GoogleGenerativeAI(apiKey);
+      let validationIssues: string[] | undefined;
+
+      // Attempt 1 + at most 1 retry with validation feedback
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          const prompt = buildUserPrompt(ingredients, diet, servings, validationIssues);
+          const rawText = await callGeminiRecipe(genAI, prompt);
+          const parsedJson = extractJsonObject(rawText);
+          const validated = GeneratedRecipeSchema.safeParse(parsedJson);
+
+          if (validated.success) {
+            const data = validated.data;
+            const fullRecipe: GeneratedRecipe = {
+              id: `ai-gemini-${Date.now()}`,
+              title: data.title,
+              title_en: data.title.en,
+              title_bn: data.title.bn,
+              tagline: data.tagline,
+              cuisine: data.cuisine,
+              category: "AI Chef Invented",
+              diet,
+              prepTime: data.prepTime,
+              cookTime: data.cookTime,
+              totalTime: data.prepTime + data.cookTime,
+              servings: data.servings ?? servings,
+              difficulty: data.difficulty,
+              spiceLevel: data.spiceLevel,
+              macros: data.macros,
+              ingredients: data.ingredients,
+              steps: data.steps,
+              substitutions: data.substitutions,
+              chefTips: data.chefTips,
+              isAiGenerated: true,
+              createdAt: new Date().toISOString(),
+            };
+            return NextResponse.json({
+              success: true,
+              recipe: fullRecipe,
+              engine: "gemini",
+            });
+          }
+
+          validationIssues = validated.error.issues.map(
+            (i) => `${i.path.join(".") || "root"}: ${i.message}`
+          );
+          console.warn(
+            `[generate-recipe] Attempt ${attempt} schema validation failed:`,
+            validationIssues.join("; ")
+          );
+        } catch (attemptErr) {
+          console.warn(
+            `[generate-recipe] Gemini attempt ${attempt} failed, engaging fallback if exhausted:`,
+            attemptErr instanceof Error ? attemptErr.message : "unknown"
+          );
+          if (attempt === 1) {
+            validationIssues = ["Output must be a single valid JSON object matching the schema."];
           }
         }
-
-        if (rawText) {
-          const cleanJson = rawText.replace(/```json/g, "").replace(/```/g, "").trim();
-          const parsed = JSON.parse(cleanJson);
-          const fullRecipe: GeneratedRecipe = {
-            id: `ai-gemini-${Date.now()}`,
-            title: parsed.title,
-            title_en: parsed.title?.en || "AI Dish",
-            title_bn: parsed.title?.bn || "এআই রেসিপি",
-            tagline: parsed.tagline,
-            cuisine: parsed.cuisine || "Fusion",
-            category: "AI Chef Invented",
-            diet,
-            prepTime: parsed.prepTime || 10,
-            cookTime: parsed.cookTime || 15,
-            totalTime: (parsed.prepTime || 10) + (parsed.cookTime || 15),
-            servings,
-            difficulty: parsed.difficulty || "Easy",
-            spiceLevel: parsed.spiceLevel || { en: "Medium Spice", bn: "মাঝারি ঝাল" },
-            macros: parsed.macros || { calories: 400, protein: 25, carbs: 35, fats: 15 },
-            ingredients: parsed.ingredients || [],
-            steps: parsed.steps || [],
-            substitutions: parsed.substitutions || [],
-            chefTips: parsed.chefTips || { en: "Serve immediately for optimal flavor.", bn: "সেরা স্বাদের জন্য সাথে সাথে গরম পরিবেশন করুন।" },
-            isAiGenerated: true,
-            createdAt: new Date().toISOString(),
-          };
-
-          return NextResponse.json({ success: true, recipe: fullRecipe, engine: "gemini" });
-        }
-      } catch (geminiError) {
-        console.warn("Gemini generation failed, smoothly engaging culinary synthesis fallback:", geminiError);
       }
     }
 
-    // Guaranteed 100% resilient fallback: Local Culinary Synthesis Engine
+    // Resilient fallback: Deterministic Culinary Synthesis Engine
     const synthesized = synthesizeRecipe({ ingredients, diet, language, servings });
-    return NextResponse.json({ success: true, recipe: synthesized, engine: "culinary-synthesis-core" });
-  } catch (error: any) {
+    return NextResponse.json({
+      success: true,
+      recipe: synthesized,
+      engine: "culinary-synthesis-core",
+    });
+  } catch (error) {
     console.error("Critical error in /api/generate-recipe:", error);
-    // Even on total catch, synthesize a fallback rather than 500!
-    const fallback = synthesizeRecipe({ ingredients: ["Egg", "Onion"] });
-    return NextResponse.json({ success: true, recipe: fallback, engine: "fallback" });
+    return NextResponse.json(
+      { error: "Unable to generate recipe right now. Please try again." },
+      { status: 500 }
+    );
   }
 }

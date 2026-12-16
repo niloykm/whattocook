@@ -10,7 +10,6 @@ import IngredientMatchRecipeCard from "../components/IngredientMatchRecipeCard";
 import useLanguage from "../hooks/useLanguage";
 import recipeDataRaw from "../lib/recipeData.json";
 import Hero from "../components/Hero";
-import { importRecipeFromYoutube } from "../app/actions/importer";
 import { getRecipes } from "../app/actions/recipes";
 import Navbar from "../components/Navbar";
 import AppAdminPanel from "../components/AppAdminPanel";
@@ -283,16 +282,26 @@ export default function LandingPageClient({
     if (!importId) return;
     setImporting(true);
     setImportMsg("");
-    const res = await importRecipeFromYoutube(importId);
-    setImporting(false);
-    if (res.success) {
-      setImportMsg("Successfully imported!");
-      setImportId("");
-      if (res.recipe) {
-        setRecipeData((prev) => [...prev, res.recipe as unknown as Recipe]);
+    try {
+      const token = typeof window !== "undefined" ? localStorage.getItem("adminToken") : null;
+      const response = await fetch(`/api/youtube/${encodeURIComponent(importId)}?import=true`, {
+        method: "POST",
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
+      const res = await response.json();
+      if (response.ok && res.success) {
+        setImportMsg("Successfully imported!");
+        setImportId("");
+        if (res.recipe) {
+          setRecipeData((prev) => [...prev, res.recipe as unknown as Recipe]);
+        }
+      } else {
+        setImportMsg("Error: " + (res.error || "Unauthorized or import failed"));
       }
-    } else {
-      setImportMsg("Error: " + ((res as any).message || "Unknown error"));
+    } catch {
+      setImportMsg("Error: Failed to import recipe");
+    } finally {
+      setImporting(false);
     }
   }
 

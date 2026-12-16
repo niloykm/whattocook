@@ -16,9 +16,14 @@ import {
   Share2,
   ExternalLink,
   Sparkles,
+  Dumbbell,
+  Wheat,
+  Droplets,
+  Lightbulb,
 } from "lucide-react";
 import CookingModeModal from "./CookingModeModal";
 import { useLanguage, toBengaliNumber } from "./LanguageProvider";
+import { scaleIngredientQuantity } from "@/lib/quantity";
 
 interface RecipeModalProps {
   recipe: Recipe | null;
@@ -39,6 +44,15 @@ export default function RecipeModal({ recipe, isOpen, onClose }: RecipeModalProp
       setCheckedIngredients({});
     }
   }, [recipe]);
+
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen || !recipe) return null;
 
@@ -61,12 +75,20 @@ export default function RecipeModal({ recipe, isOpen, onClose }: RecipeModalProp
   return (
     <>
       {/* Backdrop */}
-      <div className="fixed inset-0 z-40 bg-stone-950/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto font-bangla">
+      <div
+        className={`fixed inset-0 z-40 bg-stone-950/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto ${
+          locale === "bn" ? "font-bangla" : ""
+        }`}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
         {/* Modal Dialog */}
         <div
           role="dialog"
           aria-modal="true"
-          className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-lg max-w-2xl w-full shadow-xl overflow-hidden my-auto relative animate-in"
+          aria-labelledby="recipe-modal-title"
+          className="bg-white border border-stone-200 rounded-xl max-w-2xl w-full shadow-xl overflow-hidden my-auto relative animate-in"
         >
           {/* Header image strip */}
           <div className="relative aspect-[21/9] sm:aspect-[16/7] w-full bg-stone-100 dark:bg-stone-800 overflow-hidden">
@@ -83,18 +105,20 @@ export default function RecipeModal({ recipe, isOpen, onClose }: RecipeModalProp
             <button
               type="button"
               onClick={onClose}
-              className="absolute top-3 right-3 w-8 h-8 rounded-md bg-stone-900/80 hover:bg-stone-900 text-stone-200 flex items-center justify-center transition-colors"
+              aria-label={t("Close recipe preview", "রেসিপি প্রিভিউ বন্ধ করুন")}
+              className="absolute top-3 right-3 min-w-[44px] min-h-[44px] rounded-md bg-stone-900/85 hover:bg-stone-900 text-stone-100 flex items-center justify-center transition-colors"
             >
-              <X size={16} />
+              <X size={18} />
             </button>
 
             {/* Badges on hero image */}
-            <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white">
-              <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-stone-900/80 backdrop-blur-xs uppercase border border-stone-700 font-semibold">
+            <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white gap-2">
+              <span className="text-xs px-2.5 py-0.5 rounded bg-stone-900/85 border border-stone-700 font-semibold">
                 {recipe.cuisine} · {recipe.category}
               </span>
-              <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-stone-900/80 backdrop-blur-xs text-amber-300 font-semibold tabular-nums">
-                ⏱ {recipe.prep_time}m prep · {recipe.cook_time}m cook
+              <span className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded bg-stone-900/85 text-amber-200 font-semibold tabular-nums">
+                <Clock size={12} />
+                <span>{recipe.prep_time}m prep · {recipe.cook_time}m cook</span>
               </span>
             </div>
           </div>
@@ -104,66 +128,75 @@ export default function RecipeModal({ recipe, isOpen, onClose }: RecipeModalProp
             {/* Title & Quick Stats */}
             <div>
               <div className="flex items-start justify-between gap-3">
-                <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
+                <h2
+                  id="recipe-modal-title"
+                  className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-stone-900"
+                >
                   {title}
                 </h2>
               </div>
               {description && (
-                <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 mt-1.5 leading-relaxed">
+                <p className="text-xs sm:text-sm text-stone-600 mt-1.5 leading-relaxed max-w-[65ch]">
                   {description}
                 </p>
               )}
 
               {/* Macro & Nutrition Pills */}
-              <div className="flex items-center gap-2 flex-wrap mt-3 text-xs font-mono text-stone-600 dark:text-stone-300">
-                <span className="px-2 py-1 rounded bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 tabular-nums">
-                  🔥 {recipe.macros.calories} kcal
+              <div className="flex items-center gap-2 flex-wrap mt-3 text-xs text-stone-700">
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-stone-100 border border-stone-200 tabular-nums">
+                  <Flame size={12} className="text-orange-700" />
+                  <span>{recipe.macros.calories} kcal</span>
                 </span>
-                <span className="px-2 py-1 rounded bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 tabular-nums font-semibold text-stone-800 dark:text-stone-200">
-                  💪 {recipe.macros.protein}g protein
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-stone-100 border border-stone-200 tabular-nums font-semibold text-stone-900">
+                  <Dumbbell size={12} className="text-stone-700" />
+                  <span>{recipe.macros.protein}g protein</span>
                 </span>
-                <span className="px-2 py-1 rounded bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 tabular-nums">
-                  🌾 {recipe.macros.carbs}g carbs
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-stone-100 border border-stone-200 tabular-nums">
+                  <Wheat size={12} className="text-stone-700" />
+                  <span>{recipe.macros.carbs}g carbs</span>
                 </span>
-                <span className="px-2 py-1 rounded bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 tabular-nums">
-                  🥑 {recipe.macros.fats}g fat
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-stone-100 border border-stone-200 tabular-nums">
+                  <Droplets size={12} className="text-stone-700" />
+                  <span>{recipe.macros.fats}g fat</span>
                 </span>
               </div>
             </div>
 
             {/* Serving Size Scaler */}
-            <div className="p-3.5 rounded-lg bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-800 flex items-center justify-between">
+            <div className="p-3.5 rounded-lg bg-stone-50 border border-stone-200 flex items-center justify-between gap-3">
               <div>
-                <span className="text-xs font-semibold uppercase tracking-wider text-stone-700 dark:text-stone-300 block">
+                <span className="text-xs font-semibold text-stone-800 block">
                   {t("Serving Size Scaler", "পরিমাণ গুণক")}
                 </span>
-                <span className="text-[11px] text-stone-500 dark:text-stone-400">
+                <span className="text-xs text-stone-600">
                   {t("Auto-recalculates all ingredient weights", "স্বয়ংক্রিয়ভাবে উপকরণের মাপ পরিবর্তিত হয়")}
                 </span>
               </div>
 
               {/* Scaler Controls */}
-              <div className="flex items-center gap-2 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 rounded-md p-1 shadow-2xs">
+              <div className="flex items-center gap-1 bg-white border border-stone-200 rounded-md p-1">
                 <button
                   type="button"
+                  aria-label={t("Decrease servings", "পরিমাণ কমান")}
                   onClick={() => handleServingChange(-1)}
                   disabled={servings <= 1}
-                  className="w-7 h-7 rounded flex items-center justify-center hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-30 disabled:pointer-events-none text-stone-700 dark:text-stone-300 transition-colors"
+                  className="min-w-[36px] min-h-[36px] rounded flex items-center justify-center hover:bg-stone-100 disabled:opacity-30 disabled:pointer-events-none text-stone-800 transition-colors"
                 >
-                  <Minus size={13} />
+                  <Minus size={14} />
                 </button>
 
-                <span className="w-12 text-center font-mono font-bold text-xs tabular-nums text-stone-900 dark:text-stone-100">
+                <span className="w-14 text-center font-semibold text-xs tabular-nums text-stone-900">
                   {locale === "bn" ? toBengaliNumber(servings) : servings} {t("srv", "জন")}
                 </span>
 
                 <button
                   type="button"
+                  aria-label={t("Increase servings", "পরিমাণ বাড়ান")}
                   onClick={() => handleServingChange(1)}
                   disabled={servings >= 12}
-                  className="w-7 h-7 rounded flex items-center justify-center hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-30 disabled:pointer-events-none text-stone-700 dark:text-stone-300 transition-colors"
+                  className="min-w-[36px] min-h-[36px] rounded flex items-center justify-center hover:bg-stone-100 disabled:opacity-30 disabled:pointer-events-none text-stone-800 transition-colors"
                 >
-                  <Plus size={13} />
+                  <Plus size={14} />
                 </button>
               </div>
             </div>
@@ -182,9 +215,9 @@ export default function RecipeModal({ recipe, isOpen, onClose }: RecipeModalProp
               <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
                 {recipe.ingredients.map((ing, i) => {
                   const isChecked = checkedIngredients[i];
-                  const scaledQty = Math.round(ing.quantity * scaleRatio * 10) / 10;
                   const ingName = locale === "bn" ? ing.name_bn || ing.name.bn : ing.name_en || ing.name.en;
                   const ingUnit = locale === "bn" ? ing.unit_bn : ing.unit_en;
+                  const scaledQtyStr = scaleIngredientQuantity(ing.quantity, scaleRatio, ing.unit_en || ingUnit, locale);
 
                   return (
                     <button
@@ -213,7 +246,7 @@ export default function RecipeModal({ recipe, isOpen, onClose }: RecipeModalProp
                       </div>
 
                       <span className="font-mono text-stone-500 dark:text-stone-400 tabular-nums">
-                        {locale === "bn" ? toBengaliNumber(scaledQty) : scaledQty} {ingUnit}
+                        {scaledQtyStr} {ingUnit}
                       </span>
                     </button>
                   );
@@ -223,9 +256,10 @@ export default function RecipeModal({ recipe, isOpen, onClose }: RecipeModalProp
 
             {/* Recipe Substitutions (if available) */}
             {recipe.substitutions && recipe.substitutions.length > 0 && (
-              <div className="p-3 rounded-md bg-stone-50 dark:bg-stone-800/50 border border-stone-200 dark:border-stone-800 text-xs">
-                <span className="font-semibold text-stone-800 dark:text-stone-200 block mb-1">
-                  💡 {t("Missing an ingredient? Smart Kitchen Swaps:", "উপকরণ কম? সহজে বদল করুন:")}
+              <div className="p-3 rounded-md bg-stone-50 border border-stone-200 text-xs">
+                <span className="font-semibold text-stone-800 flex items-center gap-1.5 mb-1">
+                  <Lightbulb size={13} className="text-orange-700" />
+                  <span>{t("Missing an ingredient? Smart Kitchen Swaps:", "উপকরণ কম? সহজে বদল করুন:")}</span>
                 </span>
                 <ul className="space-y-1 text-stone-600 dark:text-stone-400">
                   {recipe.substitutions.map((sub, i) => (

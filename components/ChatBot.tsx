@@ -17,7 +17,6 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { API_PATHS } from "@/lib/api-paths";
 import { useGlobalScrollCapture } from "./ScrollCaptureProvider";
-import { useScrolledPast } from "@/hooks/useScrolledPast";
 
 interface Message {
   role: "user" | "assistant";
@@ -28,7 +27,7 @@ interface Message {
 export default function ChatBot() {
   const { locale: language } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
-  const revealed = useScrolledPast(160) || isOpen;
+  const revealed = true;
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -309,7 +308,7 @@ export default function ChatBot() {
 
   return (
     <div
-      className={`fixed right-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] sm:bottom-6 sm:right-6 z-[150] flex flex-col items-end pointer-events-none transition-all duration-300 ${
+      className={`fixed right-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] sm:bottom-6 sm:right-6 z-[150] flex flex-col items-end pointer-events-none transition-opacity duration-200 ${
         revealed ? "opacity-100 visible translate-y-0" : "opacity-0 invisible translate-y-4"
       }`}
     >
@@ -317,46 +316,52 @@ export default function ChatBot() {
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={language === "en" ? "Kitchen Assistant" : "রান্নাঘরের সহকারী"}
+            initial={{ opacity: 0, y: 16, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="mb-4 w-80 sm:w-96 max-w-[calc(100vw-2rem)] min-h-[400px] h-[500px] max-h-[70vh] bg-white/95 rounded-3xl shadow-2xl shadow-slate-900/10 border border-slate-100/80 overflow-hidden backdrop-blur-xl hover:shadow-3xl transition-shadow duration-300 flex flex-col pointer-events-auto"
+            exit={{ opacity: 0, y: 16, scale: 0.97 }}
+            transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+            className="mb-4 w-80 sm:w-96 max-w-[calc(100vw-2rem)] min-h-[400px] h-[500px] max-h-[70vh] bg-white rounded-xl shadow-2xl border border-stone-200 overflow-hidden flex flex-col pointer-events-auto"
           >
             {/* Header */}
-            <div className="flex-shrink-0 bg-gradient-to-r from-red-600 to-orange-600 p-4 flex justify-between items-center text-white shadow-lg z-10">
-              <div className="flex items-center gap-2 min-w-0">
-                <div className="bg-white/20 p-1.5 rounded-lg flex-shrink-0">
-                  <ChefHat className="w-5 h-5 text-white" />
+            <div className="flex-shrink-0 bg-stone-900 p-4 flex justify-between items-center text-white border-b border-stone-800 z-10">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="bg-orange-700/20 border border-orange-600/40 p-1.5 rounded-lg flex-shrink-0">
+                  <ChefHat className="w-5 h-5 text-orange-400" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-bold text-sm truncate">
+                  <h3 className="font-semibold text-sm truncate">
                     {language === "en"
                       ? "Kitchen Assistant"
                       : "রান্নাঘরের সহকারী"}
                   </h3>
-                  <p className="text-[10px] text-orange-100 flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse flex-shrink-0"></span>
+                  <p className="text-xs text-stone-300 flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 bg-lime-500 rounded-full flex-shrink-0"></span>
                     <span className="truncate">{language === "en" ? "Online" : "অনলাইন"}</span>
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-2 ml-2 flex-shrink-0">
                 {user ? (
-                  <div className="text-[10px] text-white/80 bg-white/10 px-2 py-1 rounded-md hidden sm:block max-w-[100px] truncate border border-white/5">
+                  <div className="text-xs text-stone-200 bg-stone-800 px-2 py-1 rounded-md hidden sm:block max-w-[110px] truncate border border-stone-700">
                     {user.email}
                   </div>
                 ) : (
                   <button
+                    type="button"
                     onClick={handleSignIn}
-                    className="bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition-all active:scale-95"
+                    className="min-h-[36px] bg-stone-800 hover:bg-stone-700 text-white px-3 py-1.5 rounded-md text-xs font-semibold transition-colors active:scale-95"
                   >
                     {language === "en" ? "Sign in" : "সাইন ইন"}
                   </button>
                 )}
                 <button
+                  type="button"
                   onClick={toggleChat}
-                  className="hover:bg-white/20 p-1.5 rounded-full transition-all active:scale-95 flex-shrink-0"
+                  aria-label={language === "en" ? "Close chat" : "চ্যাট বন্ধ করুন"}
+                  className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:bg-stone-800 rounded-lg transition-colors active:scale-95 flex-shrink-0"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -658,10 +663,14 @@ export default function ChatBot() {
             </div>
 
             {/* Input */}
-            <div className="flex-shrink-0 p-4 bg-gradient-to-r from-slate-50 to-white border-t border-slate-200/80">
-              <form onSubmit={sendMessage} className="flex items-end gap-3">
+            <div className="flex-shrink-0 p-3.5 bg-stone-50 border-t border-stone-200">
+              <form onSubmit={sendMessage} className="flex items-center gap-2">
                 <div className="flex-1 relative">
+                  <label htmlFor="wtc-chat-input" className="sr-only">
+                    {language === "en" ? "Ask the kitchen assistant" : "সহকারীকে জিজ্ঞাসা করুন"}
+                  </label>
                   <input
+                    id="wtc-chat-input"
                     type="text"
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
@@ -670,32 +679,27 @@ export default function ChatBot() {
                         ? "Type your message..."
                         : "আপনার বার্তা লিখুন..."
                     }
-                    className="w-full bg-white border border-slate-200 rounded-2xl px-4 py-3 pr-12 text-sm font-medium text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-400 focus:shadow-lg transition-all duration-200 shadow-sm hover:shadow-md hover:border-slate-300"
+                    className="w-full bg-white border border-stone-200 rounded-lg px-3.5 py-2.5 pr-10 text-sm text-stone-900 placeholder:text-stone-500 focus:border-orange-700 transition-colors"
                   />
                   {input.trim() && (
-                    <motion.button
+                    <button
                       type="button"
+                      aria-label={language === "en" ? "Clear message" : "বার্তা মুছুন"}
                       onClick={() => setInput("")}
-                      initial={{ scale: 0, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      exit={{ scale: 0, opacity: 0 }}
-                      whileHover={{ scale: 1.1 }}
-                      whileTap={{ scale: 0.9 }}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-red-500 transition-colors duration-200 p-1 rounded-full hover:bg-red-50"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-500 hover:text-orange-700 transition-colors p-1.5 rounded-md hover:bg-stone-100"
                     >
                       <X className="w-4 h-4" />
-                    </motion.button>
+                    </button>
                   )}
                 </div>
-                <motion.button
+                <button
                   type="submit"
+                  aria-label={language === "en" ? "Send message" : "বার্তা পাঠান"}
                   disabled={isLoading || !input.trim()}
-                  whileHover={{ scale: input.trim() && !isLoading ? 1.05 : 1 }}
-                  whileTap={{ scale: input.trim() && !isLoading ? 0.95 : 1 }}
-                  className={`p-3 rounded-2xl transition-all duration-200 shadow-md hover:shadow-lg disabled:shadow-none ${
+                  className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg transition-colors ${
                     input.trim() && !isLoading
-                      ? "bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white hover:shadow-red-500/25"
-                      : "bg-slate-200 text-slate-400 cursor-not-allowed hover:bg-slate-200"
+                      ? "bg-orange-700 hover:bg-orange-800 text-white active:scale-95"
+                      : "bg-stone-200 text-stone-500 cursor-not-allowed"
                   }`}
                 >
                   {isLoading ? (
@@ -703,7 +707,7 @@ export default function ChatBot() {
                   ) : (
                     <Send className="w-5 h-5" />
                   )}
-                </motion.button>
+                </button>
               </form>
             </div>
           </motion.div>
@@ -713,11 +717,13 @@ export default function ChatBot() {
       {/* Toggle Button */}
       <motion.button
         id="wtc-chat-toggle"
+        type="button"
         onClick={toggleChat}
-        whileHover={{ scale: 1.1, rotate: isOpen ? 180 : 0 }}
+        aria-label={isOpen ? (language === "en" ? "Close kitchen assistant" : "সহকারী বন্ধ করুন") : (language === "en" ? "Open kitchen assistant" : "সহকারী খুলুন")}
+        aria-expanded={isOpen}
         whileTap={{ scale: 0.95 }}
-        transition={{ type: "spring", stiffness: 400, damping: 17 }}
-        className="w-12 h-12 sm:w-auto sm:h-auto sm:p-4 bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white rounded-full shadow-xl hover:shadow-2xl hover:shadow-red-500/30 transition-all duration-300 flex items-center justify-center group border-2 border-white/20 backdrop-blur-sm z-[151] pointer-events-auto"
+        transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+        className="w-12 h-12 sm:w-14 sm:h-14 bg-stone-900 hover:bg-stone-800 text-white rounded-full shadow-xl flex items-center justify-center border-2 border-white z-[151] pointer-events-auto transition-colors"
       >
         <AnimatePresence mode="wait">
           {isOpen ? (
@@ -726,9 +732,9 @@ export default function ChatBot() {
               initial={{ rotate: -90, opacity: 0 }}
               animate={{ rotate: 0, opacity: 1 }}
               exit={{ rotate: 90, opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: 0.18 }}
             >
-              <X className="w-6 h-6" />
+              <X className="w-5 h-5" />
             </motion.div>
           ) : (
             <motion.div
@@ -736,22 +742,11 @@ export default function ChatBot() {
               initial={{ rotate: 90, opacity: 0 }}
               animate={{ rotate: 0, opacity: 1 }}
               exit={{ rotate: -90, opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: 0.18 }}
               className="relative"
             >
-              <MessageSquare className="w-6 h-6" />
-              <motion.span
-                className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 border-2 border-white rounded-full"
-                animate={{
-                  scale: [1, 1.2, 1],
-                  opacity: [1, 0.7, 1],
-                }}
-                transition={{
-                  duration: 2,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-              />
+              <MessageSquare className="w-5 h-5" />
+              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-orange-600 border border-white rounded-full" />
             </motion.div>
           )}
         </AnimatePresence>

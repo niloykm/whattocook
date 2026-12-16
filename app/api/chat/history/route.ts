@@ -7,8 +7,8 @@ const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABAS
 function ensureSupabaseConfigured() {
   if (!SUPABASE_URL) {
     return NextResponse.json(
-      { error: "SUPABASE_URL is not set — chat history requires Supabase configuration (NEXT_PUBLIC_SUPABASE_URL or SUPABASE_URL)." },
-      { status: 500 }
+      { error: "Authentication service is not configured." },
+      { status: 503 }
     );
   }
   return null;

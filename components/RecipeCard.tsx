@@ -44,7 +44,7 @@ export default function RecipeCard({
     <div
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className="group relative bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-lg overflow-hidden shadow-xs hover:shadow-md hover:border-stone-300 dark:hover:border-stone-700 transition-all duration-200 flex flex-col h-full"
+      className="group relative bg-white border border-stone-200 rounded-lg overflow-hidden shadow-xs hover:shadow-md hover:border-stone-300 transition-colors duration-200 flex flex-col h-full"
     >
       {/* 16:10 Authentic Food Image Container */}
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-stone-100 dark:bg-stone-800">
@@ -85,8 +85,8 @@ export default function RecipeCard({
                   <Check size={11} className="stroke-[3]" />
                   <span>
                     {locale === "bn"
-                      ? `✓ ${toBengaliNumber(matchedIng)}/${toBengaliNumber(totalIng)} প্যান্ট্রিতে আছে`
-                      : `✓ ${matchedIng}/${totalIng} in pantry`}
+                      ? `${toBengaliNumber(matchedIng)}/${toBengaliNumber(totalIng)} প্যান্ট্রিতে আছে`
+                      : `${matchedIng}/${totalIng} in pantry`}
                   </span>
                 </>
               ) : (
@@ -94,8 +94,8 @@ export default function RecipeCard({
                   <AlertCircle size={11} />
                   <span>
                     {locale === "bn"
-                      ? `⚠ বাকি ${toBengaliNumber(missingCount)}টি উপকরণ`
-                      : `⚠ missing ${missingCount} item${missingCount > 1 ? "s" : ""}`}
+                      ? `বাকি ${toBengaliNumber(missingCount)}টি উপকরণ`
+                      : `missing ${missingCount} item${missingCount > 1 ? "s" : ""}`}
                   </span>
                 </>
               )}
@@ -210,8 +210,8 @@ export default function RecipeCard({
       <div className="p-3.5 flex flex-col flex-1 justify-between gap-3">
         <div>
           {/* Metadata Micro-Bar */}
-          <div className="flex items-center justify-between text-[11px] text-stone-500 dark:text-stone-400 font-mono mb-1.5">
-            <span className="font-semibold text-stone-700 dark:text-stone-300">
+          <div className="flex items-center justify-between text-xs text-stone-600 mb-1.5">
+            <span className="font-semibold text-stone-800">
               {recipe.difficulty}
             </span>
             <span className="tabular-nums">
@@ -220,27 +220,27 @@ export default function RecipeCard({
           </div>
 
           {/* Recipe Title */}
-          <Link href={`/recipes/${recipe.slug}`} className="block group-hover:text-orange-600 transition-colors">
-            <h3 className="text-sm sm:text-base font-semibold tracking-tight text-stone-900 dark:text-stone-100 line-clamp-1">
+          <Link href={`/recipes/${recipe.slug}`} className="block group-hover:text-orange-700 transition-colors">
+            <h3 className="text-sm sm:text-base font-semibold tracking-tight text-stone-900 line-clamp-1">
               {title}
             </h3>
           </Link>
 
           {/* Short description */}
           {description && (
-            <p className="text-xs text-stone-500 dark:text-stone-400 line-clamp-2 mt-1 leading-relaxed">
+            <p className="text-xs text-stone-600 line-clamp-2 mt-1 leading-relaxed">
               {description}
             </p>
           )}
         </div>
 
         {/* Bottom Tag Pills & Quick Action */}
-        <div className="pt-2 border-t border-stone-100 dark:border-stone-800/80 flex items-center justify-between gap-2">
+        <div className="pt-2 border-t border-stone-100 flex items-center justify-between gap-2">
           <div className="flex items-center gap-1 flex-wrap overflow-hidden">
             {recipe.tags.slice(0, 3).map((tag) => (
               <span
                 key={tag}
-                className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 border border-stone-200/50 dark:border-stone-700/50"
+                className="px-1.5 py-0.5 rounded text-[11px] bg-stone-100 text-stone-700 border border-stone-200/70"
               >
                 {tag}
               </span>
@@ -251,7 +251,7 @@ export default function RecipeCard({
             <button
               type="button"
               onClick={() => onCookThis(recipe)}
-              className="text-[11px] font-semibold text-orange-600 dark:text-orange-400 hover:text-orange-700 dark:hover:text-orange-300 shrink-0 flex items-center gap-0.5"
+              className="min-h-[32px] px-2.5 py-1 rounded bg-orange-50 hover:bg-orange-100 text-xs font-semibold text-orange-700 shrink-0 flex items-center gap-1 transition-colors"
             >
               <span>{t("Cook", "রান্না")}</span>
               <ArrowRight size={11} />

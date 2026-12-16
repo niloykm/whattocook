@@ -59,8 +59,8 @@ export async function GET(request: NextRequest) {
     const category = searchParams.get("category") || "";
     const foodCategory = searchParams.get("foodCategory") || "";
     const difficulty = searchParams.get("difficulty") || "";
-    const page = parseInt(searchParams.get("page") || "1");
-    const limit = parseInt(searchParams.get("limit") || "12");
+    const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10) || 1);
+    const limit = Math.min(50, Math.max(1, parseInt(searchParams.get("limit") || "12", 10) || 12));
 
     const skip = (page - 1) * limit;
 
@@ -227,33 +227,25 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Try creating in DB if available
-    try {
-      const created = await prisma.recipe.create({
-        data: {
-          slug,
-          title_en: title_en || title_bn,
-          title_bn: title_bn || title_en,
-          image: body.image || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1200&q=80",
-          youtube_url: body.youtube_url || "",
-          cuisine: body.cuisine || "Bangladeshi",
-          category: body.category || "General",
-          foodCategory: body.foodCategory || "Savory",
-          difficulty: body.difficulty || "Medium",
-          prep_time: Number(body.prep_time) || 15,
-          cook_time: Number(body.cook_time) || 20,
-          servings: Number(body.servings) || 4,
-        },
-      });
-      return NextResponse.json({ success: true, recipe: created });
-    } catch (dbErr) {
-      // In local/mock mode without postgres write access, return success with mock response
-      return NextResponse.json({
-        success: true,
-        recipe: { id: Date.now(), ...body },
-      });
-    }
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    const created = await prisma.recipe.create({
+      data: {
+        slug,
+        title_en: title_en || title_bn,
+        title_bn: title_bn || title_en,
+        image: body.image || "/recipe-placeholder.svg",
+        youtube_url: body.youtube_url || "",
+        cuisine: body.cuisine || "Bangladeshi",
+        category: body.category || "General",
+        foodCategory: body.foodCategory || "Savory",
+        difficulty: body.difficulty || "Medium",
+        prep_time: Number(body.prep_time) || 15,
+        cook_time: Number(body.cook_time) || 20,
+        servings: Number(body.servings) || 4,
+      },
+    });
+    return NextResponse.json({ success: true, recipe: created });
+  } catch (error) {
+    console.error("Error creating recipe:", error);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

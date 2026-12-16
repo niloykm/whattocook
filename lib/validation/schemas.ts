@@ -1,5 +1,10 @@
 import { z } from "zod/v4";
 
+const httpUrl = z
+  .string()
+  .url()
+  .refine((u) => /^https?:\/\//i.test(u), "URL must use http or https");
+
 // ─── Recipe Import (from Gemini AI output) ─────────────────────────────────
 
 export const RecipeImportSchema = z.object({
@@ -13,8 +18,8 @@ export const RecipeImportSchema = z.object({
   prep_time: z.number().int().min(0).max(1440),
   cook_time: z.number().int().min(1).max(1440),
   servings: z.number().int().min(1).max(100),
-  image: z.string().url(),
-  youtube_url: z.string().url(),
+  image: httpUrl,
+  youtube_url: httpUrl,
   youtube_id: z.string().regex(/^[A-Za-z0-9_-]{11}$/),
   ingredients: z.array(z.object({
     name_en: z.string().min(1),
@@ -29,7 +34,7 @@ export const RecipeImportSchema = z.object({
     step_number: z.number().int().min(1),
     instruction_en: z.string().min(5),
     instruction_bn: z.string().min(5),
-    timestamp: z.string().regex(/^\d{1,2}:\d{2}$/).optional(),
+    timestamp: z.string().regex(/^(?:\d{1,2}:)?\d{1,2}:\d{2}$/).optional(),
   })).min(1, "At least one step required"),
   blogContent: z.object({
     intro_en: z.string().min(10),
@@ -132,8 +137,8 @@ export const RecipeCreateSchema = z.object({
   slug: z.string().min(1),
   title_en: z.string().min(1),
   title_bn: z.string().min(1),
-  image: z.string().url().optional(),
-  youtube_url: z.string().url().optional(),
+  image: httpUrl.optional(),
+  youtube_url: httpUrl.optional(),
   youtube_id: z.string().optional(),
   cuisine: z.string().min(1),
   category: z.string().min(1),
@@ -203,13 +208,13 @@ export const RecipeRequestSchema = z.object({
   recipeData: z.record(z.string(), z.unknown()).optional(),
   ingredients: z.array(z.string()).optional(),
   recipeName: z.string().optional(),
-  youtubeUrl: z.string().url().optional().or(z.literal("")),
+  youtubeUrl: httpUrl.optional().or(z.literal("")),
 });
 
 // ─── Recipe Report ───────────────────────────────────────────────────────────
 
 export const ReportSchema = z.object({
-  recipeId: z.number().int(),
+  recipeId: z.number().int().positive(),
   reporterName: z.string().optional(),
   reporterEmail: z.string().email().optional().or(z.literal("")),
   reason: z.string().min(1, "Reason is required"),
@@ -226,23 +231,23 @@ export const RatingSchema = z.object({
 // ─── Search ──────────────────────────────────────────────────────────────────
 
 export const SearchByIngredientsSchema = z.object({
-  ingredients: z.array(z.string().min(1)).min(1, "At least one ingredient required").max(30),
+  ingredients: z.array(z.string().min(1).max(60)).min(1, "At least one ingredient required").max(30),
   page: z.number().int().min(1).optional(),
   limit: z.number().int().min(1).max(50).optional(),
-  excludeAllergens: z.array(z.number().int()).optional(),
+  excludeAllergens: z.array(z.number().int().positive()).optional(),
 });
 
 // ─── Ingredient Merge ────────────────────────────────────────────────────────
 
 export const IngredientMergeSchema = z.object({
-  sourceId: z.number().int(),
-  targetId: z.number().int(),
+  sourceId: z.number().int().positive(),
+  targetId: z.number().int().positive(),
 });
 
 // ─── Cooking Progress ────────────────────────────────────────────────────────
 
 export const CookingStartSchema = z.object({
-  recipeId: z.number().int(),
+  recipeId: z.number().int().positive(),
 });
 
 export const CookingStepUpdateSchema = z.object({
@@ -251,7 +256,7 @@ export const CookingStepUpdateSchema = z.object({
 });
 
 export const CookingIngredientUpdateSchema = z.object({
-  ingredientId: z.number().int(),
+  ingredientId: z.number().int().positive(),
   isHave: z.boolean(),
 });
 

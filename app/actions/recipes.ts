@@ -111,7 +111,9 @@ export async function getRecipes(params: {
   limit?: number;
   page?: number;
 }) {
-  const { search, category, foodCategory, limit = 12, page = 1 } = params;
+  const { search, category, foodCategory } = params;
+  const limit = Math.min(50, Math.max(1, params.limit || 12));
+  const page = Math.max(1, params.page || 1);
   const skip = (page - 1) * limit;
 
   try {

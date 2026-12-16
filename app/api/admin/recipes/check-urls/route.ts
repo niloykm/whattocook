@@ -135,7 +135,7 @@ export async function POST(req: NextRequest) {
   } catch (err: any) {
     console.error("Error checking recipes URLs:", err?.stack || err);
     return NextResponse.json(
-      { error: err?.message || String(err), stack: err?.stack },
+      { error: "Failed to check recipe URLs" },
       { status: 500 }
     );
   }

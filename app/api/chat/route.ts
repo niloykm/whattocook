@@ -1,10 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenerativeAI, SchemaType } from "@google/generative-ai";
+import { z } from "zod/v4";
 import prisma from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import { getClientIp, rateLimit, tooManyRequests } from "@/lib/rateLimit";
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
+const ChatRequestSchema = z.object({
+  messages: z
+    .array(
+      z.object({
+        role: z.enum(["user", "assistant"]),
+        content: z.string().trim().min(1).max(2000),
+      })
+    )
+    .min(1)
+    .max(50),
+  language: z.enum(["en", "bn"]).optional(),
+});
 
 // Simple timeout helper for promises (non-cancellable for SDK calls)
 function withTimeout<T>(p: T | Promise<T>, ms = 10000): Promise<T> {
@@ -16,7 +28,7 @@ function withTimeout<T>(p: T | Promise<T>, ms = 10000): Promise<T> {
     ),
   ]);
 }
-// --- Logic from search-by-ingredients (Simplified for Chat Tools) ---
+
 function normalizeStr(s?: string): string {
   if (!s) return "";
   const banglaDigits = "০১২৩৪৫৬৭৮৯";
@@ -37,38 +49,35 @@ function normalizeStr(s?: string): string {
   return out;
 }
 
-function itemMatches(a: string, b: string): boolean {
-  if (!a || !b) return false;
-  return a.includes(b) || b.includes(a);
-}
-
 // --- Tools/Functions for Gemini ---
 
 async function findRecipesByIngredients(ingredients: string[]) {
-  const userIngredients = ingredients.map(normalizeStr).filter(Boolean);
+  const userIngredients = ingredients.map(normalizeStr).filter(Boolean).slice(0, 20);
   if (userIngredients.length === 0) return [];
 
-  // Find ingredient ids that match any of the user-supplied tokens (name_en/name_bn)
-  const orConditions: any[] = [];
+  const orConditions: Prisma.IngredientWhereInput[] = [];
   for (const ui of userIngredients) {
     orConditions.push({ name_en: { contains: ui, mode: "insensitive" } });
     orConditions.push({ name_bn: { contains: ui, mode: "insensitive" } });
   }
 
-  const matchingIngredients = await prisma.ingredient.findMany({ where: { OR: orConditions }, select: { id: true } });
+  const matchingIngredients = await prisma.ingredient.findMany({
+    where: { OR: orConditions },
+    select: { id: true },
+    take: 100,
+  });
   const ingredientIds = matchingIngredients.map((i) => i.id);
   if (ingredientIds.length === 0) return [];
 
-  // Aggregate matches in SQL: count matched ingredients per recipe and compute total ingredient count
   const rows: any[] = await prisma.$queryRaw(Prisma.sql`
     SELECT r.slug, r.title_en, r.title_bn, COUNT(DISTINCT ri.ingredient_id) AS matched_count,
       (SELECT COUNT(*) FROM "RecipeIngredient" ri2 WHERE ri2.recipe_id = r.id) AS total_ingredients
     FROM "Recipe" r
     JOIN "RecipeIngredient" ri ON ri.recipe_id = r.id
-    WHERE ri.ingredient_id IN (${Prisma.join(ingredientIds.map(id => Prisma.sql`${id}`))})
+    WHERE ri.ingredient_id IN (${Prisma.join(ingredientIds.map((id) => Prisma.sql`${id}`))})
     GROUP BY r.id
     HAVING COUNT(DISTINCT ri.ingredient_id) > 0
-    ORDER BY (COUNT(DISTINCT ri.ingredient_id)::float / (SELECT COUNT(*) FROM "RecipeIngredient" ri2 WHERE ri2.recipe_id = r.id)) DESC
+    ORDER BY (COUNT(DISTINCT ri.ingredient_id)::float / GREATEST(1, (SELECT COUNT(*) FROM "RecipeIngredient" ri2 WHERE ri2.recipe_id = r.id))) DESC
     LIMIT 5
   `);
 
@@ -78,11 +87,11 @@ async function findRecipesByIngredients(ingredients: string[]) {
     slug: r.slug,
     matchCount: Number(r.matched_count),
     totalIngredients: Number(r.total_ingredients),
-    matchPercent: Number(r.matched_count) / Number(r.total_ingredients),
+    matchPercent: Number(r.matched_count) / Math.max(1, Number(r.total_ingredients)),
   }));
 }
 
-async function getRecipeDetails(slug: string) {
+async function getRecipeDetails(slug: string, language: "en" | "bn") {
   const recipe = await prisma.recipe.findUnique({
     where: { slug },
     include: {
@@ -93,13 +102,11 @@ async function getRecipeDetails(slug: string) {
               id: true,
               name_en: true,
               name_bn: true,
-              img: true,
             },
           },
         },
       },
       steps: { orderBy: { step_number: "asc" } },
-      blogContent: true,
     },
   });
 
@@ -109,43 +116,60 @@ async function getRecipeDetails(slug: string) {
     title_en: recipe.title_en,
     title_bn: recipe.title_bn,
     cuisine: recipe.cuisine,
+    servings: recipe.servings,
     prep_time: recipe.prep_time,
     cook_time: recipe.cook_time,
-    ingredients: recipe.ingredients.map(ri => `${ri.quantity} ${ri.unit_en} ${ri.ingredient.name_en}`),
-    steps: recipe.steps.map(s => ({
-      step: s.step_number,
-      instruction: s.instruction_en,
-      timestamp: s.timestamp
+    ingredients: recipe.ingredients.map((ri) => ({
+      en: `${ri.quantity} ${ri.unit_en} ${ri.ingredient.name_en}`.trim(),
+      bn: `${ri.quantity} ${ri.unit_bn || ri.unit_en} ${ri.ingredient.name_bn || ri.ingredient.name_en}`.trim(),
     })),
-    youtube_url: recipe.youtube_url
+    steps: recipe.steps.map((s) => ({
+      step: s.step_number,
+      instruction: language === "bn" ? s.instruction_bn || s.instruction_en : s.instruction_en,
+      instruction_en: s.instruction_en,
+      instruction_bn: s.instruction_bn,
+      timestamp: s.timestamp,
+    })),
+    youtube_url: recipe.youtube_url,
   };
 }
 
-async function searchRecipes(filters: { cuisine?: string, category?: string, foodCategory?: string, difficulty?: string, maxTime?: number }) {
-  const where: any = {};
-  if (filters.cuisine) where.cuisine = { contains: filters.cuisine, mode: 'insensitive' };
-  if (filters.category) where.category = { contains: filters.category, mode: 'insensitive' };
-  if (filters.foodCategory) where.foodCategory = { contains: filters.foodCategory, mode: 'insensitive' };
+async function searchRecipes(filters: {
+  cuisine?: string;
+  category?: string;
+  foodCategory?: string;
+  difficulty?: string;
+  maxTime?: number;
+}) {
+  const where: Prisma.RecipeWhereInput = {};
+  if (filters.cuisine) where.cuisine = { contains: filters.cuisine, mode: "insensitive" };
+  if (filters.category) where.category = { contains: filters.category, mode: "insensitive" };
+  if (filters.foodCategory) where.foodCategory = { contains: filters.foodCategory, mode: "insensitive" };
   if (filters.difficulty) where.difficulty = filters.difficulty;
 
   let recipes = await prisma.recipe.findMany({ where, take: 10 });
 
-  if (filters.maxTime) {
-    recipes = recipes.filter(r => (r.prep_time + r.cook_time) <= (filters.maxTime || 999));
+  if (typeof filters.maxTime === "number" && filters.maxTime > 0) {
+    recipes = recipes.filter((r) => r.prep_time + r.cook_time <= filters.maxTime!);
   }
 
-  return recipes.map(r => ({ title: r.title_en, slug: r.slug, cuisine: r.cuisine }));
+  return recipes.map((r) => ({
+    title_en: r.title_en,
+    title_bn: r.title_bn,
+    slug: r.slug,
+    cuisine: r.cuisine,
+  }));
 }
 
 async function getAppMetadata() {
-  const cuisines = await prisma.recipe.findMany({ select: { cuisine: true }, distinct: ['cuisine'] });
-  const categories = await prisma.recipe.findMany({ select: { category: true }, distinct: ['category'] });
-  const ingredients = await prisma.ingredient.findMany({ select: { name_en: true }, take: 20 });
-  
+  const cuisines = await prisma.recipe.findMany({ select: { cuisine: true }, distinct: ["cuisine"], take: 30 });
+  const categories = await prisma.recipe.findMany({ select: { category: true }, distinct: ["category"], take: 30 });
+  const ingredients = await prisma.ingredient.findMany({ select: { name_en: true, name_bn: true }, take: 20 });
+
   return {
-    cuisines: cuisines.map(c => c.cuisine),
-    categories: categories.map(c => c.category),
-    sampleIngredients: ingredients.map(i => i.name_en)
+    cuisines: cuisines.map((c) => c.cuisine),
+    categories: categories.map((c) => c.category),
+    sampleIngredients: ingredients.map((i) => ({ en: i.name_en, bn: i.name_bn })),
   };
 }
 
@@ -153,50 +177,65 @@ async function searchIngredientsByName(name: string) {
   const ingredients = await prisma.ingredient.findMany({
     where: {
       OR: [
-        { name_en: { contains: name, mode: 'insensitive' } },
-        { name_bn: { contains: name, mode: 'insensitive' } }
-      ]
+        { name_en: { contains: name, mode: "insensitive" } },
+        { name_bn: { contains: name, mode: "insensitive" } },
+      ],
     },
     take: 5,
     select: {
-      id: true,
       name_en: true,
       name_bn: true,
-      img: true,
     },
   });
-  return ingredients.map(i => ({ name_en: i.name_en, name_bn: i.name_bn }));
+  return ingredients;
 }
-
 
 export async function POST(req: NextRequest) {
   const ip = getClientIp(req);
   const rl = rateLimit(`chat:${ip}`, 20, 60_000);
   if (!rl.ok) return tooManyRequests(rl.retryAfterSec);
 
-  try {
-    const body = await req.json().catch(() => null);
-    if (!body || typeof body !== "object") {
-      return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
-    }
-    const rawMessages = (body as any).messages;
-    const rawLang = (body as any).language;
-    const language = rawLang === "bn" ? "bn" : rawLang === undefined || rawLang === "en" ? "en" : null;
-    if (!language) {
-      return NextResponse.json({ error: "Invalid language" }, { status: 400 });
-    }
-    if (!Array.isArray(rawMessages) || rawMessages.length === 0 || rawMessages.length > 50) {
-      return NextResponse.json({ error: "messages must be an array of 1 to 50 items" }, { status: 400 });
-    }
-    for (const m of rawMessages) {
-      if (!m || typeof m.content !== "string" || m.content.length === 0 || m.content.length > 2000) {
-        return NextResponse.json({ error: "Each message must have string content (1-2000 chars)" }, { status: 400 });
-      }
-    }
-    const messages = rawMessages;
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    return NextResponse.json(
+      { error: "AI assistant is not configured on this server." },
+      { status: 503 }
+    );
+  }
 
+  try {
+    const rawBody = await req.json().catch(() => null);
+    const parsed = ChatRequestSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || "Invalid chat request" },
+        { status: 400 }
+      );
+    }
+
+    const messages = parsed.data.messages;
+    const language = parsed.data.language ?? "en";
+
+    const sysPrompt = `You are an expert culinary assistant for 'What to Cook' (whattocook).
+
+PRIMARY GOALS:
+1. Helping users find recipes based on what they have (using findRecipesByIngredients).
+2. Providing detailed instructions for recipes (using getRecipeDetails).
+3. Suggesting substitutions for missing ingredients (Expert Chef mode).
+4. Navigating the app's cuisines/categories (using searchRecipes and getAppMetadata).
+
+GUIDELINES:
+- User Language: ${language === "bn" ? "Bengali (বাংলা)" : "English"}. Respond in this language.
+- Formatting: Use Markdown for bolding, lists, and links.
+- Links: ALWAYS format recipe links as: [Recipe Title](/recipes/slug).
+- Ingredients: If suggesting a recipe, mention matching ingredients vs missing ones.
+- Be professional, warm, and helpful like a personal chef.
+- If you use a tool, explain the results naturally to the user.`;
+
+    const genAI = new GoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({
-      model: "models/gemini-flash-latest",
+      model: "gemini-2.5-flash",
+      systemInstruction: sysPrompt,
       tools: [
         {
           functionDeclarations: [
@@ -209,11 +248,11 @@ export async function POST(req: NextRequest) {
                   ingredients: {
                     type: SchemaType.ARRAY,
                     items: { type: SchemaType.STRING },
-                    description: "List of ingredients."
-                  }
+                    description: "List of ingredients.",
+                  },
                 },
-                required: ["ingredients"]
-              }
+                required: ["ingredients"],
+              },
             },
             {
               name: "getRecipeDetails",
@@ -221,10 +260,10 @@ export async function POST(req: NextRequest) {
               parameters: {
                 type: SchemaType.OBJECT,
                 properties: {
-                  slug: { type: SchemaType.STRING }
+                  slug: { type: SchemaType.STRING },
                 },
-                required: ["slug"]
-              }
+                required: ["slug"],
+              },
             },
             {
               name: "searchRecipes",
@@ -236,17 +275,17 @@ export async function POST(req: NextRequest) {
                   category: { type: SchemaType.STRING },
                   foodCategory: { type: SchemaType.STRING },
                   difficulty: { type: SchemaType.STRING },
-                  maxTime: { type: SchemaType.NUMBER }
-                }
-              }
+                  maxTime: { type: SchemaType.NUMBER },
+                },
+              },
             },
             {
               name: "getAppMetadata",
               description: "Get available cuisines, categories, and some ingredient names to better understand the app's database.",
               parameters: {
                 type: SchemaType.OBJECT,
-                properties: {}
-              }
+                properties: {},
+              },
             },
             {
               name: "searchIngredientsByName",
@@ -254,21 +293,24 @@ export async function POST(req: NextRequest) {
               parameters: {
                 type: SchemaType.OBJECT,
                 properties: {
-                  name: { type: SchemaType.STRING }
+                  name: { type: SchemaType.STRING },
                 },
-                required: ["name"]
-              }
-            }
-          ]
-        }
-      ]
+                required: ["name"],
+              },
+            },
+          ],
+        },
+      ],
     });
 
     // Cap history to the most recent 6 messages (excluding the current user message)
     const historyLimit = 6;
-    const priorMessages = messages.slice(Math.max(0, messages.length - 1 - historyLimit), messages.length - 1);
+    const priorMessages = messages.slice(
+      Math.max(0, messages.length - 1 - historyLimit),
+      messages.length - 1
+    );
     const chat = model.startChat({
-      history: priorMessages.map((m: any) => ({
+      history: priorMessages.map((m) => ({
         role: m.role === "user" ? "user" : "model",
         parts: [{ text: m.content }],
       })),
@@ -278,56 +320,41 @@ export async function POST(req: NextRequest) {
     });
 
     const userMessage = messages[messages.length - 1].content;
-    const sysPrompt = `You are an expert culinary assistant for 'What to Cook' (whattocook).
-    
-    PRIMARY GOALS:
-    1. Helping users find recipes based on what they have (using findRecipesByIngredients).
-    2. Providing detailed instructions for recipes (using getRecipeDetails).
-    3. Suggesting substitutions for missing ingredients (Expert Chef mode).
-    4. Navigating the app's cuisines/categories (using searchRecipes and getAppMetadata).
 
-    GUIDELINES:
-    - User Language: ${language === 'bn' ? 'Bengali (বাংলা)' : 'English'}. Respond in this language.
-    - Formatting: Use Markdown for bolding, lists, and links.
-    - Links: ALWAYS format recipe links as: [Recipe Title](/recipes/slug).
-    - Ingredients: If suggesting a recipe, mention matching ingredients vs missing ones.
-    - Be professional, warm, and helpful like a personal chef.
-    - If you use a tool, explain the results naturally to the user.
-    `;
-
-    // Send the user message to the model with a timeout and timing logs
-    const start = Date.now();
     let response: any;
     try {
-      const result = await withTimeout(chat.sendMessage(sysPrompt + "\n\nUser: " + userMessage), 12000);
+      const result = await withTimeout(chat.sendMessage(userMessage), 12000);
       response = await withTimeout(result.response, 12000);
-      console.log(`[Chat API] AI call finished in ${Date.now() - start}ms`);
-    } catch (err: any) {
-      console.error("Chat API AI call error/timeout:", err?.message || err);
+    } catch (err) {
+      console.error("Chat API AI call error/timeout:", err);
       return NextResponse.json({ error: "AI request timed out or failed" }, { status: 504 });
     }
-    
+
     // Check for function calls
     const call = response.candidates?.[0]?.content?.parts?.find((p: any) => p.functionCall);
-    
-      if (call && call.functionCall) {
+
+    if (call && call.functionCall) {
       const { name, args } = call.functionCall;
-      let toolResult;
+      let toolResult: unknown;
 
       if (name === "findRecipesByIngredients") {
-        toolResult = await findRecipesByIngredients((args as any).ingredients as string[]);
+        const list = Array.isArray((args as any)?.ingredients)
+          ? (args as any).ingredients.filter((x: unknown): x is string => typeof x === "string")
+          : [];
+        toolResult = await findRecipesByIngredients(list);
       } else if (name === "getRecipeDetails") {
-        toolResult = await getRecipeDetails((args as any).slug as string);
+        const slug = typeof (args as any)?.slug === "string" ? (args as any).slug : "";
+        toolResult = await getRecipeDetails(slug, language);
       } else if (name === "searchRecipes") {
-        toolResult = await searchRecipes(args as any);
+        toolResult = await searchRecipes((args as any) || {});
       } else if (name === "getAppMetadata") {
         toolResult = await getAppMetadata();
       } else if (name === "searchIngredientsByName") {
-        toolResult = await searchIngredientsByName((args as any).name as string);
+        const q = typeof (args as any)?.name === "string" ? (args as any).name : "";
+        toolResult = await searchIngredientsByName(q);
       }
 
       try {
-        const startTool = Date.now();
         const result2 = await withTimeout(
           chat.sendMessage([
             {
@@ -340,17 +367,15 @@ export async function POST(req: NextRequest) {
           12000
         );
         const finalResp = await withTimeout(result2.response, 12000);
-        console.log(`[Chat API] Tool ${call.functionCall.name} roundtrip ${Date.now() - startTool}ms`);
         return NextResponse.json({ message: finalResp.text() });
-      } catch (e: any) {
-        console.error("Chat API tool call error/timeout:", e?.message || e);
+      } catch (e) {
+        console.error("Chat API tool call error/timeout:", e);
         return NextResponse.json({ error: "AI follow-up timed out" }, { status: 504 });
       }
     }
 
     return NextResponse.json({ message: response.text() });
-
-  } catch (error: any) {
+  } catch (error) {
     console.error("Chat API error:", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }

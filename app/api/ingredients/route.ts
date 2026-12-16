@@ -37,8 +37,8 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const search = searchParams.get("search") || "";
-    const page = parseInt(searchParams.get("page") || "1");
-    const limit = parseInt(searchParams.get("limit") || "50");
+    const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10) || 1);
+    const limit = Math.min(50, Math.max(1, parseInt(searchParams.get("limit") || "50", 10) || 50));
     const skip = (page - 1) * limit;
 
     try {
@@ -119,37 +119,27 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Name is required" }, { status: 400 });
     }
 
-    try {
-      const existing = await prisma.ingredient.findFirst({
-        where: {
-          OR: [
-            { name_en: { equals: rawName, mode: "insensitive" } },
-            { name_bn: { equals: rawName } },
-          ],
-        },
-      });
-      if (existing) return NextResponse.json({ ingredient: existing });
+    const existing = await prisma.ingredient.findFirst({
+      where: {
+        OR: [
+          { name_en: { equals: rawName, mode: "insensitive" } },
+          { name_bn: { equals: rawName } },
+        ],
+      },
+    });
+    if (existing) return NextResponse.json({ ingredient: existing });
 
-      const created = await prisma.ingredient.create({
-        data: {
-          name_en: rawName,
-          name_bn: body.name_bn || rawName,
-          img: body.img || "https://www.themealdb.com/images/ingredients/Lime.png",
-          phonetic: [rawName.toLowerCase()],
-        },
-      });
-      return NextResponse.json({ ingredient: created }, { status: 201 });
-    } catch (err) {
-      return NextResponse.json({
-        ingredient: {
-          id: Date.now(),
-          name_en: rawName,
-          name_bn: rawName,
-          img: "https://www.themealdb.com/images/ingredients/Lime.png",
-        },
-      });
-    }
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    const created = await prisma.ingredient.create({
+      data: {
+        name_en: rawName,
+        name_bn: body.name_bn || rawName,
+        img: body.img || "/images/placeholder-ingredient.svg",
+        phonetic: [rawName.toLowerCase()],
+      },
+    });
+    return NextResponse.json({ ingredient: created }, { status: 201 });
+  } catch (error) {
+    console.error("Error creating ingredient:", error);
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

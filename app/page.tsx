@@ -46,6 +46,15 @@ export default function HomePage() {
   // Mobile drawer state
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
+  useEffect(() => {
+    if (!isMobileFilterOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsMobileFilterOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isMobileFilterOpen]);
+
   // Load pantry from localStorage
   useEffect(() => {
     try {
@@ -130,7 +139,11 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-stone-50 dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-bangla transition-colors">
+    <div
+      className={`min-h-screen bg-stone-50 text-stone-900 transition-colors ${
+        locale === "bn" ? "font-bangla" : ""
+      }`}
+    >
       {/* Global Navbar */}
       <Navbar
         searchQuery={searchQuery}
@@ -155,31 +168,31 @@ export default function HomePage() {
 
       {/* Main Container */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-        {/* Above-the-Fold Sharp Utility Value Proposition */}
-        <section className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-lg p-5 sm:p-7 shadow-xs">
-          <div className="max-w-3xl space-y-2">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold uppercase tracking-wider bg-orange-50 dark:bg-orange-950/40 text-orange-700 dark:text-orange-400 border border-orange-200 dark:border-orange-900/60">
-              <ChefHat size={13} className="text-orange-600" />
+        {/* Above-the-Fold Editorial Studio Header */}
+        <section className="bg-white border border-stone-200 rounded-lg p-5 sm:p-8 shadow-xs">
+          <div className="max-w-[65ch] space-y-2.5">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-orange-50 text-orange-800 border border-orange-200">
+              <ChefHat size={14} className="text-orange-700" />
               <span>{t("Pantry-First Decision Engine", "প্যান্ট্রি-ফার্স্ট রেসিপি ডিসিশন")}</span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-stone-900 dark:text-stone-50">
+            <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-stone-900">
               {t(
                 "Instant Meal Ideas From Ingredients Already in Your Pantry",
                 "রান্নাঘরে থাকা উপকরণ দিয়েই তাৎক্ষণিক খাবারের সঠিক সিদ্ধান্ত"
               )}
             </h1>
 
-            <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+            <p className="text-sm sm:text-base text-stone-600 leading-relaxed max-w-[65ch]">
               {t(
-                "No vague quizzes or endless browsing. Tap what you have in your fridge or kitchen right now to instantly unlock cookable recipes with exact match scores.",
-                "কোনো জটিল কুইজ বা অহেতুক স্ক্রলিং নয়। আপনার রান্নাঘরে যে উপকরণগুলো এই মুহূর্তে আছে তাতে ট্যাপ করুন — সাথে সাথে দেখুন কোন খাবারগুলো এখনই রান্না করা সম্ভব।"
+                "Tap what you have in your fridge or kitchen right now to unlock cookable recipes with exact match scores.",
+                "আপনার রান্নাঘরে যে উপকরণগুলো এই মুহূর্তে আছে তাতে ট্যাপ করুন — সাথে সাথে দেখুন কোন খাবারগুলো এখনই রান্না করা সম্ভব।"
               )}
             </p>
           </div>
 
           {/* Frictionless Mode Switcher */}
-          <div className="mt-5 pt-5 border-t border-stone-200 dark:border-stone-800">
+          <div className="mt-5 pt-5 border-t border-stone-200">
             <ModeSwitcher
               currentMode={currentMode}
               onSelectMode={(mode) => setCurrentMode(mode)}
@@ -188,10 +201,10 @@ export default function HomePage() {
         </section>
 
         {/* Mobile Pantry Filter Quick Trigger Bar */}
-        <div className="lg:hidden flex items-center justify-between p-3 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-lg shadow-xs">
+        <div className="lg:hidden flex items-center justify-between p-3 bg-white border border-stone-200 rounded-lg shadow-xs">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
-            <span className="text-xs font-semibold text-stone-800 dark:text-stone-200">
+            <span className="w-2 h-2 rounded-full bg-lime-700" />
+            <span className="text-xs font-semibold text-stone-800 tabular-nums">
               {selectedPantry.length > 0
                 ? `${selectedPantry.length} ${t("items in pantry", "উপকরণ যুক্ত")}`
                 : t("Kitchen items unselected", "কোনো উপকরণ যুক্ত নেই")}
@@ -201,25 +214,36 @@ export default function HomePage() {
           <button
             type="button"
             onClick={() => setIsMobileFilterOpen(true)}
-            className="px-3 py-1.5 rounded-md text-xs font-medium bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 flex items-center gap-1.5"
+            className="min-h-[44px] px-3.5 py-2 rounded-md text-xs font-semibold bg-stone-900 text-white hover:bg-stone-800 active:scale-[0.98] transition-colors flex items-center gap-1.5"
           >
-            <SlidersHorizontal size={13} />
+            <SlidersHorizontal size={14} />
             <span>{t("Select Pantry Items", "উপকরণ বাছাই")}</span>
           </button>
         </div>
 
         {/* Mobile Filter Drawer Modal */}
         {isMobileFilterOpen && (
-          <div className="fixed inset-0 z-50 bg-stone-950/70 backdrop-blur-xs flex flex-col justify-end lg:hidden">
-            <div className="bg-white dark:bg-stone-900 rounded-t-xl border-t border-stone-200 dark:border-stone-800 max-h-[85vh] overflow-y-auto p-4 space-y-4 shadow-2xl animate-in">
-              <div className="flex items-center justify-between pb-2 border-b border-stone-200 dark:border-stone-800">
-                <span className="text-sm font-bold text-stone-900 dark:text-stone-100">
+          <div
+            className="fixed inset-0 z-[160] bg-stone-950/70 backdrop-blur-xs flex flex-col justify-end lg:hidden"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setIsMobileFilterOpen(false);
+            }}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={t("Select Kitchen Ingredients", "রান্নাঘরের উপকরণ")}
+              className="bg-white rounded-t-xl border-t border-stone-200 max-h-[85vh] overflow-y-auto p-4 space-y-4 shadow-2xl animate-in"
+            >
+              <div className="flex items-center justify-between pb-2 border-b border-stone-200">
+                <span className="text-sm font-bold text-stone-900">
                   {t("Select Kitchen Ingredients", "রান্নাঘরের উপকরণ")}
                 </span>
                 <button
                   type="button"
                   onClick={() => setIsMobileFilterOpen(false)}
-                  className="p-1 rounded-md text-stone-500 hover:text-stone-900"
+                  aria-label={t("Close pantry filter", "ফিল্টার বন্ধ করুন")}
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md text-stone-600 hover:text-stone-900 hover:bg-stone-100 transition-colors"
                 >
                   <X size={18} />
                 </button>
@@ -235,10 +259,10 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setIsMobileFilterOpen(false)}
-                className="w-full py-2.5 rounded-md bg-orange-600 text-white text-xs font-semibold flex items-center justify-center gap-2"
+                className="w-full min-h-[44px] py-2.5 rounded-md bg-orange-700 hover:bg-orange-800 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors active:scale-[0.98]"
               >
                 <span>{t("Apply & View Recipes", "রেসিপি দেখুন")}</span>
-                <span>({filteredScoredRecipes.length})</span>
+                <span className="tabular-nums">({filteredScoredRecipes.length})</span>
               </button>
             </div>
           </div>
@@ -256,12 +280,12 @@ export default function HomePage() {
             />
 
             {/* AI Generator Teaser Card */}
-            <div className="mt-4 p-4 rounded-lg bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-stone-800 dark:text-stone-200">
-                <Sparkles size={13} className="text-orange-600" />
+            <div className="mt-4 p-4 rounded-lg bg-stone-100 border border-stone-200 space-y-2">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-stone-800">
+                <Sparkles size={13} className="text-orange-700" />
                 <span>{t("Custom Dish Generator", "কাস্টম রেসিপি বানান")}</span>
               </div>
-              <p className="text-[11px] text-stone-500 dark:text-stone-400 leading-relaxed">
+              <p className="text-xs text-stone-600 leading-relaxed">
                 {t(
                   "Have unusual ingredients or specific diet rules? Ask our AI Chef to formulate an exact recipe with timers and macro breakdown.",
                   "ভিন্ন কোনো উপকরণ বা নির্দিষ্ট ডায়েটের খাবার চান? এআই শেফ দিয়ে তাৎক্ষণিক তৈরি করুন।"
@@ -270,7 +294,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setIsAIChefOpen(true)}
-                className="w-full py-1.5 px-3 rounded-md bg-stone-900 hover:bg-stone-800 text-white dark:bg-stone-100 dark:text-stone-900 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors"
+                className="w-full min-h-[40px] py-2 px-3 rounded-md bg-stone-900 hover:bg-stone-800 text-white text-xs font-medium flex items-center justify-center gap-1.5 transition-colors active:scale-[0.98]"
               >
                 <span>{t("Open AI Chef Studio", "এআই শেফ স্টুডিও")}</span>
                 <ArrowRight size={12} />
@@ -281,10 +305,10 @@ export default function HomePage() {
           {/* Right Column: High-Density Recipe Stream */}
           <main id="recipes-grid" className="lg:col-span-8 space-y-4">
             {/* Header Control Bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2 border-b border-stone-200 dark:border-stone-800">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2 border-b border-stone-200">
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-base sm:text-lg font-bold tracking-tight text-stone-900 dark:text-stone-100">
+                  <h2 className="font-display text-lg sm:text-xl font-semibold tracking-tight text-stone-900">
                     {currentMode === "pantry-match"
                       ? selectedPantry.length > 0
                         ? t("Pantry Match Recommendations", "প্যান্ট্রি উপকরণের সেরা ম্যাচ")
@@ -299,12 +323,12 @@ export default function HomePage() {
                   </h2>
                 </div>
 
-                <p className="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                <p className="text-xs text-stone-600 mt-0.5 tabular-nums">
                   {selectedPantry.length > 0 ? (
                     locale === "bn" ? (
                       <span>
                         উপকরণ মিল অনুযায়ী সাজানো — মোট{" "}
-                        <strong className="text-stone-800 dark:text-stone-200 font-mono">
+                        <strong className="text-stone-900 font-semibold tabular-nums">
                           {toBengaliNumber(filteredScoredRecipes.length)}
                         </strong>
                         টি রেসিপি
@@ -312,7 +336,7 @@ export default function HomePage() {
                     ) : (
                       <span>
                         Ranked by pantry overlap —{" "}
-                        <strong className="text-stone-800 dark:text-stone-200 font-mono">
+                        <strong className="text-stone-900 font-semibold tabular-nums">
                           {filteredScoredRecipes.length}
                         </strong>{" "}
                         meals found
@@ -337,7 +361,7 @@ export default function HomePage() {
                     setSearchQuery("");
                     setCurrentMode("pantry-match");
                   }}
-                  className="self-start sm:self-auto inline-flex items-center gap-1 text-xs text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 font-medium py-1 px-2 rounded hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+                  className="self-start sm:self-auto inline-flex items-center gap-1.5 min-h-[36px] text-xs text-stone-700 hover:text-stone-900 font-medium py-1.5 px-2.5 rounded-md hover:bg-stone-100 transition-colors"
                 >
                   <RotateCcw size={12} />
                   <span>{t("Reset all filters", "সব ফিল্টার মুছুন")}</span>
@@ -378,17 +402,17 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={handleClearPantry}
-                    className="px-3.5 py-2 rounded-md bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 text-xs font-medium transition-colors"
+                    className="min-h-[44px] px-4 py-2 rounded-md bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold transition-colors"
                   >
                     {t("Clear Pantry", "উপকরণ মুছুন")}
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsAIChefOpen(true)}
-                    className="px-4 py-2 rounded-md bg-orange-600 hover:bg-orange-500 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs"
+                    className="min-h-[44px] px-4 py-2 rounded-md bg-orange-700 hover:bg-orange-800 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors active:scale-[0.98]"
                   >
                     <Sparkles size={13} />
-                    <span>{t("Generate Custom with AI", "এআই দিয়ে বানান")}</span>
+                    <span>{t("Generate Custom with AI", "এআই দিয়ে বানান")}</span>
                   </button>
                 </div>
               </div>

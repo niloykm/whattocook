@@ -17,6 +17,7 @@ import {
   Utensils,
 } from "lucide-react";
 import { useLanguage, toBengaliNumber } from "./LanguageProvider";
+import { scaleIngredientQuantity } from "@/lib/quantity";
 
 interface CookingModeModalProps {
   recipe: Recipe;
@@ -356,7 +357,13 @@ export default function CookingModeModal({
 
             <div className="space-y-2.5">
               {recipe.ingredients.map((ing, i) => {
-                const scaledQty = Math.round(ing.quantity * scaleRatio * 10) / 10;
+                const ingUnit = locale === "bn" ? ing.unit_bn : ing.unit_en;
+                const scaledQtyStr = scaleIngredientQuantity(
+                  ing.quantity,
+                  scaleRatio,
+                  ing.unit_en || ingUnit,
+                  locale
+                );
                 return (
                   <div
                     key={i}
@@ -366,8 +373,7 @@ export default function CookingModeModal({
                       {locale === "bn" ? ing.name_bn || ing.name.bn : ing.name_en || ing.name.en}
                     </span>
                     <span className="font-mono text-stone-400 tabular-nums font-medium">
-                      {locale === "bn" ? toBengaliNumber(scaledQty) : scaledQty}{" "}
-                      {locale === "bn" ? ing.unit_bn : ing.unit_en}
+                      {scaledQtyStr} {ingUnit}
                     </span>
                   </div>
                 );

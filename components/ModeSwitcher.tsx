@@ -64,7 +64,7 @@ export default function ModeSwitcher({ currentMode, onSelectMode }: ModeSwitcher
   ];
 
   return (
-    <div className="w-full bg-stone-100 dark:bg-stone-900/90 p-1 rounded-lg border border-stone-200 dark:border-stone-800 flex items-center gap-1 overflow-x-auto scrollbar-hidden">
+    <div className="w-full bg-stone-100 p-1 rounded-lg border border-stone-200 flex items-center gap-1 overflow-x-auto scrollbar-hidden">
       {modes.map((mode) => {
         const active = currentMode === mode.id;
         const label = locale === "bn" ? mode.label_bn : mode.label_en;
@@ -74,18 +74,19 @@ export default function ModeSwitcher({ currentMode, onSelectMode }: ModeSwitcher
           <button
             key={mode.id}
             type="button"
+            aria-pressed={active}
             onClick={() => onSelectMode(mode.id)}
-            className={`flex-1 min-w-[120px] sm:min-w-0 py-2 px-2.5 rounded-md text-left transition-all duration-150 flex flex-col justify-center ${
+            className={`flex-1 min-w-[120px] sm:min-w-0 min-h-[44px] py-2 px-2.5 rounded-md text-left transition-colors flex flex-col justify-center ${
               active
-                ? "bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 shadow-xs border border-stone-200/80 dark:border-stone-700 font-semibold"
-                : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 hover:bg-stone-200/50 dark:hover:bg-stone-800/50 font-medium"
+                ? "bg-white text-stone-900 shadow-xs border border-stone-200 font-semibold"
+                : "text-stone-700 hover:text-stone-900 hover:bg-stone-200/50 font-medium"
             }`}
           >
             <div className="flex items-center gap-1.5 leading-none">
               {mode.icon}
               <span className="text-xs truncate">{label}</span>
             </div>
-            <span className="text-[10px] text-stone-400 dark:text-stone-500 truncate mt-1">
+            <span className="text-xs text-stone-600 truncate mt-1">
               {hint}
             </span>
           </button>

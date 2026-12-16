@@ -32,8 +32,9 @@ export async function POST(req: NextRequest) {
   }
 
   const text = await resp.text();
+  console.error("GitHub workflow dispatch failed:", resp.status, text);
   return NextResponse.json(
-    { ok: false, status: resp.status, detail: text },
-    { status: 500 }
+    { ok: false, error: "Upstream sync trigger failed" },
+    { status: 502 }
   );
 }

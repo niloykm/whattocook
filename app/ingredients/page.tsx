@@ -106,7 +106,7 @@ export default function IngredientsPage() {
           >
             <div className="flex items-center gap-3">
               <img
-                src={ing.img || `/images/placeholder-ingredient.png`}
+                src={ing.img || `/images/placeholder-ingredient.svg`}
                 alt={ing.name_en}
                 className="w-8 h-8 object-cover rounded"
               />
