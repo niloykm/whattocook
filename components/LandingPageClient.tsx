@@ -12,6 +12,7 @@ import recipeDataRaw from "../lib/recipeData.json";
 import Hero from "../components/Hero";
 import { getRecipes } from "../app/actions/recipes";
 import Navbar from "../components/Navbar";
+import WhatToCookLogo from "../components/WhatToCookLogo";
 import AppAdminPanel from "../components/AppAdminPanel";
 import CategoryFilters from "../components/CategoryFilters";
 import RecipesGrid from "../components/RecipesGrid";
@@ -551,13 +552,8 @@ export default function LandingPageClient({
 
       <footer className="py-8 sm:py-12 lg:py-16 border-t border-slate-200/60 bg-gradient-to-b from-white/80 to-slate-50/50 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="flex items-center justify-center gap-2 sm:gap-3 mb-4 sm:mb-6">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-red-600 to-orange-600 rounded-lg sm:rounded-xl flex items-center justify-center text-white shadow-lg">
-              <ChefHat className="w-4 h-4 sm:w-5 sm:h-5" />
-            </div>
-            <span className="font-black text-xl sm:text-2xl text-slate-900">
-              whattoCook?
-            </span>
+          <div className="flex items-center justify-center mb-4 sm:mb-6">
+            <WhatToCookLogo size={30} wordmarkClassName="text-xl sm:text-2xl" />
           </div>
           <p className="text-slate-700 text-sm sm:text-base font-semibold mb-2 sm:mb-3">
             Created by{" "}

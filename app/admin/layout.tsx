@@ -4,6 +4,7 @@ import { ReactNode, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Home, ChefHat, Apple, Youtube, Users, LogOut, Loader2, ClipboardList } from "lucide-react";
+import WhatToCookLogo from "@/components/WhatToCookLogo";
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -60,7 +61,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           <div className="flex justify-between h-16">
             <div className="flex items-center gap-8">
               <Link href="/admin" className="flex items-center gap-2">
-                <ChefHat className="text-blue-600" size={24} />
+                <WhatToCookLogo size={24} showWordmark={false} />
                 <span className="text-xl font-black text-gray-900">Admin Panel</span>
               </Link>
 

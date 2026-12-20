@@ -16,6 +16,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useLanguage } from "./LanguageProvider";
 import LanguageToggle from "./LanguageToggle";
 import AuthButton from "./AuthButton";
+import WhatToCookLogo from "./WhatToCookLogo";
 
 type NavbarProps = {
   locale?: "en" | "bn";
@@ -50,15 +51,8 @@ export default function Navbar({
         <div className="h-16 flex items-center justify-between gap-3">
           {/* Logo */}
           <div className="flex items-center gap-3 shrink-0">
-            <Link href="/" className="flex items-center gap-2.5 group cursor-pointer">
-              <div className="w-8 h-8 rounded-md bg-stone-900 dark:bg-stone-100 flex items-center justify-center text-white dark:text-stone-950 shadow-xs transition-transform group-hover:scale-105">
-                <ChefHat className="w-4 h-4 text-orange-500" />
-              </div>
-              <div className="flex items-center leading-none">
-                <span className="text-base sm:text-lg font-bold tracking-tight text-stone-900 dark:text-stone-100">
-                  whatto<span className="text-orange-600 dark:text-orange-500">Cook</span>
-                </span>
-              </div>
+            <Link href="/" className="flex items-center group cursor-pointer">
+              <WhatToCookLogo size={28} />
             </Link>
           </div>
 

@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { ChefHat, Lock, User, Loader2, AlertCircle } from "lucide-react";
+import { Lock, User, Loader2, AlertCircle } from "lucide-react";
+import WhatToCookLogo from "@/components/WhatToCookLogo";
 import { API_PATHS } from "@/lib/api-paths";
 
 export default function AdminLogin() {
@@ -49,8 +50,8 @@ export default function AdminLogin() {
         className="max-w-md w-full"
       >
         <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-blue-600/20 mx-auto mb-4">
-            <ChefHat size={32} />
+          <div className="w-14 h-14 bg-white border border-stone-200 rounded-2xl flex items-center justify-center shadow-sm mx-auto mb-4">
+            <WhatToCookLogo size={32} showWordmark={false} />
           </div>
           <h1 className="text-3xl font-black text-gray-900">Admin Login</h1>
           <p className="text-gray-600 mt-2">Welcome back, Chef!</p>
