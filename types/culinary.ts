@@ -1,8 +1,3 @@
-export interface BilingualText {
-  en: string;
-  bn: string;
-}
-
 export interface NutritionInfo {
   calories: number;
   protein: number;
@@ -11,30 +6,27 @@ export interface NutritionInfo {
 }
 
 export interface Ingredient {
-  name: BilingualText;
+  name: string;
   name_en: string;
-  name_bn: string;
   quantity: number;
   unit_en: string;
-  unit_bn: string;
   category?: "protein" | "staple" | "vegetable" | "seasoning" | "dairy" | "other";
-  notes?: BilingualText;
+  notes?: string;
   essential?: boolean;
 }
 
 export interface Step {
   step_number: number;
-  instruction: BilingualText;
+  instruction: string;
   instruction_en: string;
-  instruction_bn: string;
   timerMinutes?: number;
-  tip?: BilingualText;
+  tip?: string;
 }
 
 export interface Substitution {
-  ingredient: BilingualText;
-  substitute: BilingualText;
-  reason: BilingualText;
+  ingredient: string;
+  substitute: string;
+  reason: string;
 }
 
 export type CookingDifficulty = "Easy" | "Medium" | "Hard";
@@ -42,10 +34,9 @@ export type CookingDifficulty = "Easy" | "Medium" | "Hard";
 export interface Recipe {
   id: number;
   slug: string;
-  title: BilingualText;
+  title: string;
   title_en: string;
-  title_bn: string;
-  description: BilingualText;
+  description: string;
   image: string;
   cuisine: string;
   category: string;
@@ -54,7 +45,7 @@ export interface Recipe {
   prep_time: number; // minutes
   cook_time: number; // minutes
   servings: number;
-  spiceLevel?: BilingualText;
+  spiceLevel?: string;
   macros: NutritionInfo;
   ingredients: Ingredient[];
   steps: Step[];

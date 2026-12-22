@@ -10,6 +10,7 @@ import {
 } from "../hooks/useFuzzySearch";
 import { useGlobalScrollCapture } from "./ScrollCaptureProvider";
 import { API_PATHS } from "../lib/api-paths";
+import IngredientImage from "./IngredientImage";
 
 type Locale = "en" | "bn";
 
@@ -88,13 +89,9 @@ export default function IngredientSearch({
     }
 
     const ingredientName = result.ingredient.name_en.toLowerCase();
-    const ingredientNameBn = result.ingredient.name_bn.toLowerCase();
     const selectedNormalized = selected.map((s) => s.toLowerCase().trim());
 
-    return (
-      !selectedNormalized.includes(ingredientName) &&
-      !selectedNormalized.includes(ingredientNameBn)
-    );
+    return !selectedNormalized.includes(ingredientName);
   });
 
   function addFromInput() {
@@ -105,16 +102,10 @@ export default function IngredientSearch({
     const found = ingredients.find(
       (i) =>
         i.name_en.toLowerCase() === v.toLowerCase() ||
-        i.name_bn.toLowerCase() === v.toLowerCase() ||
-        i.name_en.toLowerCase().includes(v.toLowerCase()) ||
-        i.name_bn.toLowerCase().includes(v.toLowerCase())
+        i.name_en.toLowerCase().includes(v.toLowerCase())
     );
 
-    const nameToAdd = found
-      ? locale === "en"
-        ? found.name_en
-        : found.name_bn
-      : v;
+    const nameToAdd = found ? found.name_en : v;
 
     if (selected.some((s) => s.toLowerCase() === nameToAdd.toLowerCase())) {
       setInput("");
@@ -123,21 +114,6 @@ export default function IngredientSearch({
     onAdd(nameToAdd);
     setInput("");
     setOpen(false);
-  }
-
-  function getIconForName(name: string) {
-    const found = ingredients.find(
-      (i) =>
-        i.name_en.toLowerCase() === name.toLowerCase() ||
-        i.name_bn.toLowerCase() === name.toLowerCase() ||
-        i.name_en.toLowerCase().includes(name.toLowerCase()) ||
-        i.name_bn.toLowerCase().includes(name.toLowerCase())
-    );
-    if (found) return found.img;
-    // Fallback - use the same format as the ingredient data
-    const formatted =
-      name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
-    return `https://www.themealdb.com/images/ingredients/${formatted}.png`;
   }
 
   return (
@@ -186,9 +162,7 @@ export default function IngredientSearch({
                 }}
                 className="w-full pl-10 sm:pl-12 lg:pl-16 pr-3 sm:pr-4 lg:pr-6 py-2.5 sm:py-3 lg:py-4 bg-white/80 backdrop-blur-sm rounded-xl sm:rounded-2xl border-2 border-transparent focus:border-red-300 focus:bg-white focus:ring-2 sm:focus:ring-4 focus:ring-red-500/10 outline-none transition-[transform,opacity,background-color,border-color] duration-300 text-sm sm:text-base font-medium text-slate-700 placeholder:text-slate-400 placeholder:font-normal min-h-[44px]"
                 placeholder={
-                  locale === "en"
-                    ? "Add ingredients you have..."
-                    : "আপনার যে উপকরণ আছে যোগ করুন..."
+                  "Add ingredients you have..."
                 }
               />
 
@@ -238,9 +212,7 @@ export default function IngredientSearch({
                           <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white" />
                         </div>
                         <span>
-                          {locale === "en"
-                            ? "Smart Suggestions"
-                            : "স্মার্ট পরামর্শ"}
+                          {"Smart Suggestions"}
                         </span>
                       </div>
                     </div>
@@ -272,7 +244,7 @@ export default function IngredientSearch({
                             transition={{ duration: 0.2, delay: index * 0.02 }}
                             onMouseDown={(e) => {
                               e.preventDefault();
-                              onAdd(locale === "en" ? i.name_en : i.name_bn);
+                              onAdd(i.name_en);
                               setInput("");
                               setOpen(false);
                             }}
@@ -284,32 +256,11 @@ export default function IngredientSearch({
                           >
                             <div className="flex items-center gap-2.5 sm:gap-3 lg:gap-4">
                               <div className="relative shrink-0">
-                                <div className="w-10 h-10 sm:w-11 sm:h-11 lg:w-12 lg:h-12 bg-gradient-to-br from-white to-slate-50 rounded-lg sm:rounded-xl flex items-center justify-center shadow-sm border border-slate-100/50">
-                                  <img
-                                    src={i.img}
-                                    alt=""
-                                    className="w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 object-contain"
-                                    onError={(e) => {
-                                      const img = e.currentTarget;
-                                      img.style.display = "none";
-                                      const container = img.parentElement!;
-                                      if (
-                                        !container.querySelector(
-                                          ".fallback-icon"
-                                        )
-                                      ) {
-                                        const fallback =
-                                          document.createElement("div");
-                                        fallback.className =
-                                          "fallback-icon absolute inset-0 bg-gradient-to-br from-red-400 to-orange-400 rounded-xl flex items-center justify-center text-white text-sm font-bold";
-                                        fallback.textContent = i.name_en
-                                          .charAt(0)
-                                          .toUpperCase();
-                                        container.appendChild(fallback);
-                                      }
-                                    }}
-                                  />
-                                </div>
+                                <IngredientImage
+                                  name={i.name_en}
+                                  size="md"
+                                  srcOverride={i.img}
+                                />
                                 {isGuess && (
                                   <div className="absolute -top-1 -right-1 w-4 h-4 bg-orange-500 rounded-full flex items-center justify-center">
                                     <span className="text-white text-xs">
@@ -320,20 +271,13 @@ export default function IngredientSearch({
                               </div>
                               <div className="flex-1 min-w-0">
                                 <div className="text-slate-900 font-semibold text-sm sm:text-base truncate">
-                                  {locale === "en"
-                                    ? highlightMatch(i.name_en, result.matches)
-                                    : highlightMatch(i.name_bn, result.matches)}
-                                </div>
-                                <div className="text-xs sm:text-sm text-slate-500 font-medium truncate">
-                                  {locale === "en" ? i.name_bn : i.name_en}
+                                  {highlightMatch(i.name_en, result.matches)}
                                 </div>
                                 {isGuess && (
                                   <div className="flex items-center gap-1.5 mt-1.5">
                                     <div className="w-1.5 h-1.5 bg-orange-400 rounded-full animate-pulse"></div>
                                     <span className="text-xs text-orange-600 font-semibold">
-                                      {locale === "en"
-                                        ? "Closest match"
-                                        : "সবচেয়ে কাছের মিল"}
+                                      {"Closest match"}
                                     </span>
                                   </div>
                                 )}
@@ -356,9 +300,7 @@ export default function IngredientSearch({
                         <div className="flex items-center justify-center gap-2">
                           <div className="w-1 h-1 bg-slate-400 rounded-full animate-bounce"></div>
                           <span className="font-medium">
-                            {locale === "en"
-                              ? "Scroll for more..."
-                              : "আরও দেখতে স্ক্রল করুন..."}
+                            {"Scroll for more..."}
                           </span>
                           <div
                             className="w-1 h-1 bg-slate-400 rounded-full animate-bounce"
@@ -394,25 +336,7 @@ export default function IngredientSearch({
                       transition={{ duration: 0.2 }}
                       className="group flex items-center gap-2 sm:gap-3 bg-white/90 backdrop-blur-sm border border-slate-200/60 rounded-xl sm:rounded-2xl px-2.5 sm:px-3 lg:px-4 py-2 sm:py-2.5 lg:py-3 shadow-sm hover:shadow-md hover:border-red-200 transition-[transform,opacity,background-color,border-color] duration-200"
                     >
-                      <div className="w-7 h-7 sm:w-8 sm:h-8 bg-gradient-to-br from-slate-50 to-slate-100 rounded-lg flex items-center justify-center shrink-0">
-                        <img
-                          src={getIconForName(s)}
-                          alt=""
-                          className="w-5 h-5 sm:w-6 sm:h-6 object-contain"
-                          onError={(e) => {
-                            const img = e.currentTarget;
-                            img.style.display = "none";
-                            const container = img.parentElement!;
-                            if (!container.querySelector(".fallback-icon")) {
-                              const fallback = document.createElement("div");
-                              fallback.className =
-                                "fallback-icon w-full h-full bg-gradient-to-br from-red-400 to-orange-400 rounded flex items-center justify-center text-white text-xs font-black";
-                              fallback.textContent = s.charAt(0).toUpperCase();
-                              container.appendChild(fallback);
-                            }
-                          }}
-                        />
-                      </div>
+                      <IngredientImage name={s} size="sm" />
                       <span className="text-slate-700 font-medium text-sm sm:text-base truncate max-w-[180px] sm:max-w-none">
                         {s}
                       </span>
@@ -448,7 +372,7 @@ export default function IngredientSearch({
           className="w-full py-3.5 sm:py-4 rounded-xl sm:rounded-2xl font-bold text-base sm:text-lg transition-[transform,opacity,background-color,border-color] duration-300 shadow-lg flex items-center justify-center gap-2.5 sm:gap-3 min-h-[48px] bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white shadow-red-500/30"
         >
           <ChefHat className="w-5 h-5" />
-          <span>{locale === "en" ? "Find My Recipes" : "আমার রেসিপি খুঁজুন"}</span>
+          <span>{"Find My Recipes"}</span>
           <ArrowRight className="w-5 h-5" />
         </motion.button>
       </motion.div>

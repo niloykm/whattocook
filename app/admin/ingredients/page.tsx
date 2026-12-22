@@ -13,6 +13,7 @@ import {
   Image as ImageIcon,
 } from "lucide-react";
 import AlertModal from "@/components/AlertModal";
+import IngredientImage from "@/components/IngredientImage";
 
 interface Ingredient {
   id: number;
@@ -117,7 +118,11 @@ export default function IngredientsManagement() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ ...formData, phonetic: [] }),
+        body: JSON.stringify({
+          ...formData,
+          name_bn: formData.name_bn || formData.name_en,
+          phonetic: [],
+        }),
       });
 
       if (res.ok) {
@@ -405,26 +410,16 @@ export default function IngredientsManagement() {
                   />
                 </div>
 
-                <div className="w-16 h-16 bg-gray-100 rounded-xl flex items-center justify-center overflow-hidden">
-                  {ingredient.img ? (
-                    <img
-                      src={ingredient.img}
-                      alt={ingredient.name_en}
-                      className="w-full h-full object-contain"
-                      onError={(e) => (e.currentTarget.style.display = "none")}
-                    />
-                  ) : (
-                    <ImageIcon className="text-gray-400" size={24} />
-                  )}
-                </div>
+                <IngredientImage
+                  name={ingredient.name_en}
+                  srcOverride={ingredient.img}
+                  size="lg"
+                />
 
                 <div className="flex-1 min-w-0">
                   <h3 className="text-lg font-black text-gray-900 truncate">
                     {ingredient.name_en}
                   </h3>
-                  <p className="text-sm text-gray-600 truncate">
-                    {ingredient.name_bn}
-                  </p>
                   <p className="text-xs text-gray-400 mt-1">
                     ID: {ingredient.id}
                   </p>
@@ -492,7 +487,7 @@ export default function IngredientsManagement() {
 
                 <div>
                   <label className="block text-sm font-bold text-gray-700 mb-2">
-                    Bangla Name
+                    Alternate Name (Optional)
                   </label>
                   <input
                     type="text"
@@ -501,7 +496,7 @@ export default function IngredientsManagement() {
                       setFormData({ ...formData, name_bn: e.target.value })
                     }
                     className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none"
-                    placeholder="e.g., টমেটো"
+                    placeholder="e.g., Tomato"
                   />
                 </div>
 
@@ -518,25 +513,20 @@ export default function IngredientsManagement() {
                     className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none"
                     placeholder="https://..."
                   />
-                  {formData.img && (
-                    <div className="mt-2 w-20 h-20 bg-gray-100 rounded-xl flex items-center justify-center overflow-hidden">
-                      <img
-                        src={formData.img}
-                        alt="Preview"
-                        className="w-full h-full object-contain"
-                        onError={(e) =>
-                          (e.currentTarget.style.display = "none")
-                        }
-                      />
-                    </div>
-                  )}
+                  <div className="mt-2">
+                    <IngredientImage
+                      name={formData.name_en || "Spices"}
+                      srcOverride={formData.img}
+                      size="lg"
+                    />
+                  </div>
                 </div>
               </div>
 
               <div className="flex gap-4 mt-6">
                 <button
                   onClick={handleSave}
-                  disabled={saving || !formData.name_en || !formData.name_bn}
+                  disabled={saving || !formData.name_en}
                   className="flex-1 px-6 py-3 bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white rounded-xl font-bold transition-colors flex items-center justify-center gap-2"
                 >
                   {saving ? (

@@ -3,9 +3,6 @@ export type ParsedQuantity =
   | { kind: "range"; min: number; max: number }
   | { kind: "text"; raw: string };
 
-const BANGLA_DIGITS = "০১২৩৪৫৬৭৮৯";
-const LATIN_DIGITS = "0123456789";
-
 const UNICODE_FRACTIONS: Record<string, string> = {
   "½": "1/2",
   "⅓": "1/3",
@@ -37,11 +34,6 @@ const DISCRETE_UNITS = new Set([
   "medium",
   "large",
   "small",
-  "টি",
-  "কোয়া",
-  "টুকরো",
-  "টুকরা",
-  "টা",
 ]);
 
 const COMMON_FRACTIONS: Array<{ decimal: number; label: string }> = [
@@ -60,26 +52,10 @@ export function normalizeNumerals(input: string): string {
     .replace(/\s+/g, " ");
 
   for (const [glyph, ascii] of Object.entries(UNICODE_FRACTIONS)) {
-    // Handle cases like "1½" -> "1 1/2"
     out = out.replace(new RegExp(`(\\d)${glyph}`, "g"), `$1 ${ascii}`);
     out = out.replace(new RegExp(glyph, "g"), ascii);
   }
 
-  let mapped = "";
-  for (const ch of out) {
-    const idx = BANGLA_DIGITS.indexOf(ch);
-    mapped += idx >= 0 ? LATIN_DIGITS[idx] : ch;
-  }
-  return mapped;
-}
-
-export function toBengaliDigits(value: string | number): string {
-  const str = String(value);
-  let out = "";
-  for (const ch of str) {
-    const idx = LATIN_DIGITS.indexOf(ch);
-    out += idx >= 0 ? BANGLA_DIGITS[idx] : ch;
-  }
   return out;
 }
 
@@ -87,7 +63,6 @@ function parseSingleNumericToken(token: string): number | null {
   const trimmed = token.trim();
   if (!trimmed) return null;
 
-  // Mixed number: "1 1/2"
   const mixedMatch = trimmed.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
   if (mixedMatch) {
     const whole = Number(mixedMatch[1]);
@@ -99,7 +74,6 @@ function parseSingleNumericToken(token: string): number | null {
     return null;
   }
 
-  // Simple fraction: "1/2"
   const fracMatch = trimmed.match(/^(\d+)\s*\/\s*(\d+)$/);
   if (fracMatch) {
     const num = Number(fracMatch[1]);
@@ -110,7 +84,6 @@ function parseSingleNumericToken(token: string): number | null {
     return null;
   }
 
-  // Plain decimal / integer: "2", "1.5"
   if (/^\d+(?:\.\d+)?$/.test(trimmed)) {
     const parsed = Number(trimmed);
     return Number.isFinite(parsed) ? parsed : null;
@@ -134,7 +107,6 @@ export function parseQuantity(raw: string | number): ParsedQuantity {
 
   const normalized = normalizeNumerals(rawStr);
 
-  // Range: "8-10" or "1/2 - 1"
   const rangeMatch = normalized.match(/^(.+?)\s*-\s*(.+)$/);
   if (rangeMatch) {
     const min = parseSingleNumericToken(rangeMatch[1]);
@@ -156,7 +128,6 @@ function isDiscreteUnit(unit?: string): boolean {
   if (!unit) return false;
   const norm = unit.trim().toLowerCase();
   if (DISCRETE_UNITS.has(norm)) return true;
-  // Handle compound discrete units like "টি মাঝারি" or "medium pieces"
   const firstWord = norm.split(/\s+/)[0];
   return DISCRETE_UNITS.has(firstWord);
 }
@@ -166,7 +137,6 @@ function formatNumberNice(value: number, discrete: boolean): string {
 
   let rounded = value;
   if (discrete) {
-    // Snap discrete units to nearest 0.5 with a minimum of 1
     rounded = Math.max(1, Math.round(value * 2) / 2);
   } else {
     rounded = Math.round(value * 100) / 100;
@@ -175,14 +145,12 @@ function formatNumberNice(value: number, discrete: boolean): string {
   const whole = Math.floor(rounded);
   const frac = rounded - whole;
 
-  // Check common culinary fractions when close
   for (const cf of COMMON_FRACTIONS) {
     if (Math.abs(frac - cf.decimal) < 0.04) {
       return whole > 0 ? `${whole} ${cf.label}` : cf.label;
     }
   }
 
-  // Otherwise round to 1 decimal place cleanly
   const oneDecimal = Math.round(rounded * 10) / 10;
   return Number.isInteger(oneDecimal) ? String(oneDecimal) : String(oneDecimal);
 }
@@ -190,8 +158,7 @@ function formatNumberNice(value: number, discrete: boolean): string {
 export function formatScaledQuantity(
   parsed: ParsedQuantity,
   ratio: number,
-  unit?: string,
-  locale: "en" | "bn" = "en"
+  unit?: string
 ): string {
   const safeRatio = Number.isFinite(ratio) && ratio > 0 ? ratio : 1;
 
@@ -200,24 +167,20 @@ export function formatScaledQuantity(
   }
 
   const discrete = isDiscreteUnit(unit);
-  let out: string;
 
   if (parsed.kind === "range") {
     const minStr = formatNumberNice(parsed.min * safeRatio, discrete);
     const maxStr = formatNumberNice(parsed.max * safeRatio, discrete);
-    out = minStr === maxStr ? minStr : `${minStr}-${maxStr}`;
-  } else {
-    out = formatNumberNice(parsed.value * safeRatio, discrete);
+    return minStr === maxStr ? minStr : `${minStr}-${maxStr}`;
   }
 
-  return locale === "bn" ? toBengaliDigits(out) : out;
+  return formatNumberNice(parsed.value * safeRatio, discrete);
 }
 
 export function scaleIngredientQuantity(
   raw: string | number,
   ratio: number,
-  unit?: string,
-  locale: "en" | "bn" = "en"
+  unit?: string
 ): string {
-  return formatScaledQuantity(parseQuantity(raw), ratio, unit, locale);
+  return formatScaledQuantity(parseQuantity(raw), ratio, unit);
 }

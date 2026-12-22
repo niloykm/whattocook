@@ -26,14 +26,12 @@ import {
   filterAndRankRecipes,
 } from "@/data/recipes";
 import { Recipe, DecisionMode } from "@/types/culinary";
-import { useLanguage, toBengaliNumber } from "@/components/LanguageProvider";
 import { BACKDROP_VARIANTS, SHEET_BOTTOM_VARIANTS, EASE } from "@/lib/motion";
 
 const INITIAL_BATCH = 18;
 const LOAD_STEP = 18;
 
 export default function HomePage() {
-  const { locale, t } = useLanguage();
 
   const [currentMode, setCurrentMode] = useState<DecisionMode>("pantry-match");
   const [selectedPantry, setSelectedPantry] = useState<string[]>([]);
@@ -131,15 +129,15 @@ export default function HomePage() {
   const sectionHeading =
     currentMode === "pantry-match"
       ? selectedPantry.length > 0
-        ? t("Best Pantry Matches", "আপনার উপকরণের সেরা ম্যাচ")
-        : t("Curated Kitchen Picks", "বাছাইকৃত রান্নাঘরের রেসিপি")
+        ? "Best Pantry Matches"
+        : "Curated Kitchen Picks"
       : currentMode === "quick-20"
-      ? t("Ready in Under 20 Minutes", "২০ মিনিটের দ্রুত রান্না")
+      ? "Ready in Under 20 Minutes"
       : currentMode === "one-pot"
-      ? t("One-Pot & Minimal Cleanup", "এক পাত্রে সহজ রান্না")
+      ? "One-Pot & Minimal Cleanup"
       : currentMode === "comfort-desi"
-      ? t("Bangladeshi & South Asian Classics", "বাঙালি ও দেশীয় ক্লাসিক")
-      : t("High-Protein Fuel Meals", "উচ্চ প্রোটিন পুষ্টিকর খাবার");
+      ? "Bangladeshi & South Asian Classics"
+      : "High-Protein Fuel Meals";
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--color-surface)] text-[var(--color-ink)]">
@@ -175,24 +173,18 @@ export default function HomePage() {
           >
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--color-terracotta-soft)] border border-[var(--color-border)] text-xs font-semibold text-[var(--color-terracotta-text)]">
               <CookingPot size={15} weight="duotone" aria-hidden="true" />
-              <span>{t("Modern Spice & Cast-Iron Kitchen", "প্যান্ট্রি-ফার্স্ট আধুনিক রান্নাবই")}</span>
+              <span>{"Modern Spice & Cast-Iron Kitchen"}</span>
             </div>
 
             <h1
               className="font-display font-semibold text-[var(--color-ink)] leading-[1.06] tracking-[-0.025em]"
               style={{ fontSize: "clamp(2rem, 4.1vw, 3.35rem)" }}
             >
-              {t(
-                "Cook something remarkable with what is already on your counter.",
-                "রান্নাঘরে থাকা উপকরণ দিয়েই তৈরি করুন অসাধারণ খাবার।"
-              )}
+              {"Cook something remarkable with what is already on your counter."}
             </h1>
 
             <p className="text-sm sm:text-base text-[var(--color-ink-soft)] leading-relaxed max-w-[54ch]">
-              {t(
-                "Tap the ingredients you have on hand to rank authentic Bangladeshi classics and global dishes with exact match percentages, serving scalers, and step timers.",
-                "হাতে থাকা উপকরণ বাছাই করুন — সাথে সাথে মিলের শতাংশ, পরিমাণ স্কেলার ও টাইমারসহ খাঁটি বাঙালি এবং বিশ্বমানের রেসিপি পান।"
-              )}
+              {"Tap the ingredients you have on hand to rank authentic Bangladeshi classics and global dishes with exact match percentages, serving scalers, and step timers."}
             </p>
 
             {/* Quick Pantry Search / Jump Bar */}
@@ -207,14 +199,14 @@ export default function HomePage() {
                   aria-hidden="true"
                 />
                 <label htmlFor="hero-pantry-search" className="sr-only">
-                  {t("Search dish, cuisine, or ingredient", "খাবার, কুইজিন বা উপকরণ খুঁজুন")}
+                  {"Search dish, cuisine, or ingredient"}
                 </label>
                 <input
                   id="hero-pantry-search"
                   type="text"
                   value={heroSearch}
                   onChange={(e) => setHeroSearch(e.target.value)}
-                  placeholder={t("Try ilish, biryani, pasta, egg...", "খুঁজুন: ইলিশ, বিরিয়ানি, পাস্তা, ডিম...")}
+                  placeholder={"Try ilish, biryani, pasta, egg..."}
                   className="w-full min-h-[38px] bg-transparent outline-none text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)]"
                 />
               </div>
@@ -222,7 +214,7 @@ export default function HomePage() {
                 type="submit"
                 className="btn-b4 min-h-[48px] px-6 py-2.5 text-sm shrink-0"
               >
-                <span>{t("Find Recipes", "রেসিপি খুঁজুন")}</span>
+                <span>{"Find Recipes"}</span>
                 <ArrowRight size={15} weight="bold" />
               </button>
             </form>
@@ -231,23 +223,23 @@ export default function HomePage() {
             <div className="flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-2 pt-1 text-xs font-mono text-[var(--color-ink-muted)] tabular-nums">
               <span>
                 <strong className="text-[var(--color-ink)] font-semibold">
-                  {locale === "bn" ? toBengaliNumber(RECIPES.length) : RECIPES.length}
+                  {RECIPES.length}
                 </strong>{" "}
-                {t("verified recipes", "যাচাইকৃত রেসিপি")}
+                {"verified recipes"}
               </span>
               <span aria-hidden="true" className="hidden sm:inline">·</span>
               <span>
                 <strong className="text-[var(--color-ink)] font-semibold">
-                  {locale === "bn" ? toBengaliNumber(bdCount) : bdCount}
+                  {bdCount}
                 </strong>{" "}
-                {t("Desi classics", "দেশীয় ক্লাসিক")}
+                {"Desi classics"}
               </span>
               <span aria-hidden="true" className="hidden sm:inline">·</span>
               <Link
                 href="/recipes"
                 className="text-[var(--color-terracotta-text)] font-semibold hover:underline inline-flex items-center gap-1"
               >
-                <span>{t("Browse catalog", "পুরো ক্যাটালগ")}</span>
+                <span>{"Browse catalog"}</span>
                 <ArrowRight size={12} weight="bold" />
               </Link>
             </div>
@@ -263,10 +255,7 @@ export default function HomePage() {
             <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden border border-[var(--color-border)] bg-[var(--color-surface-subtle)] shadow-sm">
               <RecipeImage
                 src={HERO_FEAST_IMAGE}
-                alt={t(
-                  "Overhead table spread of spiced curries, biryani, and flatbread",
-                  "মসলাদার কারি, বিরিয়ানি ও পরোটার সমৃদ্ধ টেবিল সাজানো"
-                )}
+                alt={"Overhead table spread of spiced curries, biryani, and flatbread"}
                 sizes="(max-width: 1024px) 100vw, 42vw"
                 priority
                 fetchPriority="high"
@@ -276,7 +265,7 @@ export default function HomePage() {
         </section>
 
         {/* Frictionless Decision Mode Switcher */}
-        <section aria-label={t("Quick discovery modes", "দ্রুত বাছাই মোড")}>
+        <section aria-label={"Quick discovery modes"}>
           <ModeSwitcher currentMode={currentMode} onSelectMode={setCurrentMode} />
         </section>
 
@@ -286,10 +275,8 @@ export default function HomePage() {
             <span className="w-2 h-2 rounded-full bg-[var(--color-coriander)] shrink-0" />
             <span className="text-xs font-semibold text-[var(--color-ink)] truncate tabular-nums">
               {selectedPantry.length > 0
-                ? locale === "bn"
-                  ? `${toBengaliNumber(selectedPantry.length)}টি উপকরণ নির্বাচিত`
-                  : `${selectedPantry.length} pantry item${selectedPantry.length > 1 ? "s" : ""} selected`
-                : t("Filter by your pantry", "উপকরণ অনুযায়ী ফিল্টার")}
+                ? `${selectedPantry.length} pantry item${selectedPantry.length > 1 ? "s" : ""} selected`
+                : "Filter by your pantry"}
             </span>
           </div>
 
@@ -299,7 +286,7 @@ export default function HomePage() {
             className="btn-b4 min-h-[44px] px-4 py-2 text-xs shrink-0"
           >
             <SlidersHorizontal size={15} weight="bold" />
-            <span>{t("Pantry", "উপকরণ")}</span>
+            <span>{"Pantry"}</span>
           </button>
         </div>
 
@@ -322,20 +309,17 @@ export default function HomePage() {
                   weight="duotone"
                   className="text-[var(--color-terracotta-text)]"
                 />
-                <span>{t("AI Chef Studio", "এআই শেফ স্টুডিও")}</span>
+                <span>{"AI Chef Studio"}</span>
               </div>
               <p className="text-xs text-[var(--color-ink-soft)] leading-relaxed">
-                {t(
-                  "Have an unusual mix of leftovers? Generate a tailored recipe with bilingual steps, timers, and per-serving macros.",
-                  "অন্য কোনো উপকরণ আছে? দ্বিভাষিক ধাপ, টাইমার ও পুষ্টিমানসহ তাৎক্ষণিক কাস্টম রেসিপি বানান।"
-                )}
+                {"Have an unusual mix of leftovers? Generate a tailored recipe with bilingual steps, timers, and per-serving macros."}
               </p>
               <button
                 type="button"
                 onClick={() => setIsAIChefOpen(true)}
                 className="btn-b4-ghost w-full min-h-[42px] px-4 py-2 text-xs"
               >
-                <span>{t("Open AI Chef Studio", "এআই শেফ খুলুন")}</span>
+                <span>{"Open AI Chef Studio"}</span>
                 <ArrowRight size={13} weight="bold" />
               </button>
             </div>
@@ -350,11 +334,7 @@ export default function HomePage() {
                 </h2>
                 <p className="text-xs font-mono text-[var(--color-ink-muted)] mt-1 tabular-nums">
                   {selectedPantry.length > 0
-                    ? locale === "bn"
-                      ? `উপকরণ মিল অনুযায়ী সাজানো · ${toBengaliNumber(filteredScoredRecipes.length)}টি রেসিপি`
-                      : `Ranked by match percentage · ${filteredScoredRecipes.length} recipes`
-                    : locale === "bn"
-                    ? `মোট ${toBengaliNumber(filteredScoredRecipes.length)}টি রেসিপি থেকে ${toBengaliNumber(visibleRecipes.length)}টি দেখানো হচ্ছে`
+                    ? `Ranked by match percentage · ${filteredScoredRecipes.length} recipes`
                     : `Showing ${visibleRecipes.length} of ${filteredScoredRecipes.length} recipes`}
                 </p>
               </div>
@@ -371,7 +351,7 @@ export default function HomePage() {
                   className="self-start sm:self-auto inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-full text-xs font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] border border-[var(--color-border)] transition-colors"
                 >
                   <ArrowCounterClockwise size={13} weight="bold" />
-                  <span>{t("Reset filters", "ফিল্টার মুছুন")}</span>
+                  <span>{"Reset filters"}</span>
                 </button>
               )}
             </div>
@@ -402,9 +382,7 @@ export default function HomePage() {
                       className="btn-b4-ghost min-h-[44px] px-6 py-2.5 text-sm"
                     >
                       <span>
-                        {locale === "bn"
-                          ? `আরও দেখুন (${toBengaliNumber(filteredScoredRecipes.length - visibleCount)}টি বাকি)`
-                          : `Show More (${filteredScoredRecipes.length - visibleCount} remaining)`}
+                        {`Show More (${filteredScoredRecipes.length - visibleCount} remaining)`}
                       </span>
                     </button>
                   )}
@@ -413,9 +391,7 @@ export default function HomePage() {
                     className="btn-b4 min-h-[44px] px-6 py-2.5 text-sm"
                   >
                     <span>
-                      {locale === "bn"
-                        ? `সব ${toBengaliNumber(RECIPES.length)}টি রেসিপি দেখুন`
-                        : `Explore All ${RECIPES.length} Recipes`}
+                      {`Explore All ${RECIPES.length} Recipes`}
                     </span>
                     <ArrowRight size={15} weight="bold" />
                   </Link>
@@ -429,13 +405,10 @@ export default function HomePage() {
                   className="mx-auto text-[var(--color-ink-muted)] mb-3"
                 />
                 <h3 className="font-display text-xl font-semibold text-[var(--color-ink)]">
-                  {t("No exact match found", "হুবহু কোনো রেসিপি পাওয়া যায়নি")}
+                  {"No exact match found"}
                 </h3>
                 <p className="text-sm text-[var(--color-ink-soft)] max-w-sm mx-auto mt-1.5 mb-6 leading-relaxed">
-                  {t(
-                    "Remove one filter or let AI Chef craft a custom recipe from your pantry items.",
-                    "একটি ফিল্টার কমিয়ে দেখুন অথবা এআই শেফ দিয়ে কাস্টম রেসিপি বানান।"
-                  )}
+                  {"Remove one filter or let AI Chef craft a custom recipe from your pantry items."}
                 </p>
                 <div className="flex items-center justify-center gap-3 flex-wrap">
                   <button
@@ -447,7 +420,7 @@ export default function HomePage() {
                     }}
                     className="btn-b4-ghost min-h-[44px] px-5 py-2 text-sm"
                   >
-                    {t("Clear Filters", "ফিল্টার মুছুন")}
+                    {"Clear Filters"}
                   </button>
                   <button
                     type="button"
@@ -455,7 +428,7 @@ export default function HomePage() {
                     className="btn-b4 min-h-[44px] px-5 py-2 text-sm"
                   >
                     <Sparkle size={15} weight="duotone" />
-                    <span>{t("Open AI Chef", "এআই শেফ খুলুন")}</span>
+                    <span>{"Open AI Chef"}</span>
                   </button>
                 </div>
               </div>
@@ -480,7 +453,7 @@ export default function HomePage() {
             <motion.div
               role="dialog"
               aria-modal="true"
-              aria-label={t("Select kitchen ingredients", "রান্নাঘরের উপকরণ বাছাই করুন")}
+              aria-label={"Select kitchen ingredients"}
               variants={SHEET_BOTTOM_VARIANTS}
               initial="hidden"
               animate="visible"
@@ -489,12 +462,12 @@ export default function HomePage() {
             >
               <div className="flex items-center justify-between pb-2 border-b border-[var(--color-border)]">
                 <h2 className="font-display text-lg font-semibold text-[var(--color-ink)]">
-                  {t("Kitchen Pantry", "রান্নাঘরের উপকরণ")}
+                  {"Kitchen Pantry"}
                 </h2>
                 <button
                   type="button"
                   onClick={() => setIsMobileFilterOpen(false)}
-                  aria-label={t("Close pantry filter", "ফিল্টার বন্ধ করুন")}
+                  aria-label={"Close pantry filter"}
                   className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink)]"
                 >
                   <X size={18} weight="bold" />
@@ -513,11 +486,9 @@ export default function HomePage() {
                 onClick={() => setIsMobileFilterOpen(false)}
                 className="btn-b4 w-full min-h-[48px] px-5 py-3 text-sm tabular-nums"
               >
-                <span>{t("Show Recipes", "রেসিপি দেখুন")}</span>
+                <span>{"Show Recipes"}</span>
                 <span>
-                  ({locale === "bn"
-                    ? toBengaliNumber(filteredScoredRecipes.length)
-                    : filteredScoredRecipes.length})
+                  ({filteredScoredRecipes.length})
                 </span>
               </button>
             </motion.div>

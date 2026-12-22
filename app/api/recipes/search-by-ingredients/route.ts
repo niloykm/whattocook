@@ -6,22 +6,12 @@ import { getClientIp, rateLimit, tooManyRequests } from "@/lib/rateLimit";
 
 function normalizeStr(s?: string): string {
   if (!s) return "";
-  const banglaDigits = "০১২৩৪৫৬৭৮৯";
-  const latinDigits = "0123456789";
-  let out = s
+  return s
     .toLowerCase()
     .trim()
     .replace(/[.,()\[\]"']/g, "")
     .replace(/–|—/g, "-")
     .replace(/\s+/g, " ");
-  out = out
-    .split("")
-    .map((c) => {
-      const idx = banglaDigits.indexOf(c);
-      return idx >= 0 ? latinDigits[idx] : c;
-    })
-    .join("");
-  return out;
 }
 
 function itemMatches(a: string, b: string): boolean {
@@ -169,7 +159,6 @@ export async function POST(request: NextRequest) {
         id: m.recipe.id,
         slug: m.recipe.slug,
         title_en: m.recipe.title_en,
-        title_bn: m.recipe.title_bn,
         image: m.recipe.image,
         cuisine: m.recipe.cuisine,
         category: m.recipe.category,
@@ -185,7 +174,7 @@ export async function POST(request: NextRequest) {
       matchedCount: m.matchedCount,
       totalIngredients: m.totalIngredients,
       missingCount: m.missingCount,
-      missingIngredients: m.missingIngredients.map((i) => i.name.en),
+      missingIngredients: m.missingIngredients.map((i) => i.name),
       substitutions: m.missingSubstitutions,
     }));
 

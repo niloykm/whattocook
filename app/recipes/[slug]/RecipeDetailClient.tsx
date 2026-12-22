@@ -30,10 +30,10 @@ import {
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import RecipeImage from "@/components/RecipeImage";
+import IngredientImage from "@/components/IngredientImage";
 import ReportModal from "@/components/ReportModal";
 import AlertModal from "@/components/AlertModal";
 import { useActiveUser } from "@/hooks/useActiveUser";
-import { useLanguage, toBengaliNumber } from "@/components/LanguageProvider";
 import {
   toggleFavorite,
   getUserFavorites,
@@ -51,7 +51,6 @@ type Props = {
 };
 
 export default function RecipeDetailClient({ recipe }: Props) {
-  const { locale, t } = useLanguage();
   const [videoOpen, setVideoOpen] = useState(false);
   const [showReport, setShowReport] = useState(false);
   const { user } = useActiveUser();
@@ -116,14 +115,11 @@ export default function RecipeDetailClient({ recipe }: Props) {
     return () => clearInterval(interval);
   }, [timerRunning]);
 
-  const title = locale === "bn" ? recipe.title_bn || recipe.title_en : recipe.title_en;
+  const title = recipe.title_en;
   const description =
     recipe.blogContent?.intro_en ||
-    (recipe.description && (locale === "bn" ? recipe.description.bn : recipe.description.en)) ||
-    t(
-      "A thoughtfully tested recipe with structured measurements and built-in step timers.",
-      "সঠিক মাপ ও ধাপভিত্তিক টাইমারসহ যত্ন সহকারে তৈরি সুস্বাদু রেসিপি।"
-    );
+    (recipe.description && (recipe.description.en)) ||
+    "A thoughtfully tested recipe with structured measurements and built-in step timers.";
 
   const macros = recipe.macros || { calories: 380, protein: 24, carbs: 36, fats: 14 };
   const baseServings = recipe.servings || 4;
@@ -158,20 +154,13 @@ export default function RecipeDetailClient({ recipe }: Props) {
   };
 
   const handleCopyGroceryList = () => {
-    const header = `${title} — ${t("Shopping List", "বাজারের ফর্দ")} (${scaledServings} ${t("servings", "জন")}):\n`;
+    const header = `${title} — ${"Shopping List"} (${scaledServings} ${"servings"}):\n`;
     const items = ingredientsList
       .map((item) => {
         const name =
-          locale === "bn"
-            ? item.ingredient?.name_bn || item.ingredient?.name_en || item.name_bn
-            : item.ingredient?.name_en || item.name_en;
-        const unit = locale === "bn" ? item.unit_bn || item.unit_en || "" : item.unit_en || "";
-        const scaled = scaleIngredientQuantity(
-          item.quantity,
-          servingsMultiplier,
-          item.unit_en || unit,
-          locale
-        );
+          item.ingredient?.name_en || item.name_en;
+        const unit = item.unit_en || "";
+        const scaled = scaleIngredientQuantity(item.quantity, servingsMultiplier, item.unit_en || unit);
         return `• [ ] ${scaled} ${unit} ${name}`.trim();
       })
       .join("\n");
@@ -194,8 +183,8 @@ export default function RecipeDetailClient({ recipe }: Props) {
     if (!user) {
       setAlert({
         isOpen: true,
-        title: t("Sign in required", "সাইন ইন করুন"),
-        message: t("Please sign in to save favorites.", "পছন্দে যোগ করতে সাইন ইন করুন।"),
+        title: "Sign in required",
+        message: "Please sign in to save favorites.",
         type: "info",
       });
       return;
@@ -209,8 +198,8 @@ export default function RecipeDetailClient({ recipe }: Props) {
     } catch {
       setAlert({
         isOpen: true,
-        title: t("Update failed", "আপডেট ব্যর্থ"),
-        message: t("Could not update favorites right now.", "কিছুক্ষণ পর আবার চেষ্টা করুন।"),
+        title: "Update failed",
+        message: "Could not update favorites right now.",
         type: "error",
       });
     } finally {
@@ -222,8 +211,8 @@ export default function RecipeDetailClient({ recipe }: Props) {
     if (!user) {
       setAlert({
         isOpen: true,
-        title: t("Sign in required", "সাইন ইন করুন"),
-        message: t("Please sign in to use your wishlist.", "উইশলিস্ট ব্যবহার করতে সাইন ইন করুন।"),
+        title: "Sign in required",
+        message: "Please sign in to use your wishlist.",
         type: "info",
       });
       return;
@@ -267,11 +256,8 @@ export default function RecipeDetailClient({ recipe }: Props) {
         window.dispatchEvent(new CustomEvent("refreshCookingProgress"));
         setAlert({
           isOpen: true,
-          title: t("Cooking started", "রান্না শুরু হয়েছে"),
-          message: t(
-            "Track your progress at the bottom right while you cook.",
-            "নিচের ডানদিকে রান্নার অগ্রগতি দেখুন।"
-          ),
+          title: "Cooking started",
+          message: "Track your progress at the bottom right while you cook.",
           type: "success",
         });
       }
@@ -298,8 +284,8 @@ export default function RecipeDetailClient({ recipe }: Props) {
             <Check size={15} weight="bold" className="text-[var(--color-turmeric)]" />
             <span>
               {copiedGrocery
-                ? t("Shopping list copied", "বাজারের ফর্দ কপি হয়েছে")
-                : t("Recipe link copied", "রেসিপি লিংক কপি হয়েছে")}
+                ? "Shopping list copied"
+                : "Recipe link copied"}
             </span>
           </motion.div>
         )}
@@ -313,7 +299,7 @@ export default function RecipeDetailClient({ recipe }: Props) {
             className="inline-flex items-center gap-1.5 min-h-[40px] px-2 text-xs sm:text-sm font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] transition-colors"
           >
             <ArrowLeft size={16} weight="bold" />
-            <span>{t("Back to All Recipes", "সব রেসিপিতে ফিরুন")}</span>
+            <span>{"Back to All Recipes"}</span>
           </Link>
 
           <div className="flex items-center gap-2">
@@ -321,7 +307,7 @@ export default function RecipeDetailClient({ recipe }: Props) {
               type="button"
               onClick={handleToggleFavorite}
               disabled={loadingStates["favorite"]}
-              aria-label={isFavorite ? t("Remove favorite", "পছন্দ সরান") : t("Save favorite", "পছন্দে যোগ করুন")}
+              aria-label={isFavorite ? "Remove favorite" : "Save favorite"}
               aria-pressed={isFavorite}
               className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border active:scale-[0.97] transition-[transform,background-color,border-color,color] duration-150 ${
                 isFavorite
@@ -335,7 +321,7 @@ export default function RecipeDetailClient({ recipe }: Props) {
             <button
               type="button"
               onClick={handleShare}
-              aria-label={t("Share recipe", "শেয়ার করুন")}
+              aria-label={"Share recipe"}
               className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] active:scale-[0.97] transition-[transform,color] duration-150"
             >
               <ShareNetwork size={18} weight="regular" />
@@ -343,21 +329,21 @@ export default function RecipeDetailClient({ recipe }: Props) {
 
             <Link
               href={`/recipes/${recipe.slug}/print`}
-              aria-label={t("Print recipe", "প্রিন্ট করুন")}
+              aria-label={"Print recipe"}
               className="min-w-[44px] min-h-[44px] px-3.5 inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-xs font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] transition-colors"
             >
               <Printer size={17} weight="regular" />
-              <span className="hidden sm:inline">{t("Print", "প্রিন্ট")}</span>
+              <span className="hidden sm:inline">{"Print"}</span>
             </Link>
 
             <button
               type="button"
               onClick={() => setShowReport(true)}
-              aria-label={t("Report issue", "সমস্যা জানান")}
+              aria-label={"Report issue"}
               className="min-w-[44px] min-h-[44px] px-3.5 inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-xs font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] transition-colors"
             >
               <Flag size={16} weight="regular" />
-              <span className="hidden sm:inline">{t("Report", "রিপোর্ট")}</span>
+              <span className="hidden sm:inline">{"Report"}</span>
             </button>
           </div>
         </div>
@@ -419,7 +405,7 @@ export default function RecipeDetailClient({ recipe }: Props) {
                     ) : (
                       <CookingPot size={17} weight="duotone" />
                     )}
-                    <span>{t("Start Cooking", "রান্না শুরু করুন")}</span>
+                    <span>{"Start Cooking"}</span>
                   </button>
 
                   {recipe.youtube_id && (
@@ -429,14 +415,14 @@ export default function RecipeDetailClient({ recipe }: Props) {
                       className="btn-b4-ghost min-h-[46px] px-5 py-2.5 text-sm"
                     >
                       <Play size={15} weight="fill" className="text-[var(--color-terracotta-text)]" />
-                      <span>{t("Watch Video", "ভিডিও দেখুন")}</span>
+                      <span>{"Watch Video"}</span>
                     </button>
                   )}
                 </div>
 
                 {/* Per-serving note */}
                 <span className="text-xs font-mono text-[var(--color-ink-muted)]">
-                  {t("Per serving macros", "প্রতি পরিবেশনের পুষ্টিমান")}
+                  {"Per serving macros"}
                 </span>
               </div>
 
@@ -445,44 +431,40 @@ export default function RecipeDetailClient({ recipe }: Props) {
                 <div className="p-3.5 rounded-xl bg-[var(--color-surface-subtle)] border border-[var(--color-border)]">
                   <div className="flex items-center gap-1.5 text-xs text-[var(--color-ink-muted)]">
                     <Clock size={14} weight="duotone" className="text-[var(--color-terracotta-text)]" />
-                    <span>{t("Prep", "প্রস্তুতি")}</span>
+                    <span>{"Prep"}</span>
                   </div>
                   <div className="font-mono text-base font-semibold text-[var(--color-ink)] mt-1 tabular-nums">
-                    {locale === "bn"
-                      ? `${toBengaliNumber(recipe.prep_time || 15)} মি.`
-                      : `${recipe.prep_time || 15} min`}
+                    {`${recipe.prep_time || 15} min`}
                   </div>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-[var(--color-surface-subtle)] border border-[var(--color-border)]">
                   <div className="flex items-center gap-1.5 text-xs text-[var(--color-ink-muted)]">
                     <CookingPot size={14} weight="duotone" className="text-[var(--color-terracotta-text)]" />
-                    <span>{t("Cook", "রান্না")}</span>
+                    <span>{"Cook"}</span>
                   </div>
                   <div className="font-mono text-base font-semibold text-[var(--color-ink)] mt-1 tabular-nums">
-                    {locale === "bn"
-                      ? `${toBengaliNumber(recipe.cook_time || 20)} মি.`
-                      : `${recipe.cook_time || 20} min`}
+                    {`${recipe.cook_time || 20} min`}
                   </div>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-[var(--color-surface-subtle)] border border-[var(--color-border)]">
                   <div className="flex items-center gap-1.5 text-xs text-[var(--color-ink-muted)]">
                     <Users size={14} weight="duotone" className="text-[var(--color-coriander-text)]" />
-                    <span>{t("Servings", "পরিবেশন")}</span>
+                    <span>{"Servings"}</span>
                   </div>
                   <div className="font-mono text-base font-semibold text-[var(--color-ink)] mt-1 tabular-nums">
-                    {locale === "bn" ? toBengaliNumber(scaledServings) : scaledServings}
+                    {scaledServings}
                   </div>
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-[var(--color-surface-subtle)] border border-[var(--color-border)]">
                   <div className="flex items-center gap-1.5 text-xs text-[var(--color-ink-muted)]">
                     <Scales size={14} weight="duotone" className="text-[var(--color-turmeric-text)]" />
-                    <span>{t("Calories", "ক্যালোরি")}</span>
+                    <span>{"Calories"}</span>
                   </div>
                   <div className="font-mono text-base font-semibold text-[var(--color-ink)] mt-1 tabular-nums">
-                    {locale === "bn" ? `${toBengaliNumber(macros.calories)}` : macros.calories} kcal
+                    {macros.calories} kcal
                   </div>
                 </div>
               </div>
@@ -492,26 +474,26 @@ export default function RecipeDetailClient({ recipe }: Props) {
                 <div className="p-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]">
                   <div className="text-[11px] font-mono uppercase tracking-wider text-[var(--color-ink-muted)] flex items-center justify-center gap-1">
                     <Flame size={12} weight="fill" className="text-[var(--color-terracotta-text)]" />
-                    <span>{t("Protein", "প্রোটিন")}</span>
+                    <span>{"Protein"}</span>
                   </div>
                   <div className="font-mono text-lg font-bold text-[var(--color-terracotta-text)] mt-0.5 tabular-nums">
-                    {locale === "bn" ? `${toBengaliNumber(macros.protein)}g` : `${macros.protein}g`}
+                    {`${macros.protein}g`}
                   </div>
                 </div>
                 <div className="p-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]">
                   <div className="text-[11px] font-mono uppercase tracking-wider text-[var(--color-ink-muted)]">
-                    {t("Carbs", "কার্বস")}
+                    {"Carbs"}
                   </div>
                   <div className="font-mono text-lg font-bold text-[var(--color-ink)] mt-0.5 tabular-nums">
-                    {locale === "bn" ? `${toBengaliNumber(macros.carbs)}g` : `${macros.carbs}g`}
+                    {`${macros.carbs}g`}
                   </div>
                 </div>
                 <div className="p-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]">
                   <div className="text-[11px] font-mono uppercase tracking-wider text-[var(--color-ink-muted)]">
-                    {t("Fats", "ফ্যাট")}
+                    {"Fats"}
                   </div>
                   <div className="font-mono text-lg font-bold text-[var(--color-ink)] mt-0.5 tabular-nums">
-                    {locale === "bn" ? `${toBengaliNumber(macros.fats)}g` : `${macros.fats}g`}
+                    {`${macros.fats}g`}
                   </div>
                 </div>
               </div>
@@ -526,13 +508,11 @@ export default function RecipeDetailClient({ recipe }: Props) {
                 <div className="flex items-center gap-2.5">
                   <CheckCircle size={22} weight="duotone" className="text-[var(--color-terracotta-text)]" />
                   <h2 className="font-display text-xl sm:text-2xl font-semibold text-[var(--color-ink)]">
-                    {t("Cooking Steps", "প্রস্তুত প্রণালী")}
+                    {"Cooking Steps"}
                   </h2>
                 </div>
                 <span className="px-3 py-1 rounded-full font-mono text-xs font-semibold bg-[var(--color-surface-subtle)] border border-[var(--color-border)] text-[var(--color-ink-soft)] tabular-nums">
-                  {locale === "bn"
-                    ? `${toBengaliNumber(doneStepsCount)} / ${toBengaliNumber(stepsList.length)} সম্পন্ন`
-                    : `${doneStepsCount} / ${stepsList.length} done`}
+                  {`${doneStepsCount} / ${stepsList.length} done`}
                 </span>
               </div>
 
@@ -541,13 +521,9 @@ export default function RecipeDetailClient({ recipe }: Props) {
                   const stepNum = st.step_number || idx + 1;
                   const isDone = Boolean(checkedSteps[stepNum]);
                   const instruction =
-                    locale === "bn"
-                      ? st.instruction_bn || st.instruction?.bn || st.instruction_en || st.instruction?.en
-                      : st.instruction_en || st.instruction?.en || st.instruction_bn;
+                    st.instruction_en || st.instruction?.en || st.instruction_bn;
                   const tip = st.tip
-                    ? locale === "bn"
-                      ? st.tip.bn || st.tip.en
-                      : st.tip.en
+                    ? st.tip.en
                     : null;
                   const timerMinutes: number | null =
                     typeof st.timerMinutes === "number" && st.timerMinutes > 0
@@ -569,7 +545,7 @@ export default function RecipeDetailClient({ recipe }: Props) {
                         <button
                           type="button"
                           aria-pressed={isDone}
-                          aria-label={t(`Mark step ${stepNum} done`, `ধাপ ${stepNum} সম্পন্ন`)}
+                          aria-label={`Mark step ${stepNum} done`}
                           onClick={() =>
                             setCheckedSteps((prev) => ({
                               ...prev,
@@ -587,8 +563,8 @@ export default function RecipeDetailClient({ recipe }: Props) {
 
                         <div className="flex-1 min-w-0 space-y-2.5">
                           <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--color-terracotta-text)] tabular-nums">
-                            {t("Step", "ধাপ")}{" "}
-                            {locale === "bn" ? toBengaliNumber(stepNum) : String(stepNum).padStart(2, "0")}
+                            {"Step"}{" "}
+                            {String(stepNum).padStart(2, "0")}
                           </div>
 
                           <p
@@ -617,7 +593,7 @@ export default function RecipeDetailClient({ recipe }: Props) {
                                 ) : (
                                   <span className="inline-flex items-center gap-1">
                                     <Bell size={13} weight="fill" />
-                                    {t("Time's up!", "সময় শেষ!")}
+                                    {"Time's up!"}
                                   </span>
                                 )}
                               </span>
@@ -628,14 +604,14 @@ export default function RecipeDetailClient({ recipe }: Props) {
                                   onClick={() => startStepTimer(stepNum, timerMinutes)}
                                   className="min-h-[36px] px-3.5 py-1 rounded-full bg-[var(--color-terracotta)] hover:bg-[var(--color-terracotta-hover)] text-white text-xs font-semibold active:scale-[0.97] transition-[transform,background-color] duration-150"
                                 >
-                                  {t("Start Timer", "টাইমার চালু")}
+                                  {"Start Timer"}
                                 </button>
                               ) : (
                                 <div className="inline-flex items-center gap-1.5">
                                   <button
                                     type="button"
                                     onClick={() => toggleStepTimer(stepNum)}
-                                    aria-label={isRunning ? t("Pause timer", "বিরতি") : t("Resume timer", "চালু")}
+                                    aria-label={isRunning ? "Pause timer" : "Resume timer"}
                                     className="min-w-[36px] min-h-[36px] rounded-full bg-[var(--color-card)] border border-[var(--color-border)] text-[var(--color-ink)] flex items-center justify-center hover:bg-[var(--color-surface-subtle)] transition-colors"
                                   >
                                     {isRunning ? <Pause size={14} weight="fill" /> : <Play size={14} weight="fill" />}
@@ -643,7 +619,7 @@ export default function RecipeDetailClient({ recipe }: Props) {
                                   <button
                                     type="button"
                                     onClick={() => resetStepTimer(stepNum, timerMinutes)}
-                                    aria-label={t("Reset timer", "রিসেট")}
+                                    aria-label={"Reset timer"}
                                     className="min-w-[36px] min-h-[36px] rounded-full bg-[var(--color-card)] border border-[var(--color-border)] text-[var(--color-ink)] flex items-center justify-center hover:bg-[var(--color-surface-subtle)] transition-colors"
                                   >
                                     <ArrowCounterClockwise size={14} weight="bold" />
@@ -668,26 +644,22 @@ export default function RecipeDetailClient({ recipe }: Props) {
                 <div className="flex items-center gap-2">
                   <Basket size={20} weight="duotone" className="text-[var(--color-terracotta-text)]" />
                   <h2 className="font-display text-lg font-semibold text-[var(--color-ink)]">
-                    {t("Ingredients", "উপকরণসমূহ")}
+                    {"Ingredients"}
                   </h2>
                 </div>
                 <span className="font-mono text-xs text-[var(--color-ink-muted)] tabular-nums">
-                  {locale === "bn"
-                    ? `${toBengaliNumber(readyIngCount)}/${toBengaliNumber(ingredientsList.length)}`
-                    : `${readyIngCount}/${ingredientsList.length}`}
+                  {`${readyIngCount}/${ingredientsList.length}`}
                 </span>
               </div>
 
               {/* Interactive Serving Scaler (1x / 2x / 4x) */}
               <div className="flex items-center justify-between gap-3">
                 <span className="text-xs font-semibold text-[var(--color-ink-soft)] tabular-nums">
-                  {locale === "bn"
-                    ? `${toBengaliNumber(scaledServings)} জন পরিবেশন`
-                    : `Serves ${scaledServings}`}
+                  {`Serves ${scaledServings}`}
                 </span>
                 <div
                   role="group"
-                  aria-label={t("Scale servings", "পরিমাণ স্কেল")}
+                  aria-label={"Scale servings"}
                   className="inline-flex items-center p-1 rounded-full bg-[var(--color-surface-subtle)] border border-[var(--color-border)]"
                 >
                   {[1, 2, 4].map((scale) => {
@@ -724,16 +696,9 @@ export default function RecipeDetailClient({ recipe }: Props) {
                 {ingredientsList.map((item, idx) => {
                   const isChecked = Boolean(checkedIngredients[idx]);
                   const name =
-                    locale === "bn"
-                      ? item.ingredient?.name_bn || item.ingredient?.name_en || item.name_bn
-                      : item.ingredient?.name_en || item.name_en;
-                  const unit = locale === "bn" ? item.unit_bn || item.unit_en || "" : item.unit_en || "";
-                  const scaledQty = scaleIngredientQuantity(
-                    item.quantity,
-                    servingsMultiplier,
-                    item.unit_en || unit,
-                    locale
-                  );
+                    item.ingredient?.name_en || item.name_en;
+                  const unit = item.unit_en || "";
+                  const scaledQty = scaleIngredientQuantity(item.quantity, servingsMultiplier, item.unit_en || unit);
                   const ingId = item.ingredient?.id;
                   const isWishlisted = ingId
                     ? wishlistIds.includes(ingId)
@@ -757,10 +722,10 @@ export default function RecipeDetailClient({ recipe }: Props) {
                             [idx]: !prev[idx],
                           }))
                         }
-                        className="flex-1 min-w-0 flex items-start gap-2.5 text-left"
+                        className="flex-1 min-w-0 flex items-center gap-2.5 text-left"
                       >
                         <span
-                          className={`w-5 h-5 mt-0.5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+                          className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
                             isChecked
                               ? "bg-[var(--color-coriander)] border-[var(--color-coriander)] text-white"
                               : "border-[var(--color-border-strong)] bg-[var(--color-card)] text-transparent"
@@ -768,6 +733,7 @@ export default function RecipeDetailClient({ recipe }: Props) {
                         >
                           <Check size={12} weight="bold" />
                         </span>
+                        <IngredientImage name={name} size="md" />
                         <span
                           className={`text-xs sm:text-sm font-medium whitespace-normal break-words leading-snug ${
                             isChecked
@@ -790,8 +756,8 @@ export default function RecipeDetailClient({ recipe }: Props) {
                             disabled={loadingStates[`wl-${ingId}`]}
                             aria-label={
                               isWishlisted
-                                ? t(`Remove ${name} from wishlist`, `${name} সরান`)
-                                : t(`Add ${name} to wishlist`, `${name} যোগ করুন`)
+                                ? `Remove ${name} from wishlist`
+                                : `Add ${name} to wishlist`
                             }
                             aria-pressed={isWishlisted}
                             className={`min-w-[30px] min-h-[30px] flex items-center justify-center rounded-md border transition-colors ${
@@ -814,15 +780,15 @@ export default function RecipeDetailClient({ recipe }: Props) {
                 <div className="p-3.5 rounded-xl bg-[var(--color-turmeric-soft)] text-[var(--color-turmeric-text)] text-xs space-y-1.5">
                   <div className="font-semibold flex items-center gap-1.5">
                     <Lightbulb size={15} weight="duotone" className="shrink-0" />
-                    <span>{t("Smart Swaps", "বিকল্প উপকরণ")}</span>
+                    <span>{"Smart Swaps"}</span>
                   </div>
                   {recipe.substitutions.map((sub: any, sIdx: number) => (
                     <p key={sIdx} className="leading-relaxed">
                       <strong>
-                        {locale === "bn" ? sub.ingredient?.bn : sub.ingredient?.en}
+                        {sub.ingredient?.en}
                       </strong>
                       {" → "}
-                      {locale === "bn" ? sub.substitute?.bn : sub.substitute?.en}
+                      {sub.substitute?.en}
                     </p>
                   ))}
                 </div>
@@ -836,12 +802,12 @@ export default function RecipeDetailClient({ recipe }: Props) {
                 {copiedGrocery ? (
                   <>
                     <Check size={16} weight="bold" className="text-[var(--color-coriander-text)]" />
-                    <span>{t("Copied!", "কপি হয়েছে!")}</span>
+                    <span>{"Copied!"}</span>
                   </>
                 ) : (
                   <>
                     <Copy size={16} weight="duotone" />
-                    <span>{t("Copy Shopping List", "বাজারের ফর্দ কপি করুন")}</span>
+                    <span>{"Copy Shopping List"}</span>
                   </>
                 )}
               </button>
@@ -862,7 +828,7 @@ export default function RecipeDetailClient({ recipe }: Props) {
             exit="exit"
             role="dialog"
             aria-modal="true"
-            aria-label={t("Recipe video player", "রেসিপি ভিডিও")}
+            aria-label={"Recipe video player"}
             className="fixed inset-0 z-[160] bg-[#14110F]/75 backdrop-blur-sm flex items-center justify-center p-4"
             onClick={(e) => {
               if (e.target === e.currentTarget) setVideoOpen(false);
@@ -880,7 +846,7 @@ export default function RecipeDetailClient({ recipe }: Props) {
                 <button
                   type="button"
                   onClick={() => setVideoOpen(false)}
-                  aria-label={t("Close video", "ভিডিও বন্ধ করুন")}
+                  aria-label={"Close video"}
                   className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full hover:bg-[var(--color-surface-subtle)] text-[var(--color-ink)]"
                 >
                   <X size={18} weight="bold" />

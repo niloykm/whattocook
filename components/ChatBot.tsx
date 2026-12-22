@@ -2,7 +2,6 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import useLanguage from "@/hooks/useLanguage";
 import supabase from "@/lib/supabaseClient";
 import {
   MessageSquare,
@@ -25,7 +24,6 @@ interface Message {
 }
 
 export default function ChatBot() {
-  const { locale: language } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const revealed = true;
   const [messages, setMessages] = useState<Message[]>([]);
@@ -202,11 +200,7 @@ export default function ChatBot() {
 
   const handleSignIn = async () => {
     if (!supabase) {
-      alert(
-        language === "en"
-          ? "Supabase not configured"
-          : "Supabase কনফিগার করা নেই"
-      );
+      alert("Supabase not configured");
       return;
     }
     await supabase.auth.signInWithOAuth({
@@ -248,7 +242,7 @@ export default function ChatBot() {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: toSend, language }),
+          body: JSON.stringify({ messages: toSend }),
         },
         12000
       );
@@ -263,8 +257,7 @@ export default function ChatBot() {
           ...prev,
           {
             role: "assistant",
-            content:
-              language === "en" ? `Error: ${errMsg}` : `ত্রুটি: ${errMsg}`,
+            content: `Error: ${errMsg}`,
             timestamp: new Date().toLocaleTimeString([], {
               hour: "2-digit",
               minute: "2-digit",
@@ -291,10 +284,7 @@ export default function ChatBot() {
         ...prev,
         {
           role: "assistant",
-          content:
-            language === "en"
-              ? `Failed to connect: ${errStr}`
-              : `সংযুক্ত হতে ব্যর্থ: ${errStr}`,
+          content: `Failed to connect: ${errStr}`,
           timestamp: new Date().toLocaleTimeString([], {
             hour: "2-digit",
             minute: "2-digit",
@@ -318,7 +308,7 @@ export default function ChatBot() {
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-label={language === "en" ? "Kitchen Assistant" : "রান্নাঘরের সহকারী"}
+            aria-label="Kitchen Assistant"
             initial={{ opacity: 0, y: 16, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.97 }}
@@ -333,13 +323,11 @@ export default function ChatBot() {
                 </div>
                 <div className="min-w-0">
                   <h3 className="font-semibold text-sm truncate">
-                    {language === "en"
-                      ? "Kitchen Assistant"
-                      : "রান্নাঘরের সহকারী"}
+                    Kitchen Assistant
                   </h3>
                   <p className="text-xs text-stone-300 flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 bg-lime-500 rounded-full flex-shrink-0"></span>
-                    <span className="truncate">{language === "en" ? "Online" : "অনলাইন"}</span>
+                    <span className="truncate">Online</span>
                   </p>
                 </div>
               </div>
@@ -354,13 +342,13 @@ export default function ChatBot() {
                     onClick={handleSignIn}
                     className="min-h-[36px] bg-stone-800 hover:bg-stone-700 text-white px-3 py-1.5 rounded-md text-xs font-semibold transition-colors active:scale-95"
                   >
-                    {language === "en" ? "Sign in" : "সাইন ইন"}
+                    Sign in
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={toggleChat}
-                  aria-label={language === "en" ? "Close chat" : "চ্যাট বন্ধ করুন"}
+                  aria-label="Close chat"
                   className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:bg-stone-800 rounded-lg transition-colors active:scale-95 flex-shrink-0"
                 >
                   <X className="w-5 h-5" />
@@ -396,43 +384,23 @@ export default function ChatBot() {
                     </div>
                   </div>
                   <h3 className="text-lg font-bold text-slate-900 mb-2">
-                    {language === "en"
-                      ? "Hi! I'm your cooking assistant."
-                      : "হ্যালো! আমি আপনার রান্নার সহকারী।"}
+                    Hi! I&apos;m your cooking assistant.
                   </h3>
                   <p className="text-sm text-slate-600 leading-relaxed max-w-xs mx-auto px-4">
-                    {language === "en"
-                      ? "Ask me for recipes, ingredient substitutes, or tell me what's in your kitchen!"
-                      : "আমাকে রেসিপি জিজ্ঞাসা করুন, বিকল্প উপকরণ খুঁজুন, অথবা আপনার কাছে কি আছে তা জানান!"}
+                    Ask me for recipes, ingredient substitutes, or tell me what&apos;s in your kitchen!
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2 justify-center">
                     <button
-                      onClick={() =>
-                        setInput(
-                          language === "en"
-                            ? "What's for dinner?"
-                            : "রাতের খাবার কি?"
-                        )
-                      }
+                      onClick={() => setInput("What's for dinner?")}
                       className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-full transition-colors"
                     >
-                      {language === "en"
-                        ? "What's for dinner?"
-                        : "রাতের খাবার কি?"}
+                      What&apos;s for dinner?
                     </button>
                     <button
-                      onClick={() =>
-                        setInput(
-                          language === "en"
-                            ? "I have chicken and rice"
-                            : "আমার কাছে মুরগি ও ভাত আছে"
-                        )
-                      }
+                      onClick={() => setInput("I have chicken and rice")}
                       className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-full transition-colors"
                     >
-                      {language === "en"
-                        ? "I have chicken and rice"
-                        : "মুরগি ও ভাত আছে"}
+                      I have chicken and rice
                     </button>
                   </div>
                 </motion.div>
@@ -667,24 +635,20 @@ export default function ChatBot() {
               <form onSubmit={sendMessage} className="flex items-center gap-2">
                 <div className="flex-1 relative">
                   <label htmlFor="wtc-chat-input" className="sr-only">
-                    {language === "en" ? "Ask the kitchen assistant" : "সহকারীকে জিজ্ঞাসা করুন"}
+                    Ask the kitchen assistant
                   </label>
                   <input
                     id="wtc-chat-input"
                     type="text"
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
-                    placeholder={
-                      language === "en"
-                        ? "Type your message..."
-                        : "আপনার বার্তা লিখুন..."
-                    }
+                    placeholder="Type your message..."
                     className="w-full bg-white border border-stone-200 rounded-lg px-3.5 py-2.5 pr-10 text-sm text-stone-900 placeholder:text-stone-500 focus:border-orange-700 transition-colors"
                   />
                   {input.trim() && (
                     <button
                       type="button"
-                      aria-label={language === "en" ? "Clear message" : "বার্তা মুছুন"}
+                      aria-label="Clear message"
                       onClick={() => setInput("")}
                       className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-500 hover:text-orange-700 transition-colors p-1.5 rounded-md hover:bg-stone-100"
                     >
@@ -694,7 +658,7 @@ export default function ChatBot() {
                 </div>
                 <button
                   type="submit"
-                  aria-label={language === "en" ? "Send message" : "বার্তা পাঠান"}
+                  aria-label="Send message"
                   disabled={isLoading || !input.trim()}
                   className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg transition-colors ${
                     input.trim() && !isLoading
@@ -719,7 +683,7 @@ export default function ChatBot() {
         id="wtc-chat-toggle"
         type="button"
         onClick={toggleChat}
-        aria-label={isOpen ? (language === "en" ? "Close kitchen assistant" : "সহকারী বন্ধ করুন") : (language === "en" ? "Open kitchen assistant" : "সহকারী খুলুন")}
+        aria-label={isOpen ? "Close kitchen assistant" : "Open kitchen assistant"}
         aria-expanded={isOpen}
         whileTap={{ scale: 0.95 }}
         transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}

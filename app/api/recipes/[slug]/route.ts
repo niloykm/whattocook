@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { checkAdminAuth, unauthorizedResponse } from "@/lib/adminAuth";
 import { getSeedRecipeBySlug } from "@/data/recipesData";
+import { resolveIngredientImage } from "@/lib/ingredientImage";
 
 // GET /api/recipes/[slug] - Get a single recipe by slug
 export async function GET(
@@ -19,14 +20,11 @@ export async function GET(
         ingredient_id: idx + 1,
         quantity: String(ing.quantity),
         unit_en: ing.unit_en,
-        unit_bn: ing.unit_bn,
-        notes_en: ing.notes?.en || null,
-        notes_bn: ing.notes?.bn || null,
+        notes_en: ing.notes || null,
         ingredient: {
           id: idx + 1,
-          name_en: ing.name.en,
-          name_bn: ing.name.bn,
-          img: "/images/placeholder-ingredient.svg",
+          name_en: ing.name,
+          img: resolveIngredientImage(ing.name).url,
         },
       })),
     });

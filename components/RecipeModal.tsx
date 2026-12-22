@@ -16,8 +16,8 @@ import {
 } from "@phosphor-icons/react";
 import { Recipe } from "@/types/culinary";
 import RecipeImage from "./RecipeImage";
+import IngredientImage from "./IngredientImage";
 import CookingModeModal from "./CookingModeModal";
-import { useLanguage, toBengaliNumber } from "./LanguageProvider";
 import { scaleIngredientQuantity } from "@/lib/quantity";
 import { BACKDROP_VARIANTS, MODAL_VARIANTS } from "@/lib/motion";
 
@@ -28,7 +28,6 @@ interface RecipeModalProps {
 }
 
 export default function RecipeModal({ recipe, isOpen, onClose }: RecipeModalProps) {
-  const { locale, t } = useLanguage();
   const [servings, setServings] = useState<number>(4);
   const [checkedIngredients, setCheckedIngredients] = useState<Record<number, boolean>>({});
   const [isCookingModeOpen, setIsCookingModeOpen] = useState(false);
@@ -49,12 +48,8 @@ export default function RecipeModal({ recipe, isOpen, onClose }: RecipeModalProp
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isOpen, onClose]);
 
-  const title = recipe ? (locale === "bn" ? recipe.title_bn : recipe.title_en) : "";
-  const description = recipe
-    ? locale === "bn"
-      ? recipe.description?.bn
-      : recipe.description?.en
-    : "";
+  const title = recipe ? (recipe.title_en) : "";
+  const description = recipe ? recipe.description : "";
   const scaleRatio = recipe ? servings / (recipe.servings || 4) : 1;
 
   return (
@@ -93,7 +88,7 @@ export default function RecipeModal({ recipe, isOpen, onClose }: RecipeModalProp
                 <button
                   type="button"
                   onClick={onClose}
-                  aria-label={t("Close recipe preview", "প্রিভিউ বন্ধ করুন")}
+                  aria-label={"Close recipe preview"}
                   className="absolute top-3 right-3 min-w-[44px] min-h-[44px] rounded-full bg-[#14110F]/80 hover:bg-[#14110F] text-[#F5EFE8] flex items-center justify-center active:scale-[0.97] transition-[transform,background-color] duration-150"
                 >
                   <X size={18} weight="bold" />
@@ -146,17 +141,17 @@ export default function RecipeModal({ recipe, isOpen, onClose }: RecipeModalProp
                 <div className="p-3.5 rounded-xl bg-[var(--color-surface-subtle)] border border-[var(--color-border)] flex items-center justify-between gap-3">
                   <div>
                     <span className="text-xs font-semibold text-[var(--color-ink)] block">
-                      {t("Serving Scaler", "পরিমাণ স্কেলার")}
+                      {"Serving Scaler"}
                     </span>
                     <span className="text-[11px] text-[var(--color-ink-muted)]">
-                      {t("Updates every ingredient measure live", "স্বয়ংক্রিয়ভাবে উপকরণের মাপ পরিবর্তন হয়")}
+                      {"Updates every ingredient measure live"}
                     </span>
                   </div>
 
                   <div className="inline-flex items-center gap-1 bg-[var(--color-card)] border border-[var(--color-border)] rounded-full p-1">
                     <button
                       type="button"
-                      aria-label={t("Decrease servings", "পরিমাণ কমান")}
+                      aria-label={"Decrease servings"}
                       onClick={() => setServings((p) => Math.max(1, p - 1))}
                       disabled={servings <= 1}
                       className="min-w-[34px] min-h-[34px] rounded-full flex items-center justify-center hover:bg-[var(--color-surface-subtle)] disabled:opacity-35 text-[var(--color-ink)]"
@@ -164,11 +159,11 @@ export default function RecipeModal({ recipe, isOpen, onClose }: RecipeModalProp
                       <Minus size={14} weight="bold" />
                     </button>
                     <span className="w-12 text-center font-mono text-xs font-semibold tabular-nums text-[var(--color-ink)]">
-                      {locale === "bn" ? toBengaliNumber(servings) : servings} {t("srv", "জন")}
+                      {servings} {"srv"}
                     </span>
                     <button
                       type="button"
-                      aria-label={t("Increase servings", "পরিমাণ বাড়ান")}
+                      aria-label={"Increase servings"}
                       onClick={() => setServings((p) => Math.min(12, p + 1))}
                       disabled={servings >= 12}
                       className="min-w-[34px] min-h-[34px] rounded-full flex items-center justify-center hover:bg-[var(--color-surface-subtle)] disabled:opacity-35 text-[var(--color-ink)]"
@@ -182,7 +177,7 @@ export default function RecipeModal({ recipe, isOpen, onClose }: RecipeModalProp
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <h3 className="font-mono uppercase tracking-wider font-semibold text-[var(--color-ink-muted)]">
-                      {t("Ingredients Checklist", "উপকরণ তালিকা")}
+                      {"Ingredients Checklist"}
                     </h3>
                     <span className="font-mono text-[var(--color-ink-muted)] tabular-nums">
                       {Object.values(checkedIngredients).filter(Boolean).length} /{" "}
@@ -193,17 +188,9 @@ export default function RecipeModal({ recipe, isOpen, onClose }: RecipeModalProp
                   <ul className="space-y-1.5 max-h-52 overflow-y-auto pr-1">
                     {recipe.ingredients.map((ing, i) => {
                       const isChecked = Boolean(checkedIngredients[i]);
-                      const name =
-                        locale === "bn"
-                          ? ing.name_bn || ing.name.bn
-                          : ing.name.en || ing.name_en;
-                      const unit = locale === "bn" ? ing.unit_bn : ing.unit_en;
-                      const scaledQty = scaleIngredientQuantity(
-                        ing.quantity,
-                        scaleRatio,
-                        ing.unit_en || unit,
-                        locale
-                      );
+                      const name = ing.name || ing.name_en;
+                      const unit = ing.unit_en;
+                      const scaledQty = scaleIngredientQuantity(ing.quantity, scaleRatio, ing.unit_en || unit);
 
                       return (
                         <li key={i}>
@@ -232,6 +219,7 @@ export default function RecipeModal({ recipe, isOpen, onClose }: RecipeModalProp
                               >
                                 {isChecked && <Check size={10} weight="bold" />}
                               </span>
+                              <IngredientImage name={name} size="sm" />
                               <span className={isChecked ? "line-through truncate" : "font-medium truncate"}>
                                 {name}
                               </span>
@@ -250,13 +238,13 @@ export default function RecipeModal({ recipe, isOpen, onClose }: RecipeModalProp
                   <div className="p-3 rounded-xl bg-[var(--color-turmeric-soft)] text-[var(--color-turmeric-text)] text-xs space-y-1">
                     <span className="font-semibold inline-flex items-center gap-1.5">
                       <Lightbulb size={14} weight="duotone" />
-                      {t("Smart Swap", "বিকল্প উপকরণ")}
+                      {"Smart Swap"}
                     </span>
                     {recipe.substitutions.map((sub, i) => (
                       <p key={i}>
-                        <strong>{locale === "bn" ? sub.ingredient.bn : sub.ingredient.en}</strong>
+                        <strong>{sub.ingredient}</strong>
                         {" → "}
-                        {locale === "bn" ? sub.substitute.bn : sub.substitute.en}
+                        {sub.substitute}
                       </p>
                     ))}
                   </div>
@@ -270,7 +258,7 @@ export default function RecipeModal({ recipe, isOpen, onClose }: RecipeModalProp
                   className="btn-b4-ghost min-h-[42px] px-4 py-2 text-xs"
                 >
                   <ArrowSquareOut size={14} weight="bold" />
-                  <span>{t("Full Recipe", "পূর্ণ পৃষ্ঠা")}</span>
+                  <span>{"Full Recipe"}</span>
                 </Link>
 
                 <button
@@ -279,7 +267,7 @@ export default function RecipeModal({ recipe, isOpen, onClose }: RecipeModalProp
                   className="btn-b4 min-h-[42px] px-5 py-2 text-xs sm:text-sm"
                 >
                   <CookingPot size={15} weight="duotone" />
-                  <span>{t("Start Cook Mode", "কুকিং মোড")}</span>
+                  <span>{"Start Cook Mode"}</span>
                 </button>
               </div>
             </motion.div>

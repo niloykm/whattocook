@@ -51,87 +51,57 @@ function slugify(str) {
 
 // Canonical pantry ingredient normalization so Pantry Matcher scores accurately
 const CANONICAL_MAP = [
-  [/\b(egg yolk|egg white|eggs?|boiled egg|poached egg)\b/i, "Egg", "ডিম", "protein"],
-  [/\b(chicken|poultry|drumstick|chicken thigh|chicken breast)\b/i, "Chicken", "চিকেন", "protein"],
-  [/\b(beef|steak|sirloin|mince|brisket|veal)\b/i, "Beef", "গরুর মাংস", "protein"],
-  [/\b(lamb|mutton|goat)\b/i, "Mutton", "খাসির মাংস", "protein"],
-  [/\b(prawn|shrimp|langoustine)\b/i, "Shrimp", "চিংড়ি", "protein"],
-  [/\b(salmon|cod|haddock|tuna|mackerel|fish|hilsa|trout|sardine|anchov|sea bass|halibut|tilapia|snapper)\b/i, "Fish", "মাছ", "protein"],
-  [/\b(lentil|dal|daal|chickpea|garbanzo|split pea|mung bean|red lentil|brown lentil|green lentil)\b/i, "Lentils", "ডাল", "protein"],
-  [/\b(paneer|feta|mozzarella|parmesan|cheddar|cheese|ricotta|cream cheese|gouda|gruyere|halloumi)\b/i, "Paneer", "পনির / চিজ", "dairy"],
-  [/\b(tofu)\b/i, "Tofu", "টোফু", "protein"],
-  [/\b(rice|basmati|jasmine|arborio|risotto|long grain)\b/i, "Rice", "চাল", "staple"],
-  [/\b(pasta|spaghetti|penne|fettuccine|macaroni|noodle|lasagne|tagliatelle|linguine|rigatoni|fusilli|vermicelli|ramen|udon|orzo)\b/i, "Pasta", "পাস্তা / নুডুলস", "staple"],
-  [/\b(potato|potatoes|sweet potato)\b/i, "Potato", "আলু", "vegetable"],
-  [/\b(onion|shallot|spring onion|scallion|red onion|yellow onion)\b/i, "Onion", "পেঁয়াজ", "vegetable"],
-  [/\b(garlic)\b/i, "Garlic", "রসুন", "vegetable"],
-  [/\b(ginger)\b/i, "Ginger", "আদা", "seasoning"],
-  [/\b(tomato|tomatoes|passata|marinara)\b/i, "Tomato", "টমেটো", "vegetable"],
-  [/\b(flour|bread flour|plain flour|self-raising|maida|atta|cornflour|cornstarch)\b/i, "Flour", "ময়দা / আটা", "staple"],
-  [/\b(spinach|kale|chard)\b/i, "Spinach", "পালং শাক", "vegetable"],
-  [/\b(mushroom|shiitake|cremini|portobello)\b/i, "Mushroom", "মাশরুম", "vegetable"],
-  [/\b(eggplant|aubergine)\b/i, "Eggplant", "বেগুন", "vegetable"],
-  [/\b(soy sauce|tamari)\b/i, "Soy Sauce", "সয়া সস", "seasoning"],
-  [/\b(chil(i|e|ies)|cayenne|jalapeno|red pepper flakes|paprika|harissa|gochujang)\b/i, "Chili", "মরিচ", "seasoning"],
-  [/\b(cumin|jeera)\b/i, "Cumin", "জিরা", "seasoning"],
-  [/\b(turmeric)\b/i, "Turmeric", "হলুদ", "seasoning"],
-  [/\b(mustard oil)\b/i, "Mustard Oil", "সরিষার তেল", "seasoning"],
-  [/\b(mustard)\b/i, "Mustard", "সরিষা", "seasoning"],
-  [/\b(ghee)\b/i, "Ghee", "ঘি", "seasoning"],
-  [/\b(butter)\b/i, "Ghee", "মাখন / ঘি", "dairy"],
-  [/\b(yogurt|yoghurt|curd)\b/i, "Yogurt", "টক দই", "dairy"],
-  [/\b(coconut milk|coconut cream)\b/i, "Coconut Milk", "নারকেল দুধ", "dairy"],
-  [/\b(milk|cream|heavy cream|double cream)\b/i, "Milk", "দুধ / ক্রিম", "dairy"],
-  [/\b(lemon|lime)\b/i, "Lemon", "লেবু", "seasoning"],
-  [/\b(coriander|cilantro)\b/i, "Coriander", "ধনেপাতা", "seasoning"],
-  [/\b(olive oil|vegetable oil|sesame oil|sunflower oil|oil)\b/i, "Oil", "তেল", "seasoning"],
-  [/\b(sugar|honey|maple syrup|brown sugar|jaggery)\b/i, "Sugar", "চিনি / মধু", "seasoning"],
-  [/\b(salt)\b/i, "Salt", "লবণ", "seasoning"],
+  [/\b(egg yolk|egg white|eggs?|boiled egg|poached egg)\b/i, "Egg", "protein"],
+  [/\b(chicken|poultry|drumstick|chicken thigh|chicken breast)\b/i, "Chicken", "protein"],
+  [/\b(beef|steak|sirloin|mince|brisket|veal)\b/i, "Beef", "protein"],
+  [/\b(lamb|mutton|goat)\b/i, "Mutton", "protein"],
+  [/\b(prawn|shrimp|langoustine)\b/i, "Shrimp", "protein"],
+  [/\b(salmon|cod|haddock|tuna|mackerel|fish|hilsa|trout|sardine|anchov|sea bass|halibut|tilapia|snapper)\b/i, "Fish", "protein"],
+  [/\b(lentil|dal|daal|chickpea|garbanzo|split pea|mung bean|red lentil|brown lentil|green lentil)\b/i, "Lentils", "protein"],
+  [/\b(paneer|feta|mozzarella|parmesan|cheddar|cheese|ricotta|cream cheese|gouda|gruyere|halloumi)\b/i, "Paneer", "dairy"],
+  [/\b(tofu)\b/i, "Tofu", "protein"],
+  [/\b(rice|basmati|jasmine|arborio|risotto|long grain)\b/i, "Rice", "staple"],
+  [/\b(pasta|spaghetti|penne|fettuccine|macaroni|noodle|lasagne|tagliatelle|linguine|rigatoni|fusilli|vermicelli|ramen|udon|orzo)\b/i, "Pasta", "staple"],
+  [/\b(potato|potatoes|sweet potato)\b/i, "Potato", "vegetable"],
+  [/\b(onion|shallot|spring onion|scallion|red onion|yellow onion)\b/i, "Onion", "vegetable"],
+  [/\b(garlic)\b/i, "Garlic", "vegetable"],
+  [/\b(ginger)\b/i, "Ginger", "seasoning"],
+  [/\b(tomato|tomatoes|passata|marinara)\b/i, "Tomato", "vegetable"],
+  [/\b(flour|bread flour|plain flour|self-raising|maida|atta|cornflour|cornstarch)\b/i, "Flour", "staple"],
+  [/\b(spinach|kale|chard)\b/i, "Spinach", "vegetable"],
+  [/\b(mushroom|shiitake|cremini|portobello)\b/i, "Mushroom", "vegetable"],
+  [/\b(eggplant|aubergine)\b/i, "Eggplant", "vegetable"],
+  [/\b(soy sauce|tamari)\b/i, "Soy Sauce", "seasoning"],
+  [/\b(chil(i|e|ies)|cayenne|jalapeno|red pepper flakes|paprika|harissa|gochujang)\b/i, "Chili", "seasoning"],
+  [/\b(cumin|jeera)\b/i, "Cumin", "seasoning"],
+  [/\b(turmeric)\b/i, "Turmeric", "seasoning"],
+  [/\b(mustard oil)\b/i, "Mustard Oil", "seasoning"],
+  [/\b(mustard)\b/i, "Mustard", "seasoning"],
+  [/\b(ghee)\b/i, "Ghee", "seasoning"],
+  [/\b(butter)\b/i, "Ghee", "dairy"],
+  [/\b(yogurt|yoghurt|curd)\b/i, "Yogurt", "dairy"],
+  [/\b(coconut milk|coconut cream)\b/i, "Coconut Milk", "dairy"],
+  [/\b(milk|cream|heavy cream|double cream)\b/i, "Milk", "dairy"],
+  [/\b(lemon|lime)\b/i, "Lemon", "seasoning"],
+  [/\b(coriander|cilantro)\b/i, "Coriander", "seasoning"],
+  [/\b(olive oil|vegetable oil|sesame oil|sunflower oil|oil)\b/i, "Oil", "seasoning"],
+  [/\b(sugar|honey|maple syrup|brown sugar|jaggery)\b/i, "Sugar", "seasoning"],
+  [/\b(salt)\b/i, "Salt", "seasoning"],
 ];
 
 function canonicalizeIngredient(rawName) {
   const clean = rawName.trim();
-  for (const [regex, keyEn, keyBn, cat] of CANONICAL_MAP) {
+  for (const [regex, keyEn, cat] of CANONICAL_MAP) {
     if (regex.test(clean)) {
-      return { keyEn, keyBn, cat };
+      return { keyEn, cat };
     }
   }
-  return { keyEn: clean, keyBn: clean, cat: "other" };
+  return { keyEn: clean, cat: "other" };
 }
-
-const UNIT_BN_MAP = {
-  tsp: "চা চামচ",
-  tbsp: "টেবিল চামচ",
-  cup: "কাপ",
-  cups: "কাপ",
-  g: "গ্রাম",
-  kg: "কেজি",
-  ml: "মিলি",
-  l: "লিটার",
-  oz: "আউন্স",
-  lb: "পাউন্ড",
-  clove: "কোয়া",
-  cloves: "কোয়া",
-  slice: "স্লাইস",
-  slices: "স্লাইস",
-  piece: "টুকরো",
-  pieces: "টুকরো",
-  pinch: "চিমটি",
-  can: "ক্যান",
-  tin: "টিন",
-  whole: "টি",
-  medium: "টি মাঝারি",
-  large: "টি বড়",
-  small: "টি ছোট",
-  bunch: "আঁটি",
-  handful: "মুঠো",
-  sprig: "ডাঁটা",
-  to_taste: "স্বাদমতো",
-};
 
 function parseMeasure(rawMeasure) {
   const m = (rawMeasure || "").trim();
-  if (!m) return { quantity: 1, unit_en: "to taste", unit_bn: "স্বাদমতো" };
+  if (!m) return { quantity: 1, unit_en: "to taste" };
 
   // Handle fractions like "1/2", "1 1/2", "¾", "½"
   const unicodeFracs = { "½": 0.5, "⅓": 0.33, "⅔": 0.67, "¼": 0.25, "¾": 0.75, "⅛": 0.125 };
@@ -141,7 +111,6 @@ function parseMeasure(rawMeasure) {
   }
   norm = norm.replace(/\s+/g, " ").trim();
 
-  // Mixed number "1 1/2 cups"
   let quantity = 1;
   let rest = norm;
   const mixed = norm.match(/^(\d+)\s+(\d+)\/(\d+)\s*(.*)$/);
@@ -158,38 +127,33 @@ function parseMeasure(rawMeasure) {
     quantity = parseFloat(dec[1]);
     rest = dec[2].trim();
   } else if (/pinch|dash|to taste|garnish|drizzle|some/i.test(norm)) {
-    return { quantity: 1, unit_en: norm.slice(0, 18), unit_bn: "স্বাদমতো" };
+    return { quantity: 1, unit_en: norm.slice(0, 18) };
   }
 
   quantity = Math.round(quantity * 100) / 100;
   if (!Number.isFinite(quantity) || quantity <= 0) quantity = 1;
 
-  // Normalize common unit names
   let unitEn = rest || "piece";
   const lower = unitEn.toLowerCase();
-  let unitBn = UNIT_BN_MAP[lower];
-  if (!unitBn) {
-    if (lower.startsWith("tablespoon") || lower.startsWith("tbs")) { unitEn = "tbsp"; unitBn = "টেবিল চামচ"; }
-    else if (lower.startsWith("teaspoon") || lower.startsWith("tsp")) { unitEn = "tsp"; unitBn = "চা চামচ"; }
-    else if (lower.startsWith("cup")) { unitEn = quantity > 1 ? "cups" : "cup"; unitBn = "কাপ"; }
-    else if (lower.startsWith("gram") || lower === "g" || lower === "gr") { unitEn = "g"; unitBn = "গ্রাম"; }
-    else if (lower.startsWith("kilo") || lower === "kg") { unitEn = "kg"; unitBn = "কেজি"; }
-    else if (lower.startsWith("clove")) { unitEn = quantity > 1 ? "cloves" : "clove"; unitBn = "কোয়া"; }
-    else if (lower.startsWith("can") || lower.startsWith("tin")) { unitEn = "can"; unitBn = "ক্যান"; }
-    else if (lower.startsWith("slice")) { unitEn = quantity > 1 ? "slices" : "slice"; unitBn = "স্লাইস"; }
-    else if (lower.startsWith("handful")) { unitEn = "handful"; unitBn = "মুঠো"; }
-    else if (lower.startsWith("large")) { unitEn = "large"; unitBn = "টি বড়"; }
-    else if (lower.startsWith("medium")) { unitEn = "medium"; unitBn = "টি মাঝারি"; }
-    else if (lower.startsWith("small")) { unitEn = "small"; unitBn = "টি ছোট"; }
-    else if (lower.startsWith("pinch")) { unitEn = "pinch"; unitBn = "চিমটি"; }
-    else if (lower.startsWith("oz")) { unitEn = "oz"; unitBn = "আউন্স"; }
-    else if (lower.startsWith("lb")) { unitEn = "lb"; unitBn = "পাউন্ড"; }
-    else if (lower.startsWith("ml")) { unitEn = "ml"; unitBn = "মিলি"; }
-    else if (lower.startsWith("sprig")) { unitEn = "sprig"; unitBn = "ডাঁটা"; }
-    else unitBn = unitEn.slice(0, 16);
-  }
+  if (lower.startsWith("tablespoon") || lower.startsWith("tbs")) unitEn = "tbsp";
+  else if (lower.startsWith("teaspoon") || lower.startsWith("tsp")) unitEn = "tsp";
+  else if (lower.startsWith("cup")) unitEn = quantity > 1 ? "cups" : "cup";
+  else if (lower.startsWith("gram") || lower === "g" || lower === "gr") unitEn = "g";
+  else if (lower.startsWith("kilo") || lower === "kg") unitEn = "kg";
+  else if (lower.startsWith("clove")) unitEn = quantity > 1 ? "cloves" : "clove";
+  else if (lower.startsWith("can") || lower.startsWith("tin")) unitEn = "can";
+  else if (lower.startsWith("slice")) unitEn = quantity > 1 ? "slices" : "slice";
+  else if (lower.startsWith("handful")) unitEn = "handful";
+  else if (lower.startsWith("large")) unitEn = "large";
+  else if (lower.startsWith("medium")) unitEn = "medium";
+  else if (lower.startsWith("small")) unitEn = "small";
+  else if (lower.startsWith("pinch")) unitEn = "pinch";
+  else if (lower.startsWith("oz")) unitEn = "oz";
+  else if (lower.startsWith("lb")) unitEn = "lb";
+  else if (lower.startsWith("ml")) unitEn = "ml";
+  else if (lower.startsWith("sprig")) unitEn = "sprig";
 
-  return { quantity, unit_en: unitEn.slice(0, 20), unit_bn: unitBn };
+  return { quantity, unit_en: unitEn.slice(0, 20) };
 }
 
 function splitInstructionsToSteps(rawText) {
@@ -244,36 +208,12 @@ function splitInstructionsToSteps(rawText) {
     }
     return {
       step_number: idx + 1,
-      instruction: { en: cleaned, bn: cleaned },
+      instruction: cleaned,
       instruction_en: cleaned,
-      instruction_bn: cleaned,
       ...(timerMinutes ? { timerMinutes } : {}),
     };
   });
 }
-
-const CUISINE_BN_MAP = {
-  Indian: "ভারতীয়",
-  Italian: "ইতালিয়ান",
-  Thai: "থাই",
-  Mexican: "মেক্সিকান",
-  Chinese: "চাইনিজ",
-  Japanese: "জাপানিজ",
-  French: "ফ্রেঞ্চ",
-  Greek: "গ্রিক",
-  Moroccan: "মরক্কান",
-  Turkish: "তুর্কি",
-  Spanish: "স্প্যানিশ",
-  British: "ব্রিটিশ",
-  American: "আমেরিকান",
-  Mediterranean: "ভূমধ্যসাগরীয়",
-  Lebanese: "লেবানিজ",
-  Malaysian: "মালয়েশিয়ান",
-  Vietnamese: "ভিয়েতনামিজ",
-  Korean: "কোরিয়ান",
-  Egyptian: "মিশরীয়",
-  Tunisian: "তিউনিসিয়ান",
-};
 
 const CATEGORY_MAP = {
   Chicken: { category: "Chicken", foodCategory: "Dinner", macros: { calories: 430, protein: 34, carbs: 22, fats: 21 } },
@@ -313,10 +253,7 @@ function estimateTimes(category, stepsCount) {
 
 function buildDescription(meal, cuisine, category, ingNames) {
   const top3 = ingNames.slice(0, 3).join(", ");
-  const en = `${cuisine} ${category.toLowerCase()} prepared with ${top3}${meal.strTags ? " — " + meal.strTags.split(",").slice(0, 2).join(", ").toLowerCase() : ""}. Structured with clear numbered steps and per-step cooking timers.`;
-  const cuisineBn = CUISINE_BN_MAP[cuisine] || cuisine;
-  const bn = `${cuisineBn} ঘরানার সুস্বাদু ${meal.strMeal} — মূল উপকরণ: ${top3}। পরিষ্কার ধাপ ও রান্নার টাইমারসহ।`;
-  return { en, bn };
+  return `${cuisine} ${category.toLowerCase()} prepared with ${top3}${meal.strTags ? " — " + meal.strTags.split(",").slice(0, 2).join(", ").toLowerCase() : ""}. Structured with clear numbered steps and per-step cooking timers.`;
 }
 
 function transformMealDbRecipe(meal) {
@@ -325,15 +262,13 @@ function transformMealDbRecipe(meal) {
     const rawName = (meal[`strIngredient${i}`] || "").trim();
     const rawMeasure = (meal[`strMeasure${i}`] || "").trim();
     if (!rawName) continue;
-    const { keyEn, keyBn, cat } = canonicalizeIngredient(rawName);
-    const { quantity, unit_en, unit_bn } = parseMeasure(rawMeasure);
+    const { keyEn, cat } = canonicalizeIngredient(rawName);
+    const { quantity, unit_en } = parseMeasure(rawMeasure);
     ingredients.push({
-      name: { en: rawName, bn: rawName },
+      name: rawName,
       name_en: keyEn,
-      name_bn: keyBn,
       quantity,
       unit_en,
-      unit_bn,
       category: cat,
       essential: ingredients.length < 4,
     });
@@ -373,17 +308,16 @@ function transformMealDbRecipe(meal) {
   if (tags.length === 0) tags.push("Global", catMeta.foodCategory);
 
   const spice = rawArea === "Indian" || rawArea === "Thai" || rawArea === "Mexican"
-    ? { en: "Medium-Hot", bn: "মাঝারি-ঝাল" }
+    ? "Medium-Hot"
     : rawCat === "Dessert"
-    ? { en: "Sweet", bn: "মিষ্টি" }
-    : { en: "Mild", bn: "মৃদু স্বাদ" };
+    ? "Sweet"
+    : "Mild";
 
   return {
     slug: slugify(meal.strMeal),
-    title: { en: meal.strMeal.trim(), bn: meal.strMeal.trim() },
+    title: meal.strMeal.trim(),
     title_en: meal.strMeal.trim(),
-    title_bn: meal.strMeal.trim(),
-    description: buildDescription(meal, cuisine, catMeta.category, ingredients.map((i) => i.name.en)),
+    description: buildDescription(meal, cuisine, catMeta.category, ingredients.map((i) => i.name)),
     image: meal.strMealThumb.trim(),
     cuisine,
     category: catMeta.category,
@@ -597,17 +531,18 @@ async function assignUniqueVerifiedPhotos(recipes, usedBaseUrls) {
     const isPexels = assignedUrl.includes("pexels.com");
     credits.push({
       slug: r.slug,
-      title: r.title.en,
+      title: typeof r.title === "string" ? r.title : r.title.en,
       url: assignedUrl,
       source: isPexels ? "Pexels" : "Unsplash",
       license: isPexels ? "Pexels License" : "Unsplash License",
     });
 
     const { imageQueries, rejectTerms, ...cleanRecipe } = r;
+    const titleStr = typeof cleanRecipe.title === "string" ? cleanRecipe.title : cleanRecipe.title.en;
     enriched.push({
       ...cleanRecipe,
-      title_en: cleanRecipe.title.en,
-      title_bn: cleanRecipe.title.bn,
+      title: titleStr,
+      title_en: titleStr,
       image: assignedUrl,
       source: "WhatToCook Curated",
       createdAt: "2026-01-10T10:00:00Z",

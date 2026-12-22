@@ -345,7 +345,7 @@ export default function EditRecipe({ params }: { params: Promise<{ id: string }>
           </div>
 
           <div>
-            <label className="block text-sm font-bold text-gray-700 mb-2">Title (বাংলা)</label>
+            <label className="block text-sm font-bold text-gray-700 mb-2">Alt Title (English)</label>
             <input
               type="text"
               value={recipe.title_bn}
@@ -593,7 +593,7 @@ export default function EditRecipe({ params }: { params: Promise<{ id: string }>
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
               />
               <textarea
-                placeholder="Instruction (বাংলা)"
+                placeholder="Alt Instruction (English)"
                 value={step.instruction_bn}
                 onChange={(e) => {
                   const newSteps = [...recipe.steps];
@@ -640,7 +640,7 @@ export default function EditRecipe({ params }: { params: Promise<{ id: string }>
           </div>
 
           <div>
-            <label className="block text-sm font-bold text-gray-700 mb-2">Intro (বাংলা)</label>
+            <label className="block text-sm font-bold text-gray-700 mb-2">Alt Intro (English)</label>
             <textarea
               value={recipe.blogContent.intro_bn}
               onChange={(e) =>
@@ -673,7 +673,7 @@ export default function EditRecipe({ params }: { params: Promise<{ id: string }>
 
           <div>
             <label className="block text-sm font-bold text-gray-700 mb-2">
-              What Makes it Special (বাংলা)
+              What Makes it Special (Alt)
             </label>
             <textarea
               value={recipe.blogContent.what_makes_it_special_bn}
@@ -707,7 +707,7 @@ export default function EditRecipe({ params }: { params: Promise<{ id: string }>
 
           <div className="md:col-span-2">
             <label className="block text-sm font-bold text-gray-700 mb-2">
-              Full Blog (বাংলা)
+              Full Blog (Alt)
             </label>
             <textarea
               value={recipe.blogContent.full_blog_bn}

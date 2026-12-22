@@ -16,8 +16,8 @@ import {
   Volume2,
   Utensils,
 } from "lucide-react";
-import { useLanguage, toBengaliNumber } from "./LanguageProvider";
 import { scaleIngredientQuantity } from "@/lib/quantity";
+import IngredientImage from "./IngredientImage";
 
 interface CookingModeModalProps {
   recipe: Recipe;
@@ -32,7 +32,6 @@ export default function CookingModeModal({
   isOpen,
   onClose,
 }: CookingModeModalProps) {
-  const { locale, t } = useLanguage();
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [completedSteps, setCompletedSteps] = useState<Record<number, boolean>>({});
 
@@ -125,7 +124,7 @@ export default function CookingModeModal({
   const isCurrentCompleted = completedSteps[currentStepIndex];
 
   return (
-    <div className="fixed inset-0 z-50 bg-stone-950/95 backdrop-blur-md flex flex-col text-stone-100 overflow-hidden font-bangla">
+    <div className="fixed inset-0 z-50 bg-stone-950/95 backdrop-blur-md flex flex-col text-stone-100 overflow-hidden ">
       {/* Top Bar */}
       <header className="h-16 px-4 sm:px-8 border-b border-stone-800 flex items-center justify-between shrink-0 bg-stone-900/60">
         <div className="flex items-center gap-3">
@@ -134,10 +133,10 @@ export default function CookingModeModal({
           </div>
           <div>
             <span className="text-[10px] font-mono uppercase tracking-widest text-orange-400 font-semibold block">
-              {t("Hands-Free Cooking Mode", "হ্যান্ডস-ফ্রি কুকিং মোড")}
+              {"Hands-Free Cooking Mode"}
             </span>
             <h1 className="text-sm sm:text-base font-semibold tracking-tight text-white line-clamp-1">
-              {locale === "bn" ? recipe.title_bn : recipe.title_en}
+              {recipe.title_en}
             </h1>
           </div>
         </div>
@@ -152,7 +151,7 @@ export default function CookingModeModal({
                 : "bg-stone-900/80 border-stone-800 text-stone-400 hover:text-stone-200"
             }`}
           >
-            {t("Ingredients", "উপকরণ")} ({recipe.ingredients.length})
+            {"Ingredients"} ({recipe.ingredients.length})
           </button>
 
           <button
@@ -174,9 +173,7 @@ export default function CookingModeModal({
           <div className="w-full mb-6">
             <div className="flex items-center justify-between text-xs font-mono text-stone-400 mb-2">
               <span className="uppercase tracking-wider font-semibold">
-                {locale === "bn"
-                  ? `ধাপ ${toBengaliNumber(currentStepIndex + 1)} / ${toBengaliNumber(steps.length)}`
-                  : `Step ${currentStepIndex + 1} of ${steps.length}`}
+                {`Step ${currentStepIndex + 1} of ${steps.length}`}
               </span>
               <span className="tabular-nums">
                 {Math.round(((currentStepIndex + 1) / steps.length) * 100)}%
@@ -207,12 +204,12 @@ export default function CookingModeModal({
           <div className="my-auto py-6">
             <div className="flex items-center gap-2 mb-4">
               <span className="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-orange-500/20 text-orange-400 border border-orange-500/30">
-                {t("Step", "ধাপ")} {currentStep.step_number}
+                {"Step"} {currentStep.step_number}
               </span>
               {isCurrentCompleted && (
                 <span className="px-2 py-0.5 rounded-md text-xs font-mono text-emerald-400 bg-emerald-950/60 border border-emerald-800 flex items-center gap-1">
                   <Check size={12} />
-                  <span>{t("Done", "সম্পন্ন")}</span>
+                  <span>{"Done"}</span>
                 </span>
               )}
             </div>
@@ -222,16 +219,14 @@ export default function CookingModeModal({
                 isCurrentCompleted ? "line-through text-stone-500" : "text-stone-100"
               }`}
             >
-              {locale === "bn"
-                ? currentStep.instruction?.bn || currentStep.instruction_bn
-                : currentStep.instruction?.en || currentStep.instruction_en}
+              {currentStep.instruction || currentStep.instruction_en}
             </p>
 
             {/* Chef Tip if available */}
             {currentStep.tip && (
               <div className="mt-6 p-4 rounded-md bg-stone-900 border border-stone-800 text-stone-300 text-sm leading-relaxed flex items-start gap-3">
-                <span className="text-orange-400 font-bold shrink-0">💡 {t("Chef Tip:", "শেফ টিপ:")}</span>
-                <span>{locale === "bn" ? currentStep.tip.bn : currentStep.tip.en}</span>
+                <span className="text-orange-400 font-bold shrink-0">💡 {"Chef Tip:"}</span>
+                <span>{currentStep.tip}</span>
               </div>
             )}
 
@@ -241,7 +236,7 @@ export default function CookingModeModal({
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-xs font-mono text-stone-400 flex items-center gap-1.5 uppercase tracking-wide">
                     <Clock size={14} className="text-amber-400" />
-                    <span>{t("Kitchen Countdown Timer", "রান্নার টাইমার")}</span>
+                    <span>{"Kitchen Countdown Timer"}</span>
                   </span>
                   <span className="text-xs font-mono text-stone-500">
                     {currentStep.timerMinutes}m target
@@ -272,7 +267,7 @@ export default function CookingModeModal({
                       }`}
                     >
                       {isTimerRunning ? <Pause size={14} /> : <Play size={14} />}
-                      <span>{isTimerRunning ? t("Pause", "থামান") : t("Start", "শুরু")}</span>
+                      <span>{isTimerRunning ? "Pause" : "Start"}</span>
                     </button>
 
                     <button
@@ -298,8 +293,8 @@ export default function CookingModeModal({
               className="py-3 px-5 rounded-md bg-stone-900 border border-stone-800 hover:bg-stone-800 disabled:opacity-30 disabled:pointer-events-none text-stone-200 text-sm font-semibold flex items-center gap-2 transition-colors active:scale-95"
             >
               <ChevronLeft size={18} />
-              <span className="hidden sm:inline">{t("Previous Step", "পূর্ববর্তী ধাপ")}</span>
-              <span className="sm:hidden">{t("Prev", "আগে")}</span>
+              <span className="hidden sm:inline">{"Previous Step"}</span>
+              <span className="sm:hidden">{"Prev"}</span>
             </button>
 
             {/* Strike-Through Toggle Checkbox */}
@@ -315,8 +310,8 @@ export default function CookingModeModal({
               <Check size={16} />
               <span>
                 {isCurrentCompleted
-                  ? t("Step Completed", "ধাপ সম্পন্ন হয়েছে")
-                  : t("Mark as Done", "সম্পন্ন চিহ্নিত করুন")}
+                  ? "Step Completed"
+                  : "Mark as Done"}
               </span>
             </button>
 
@@ -326,8 +321,8 @@ export default function CookingModeModal({
                 onClick={() => setCurrentStepIndex((prev) => Math.min(steps.length - 1, prev + 1))}
                 className="py-3 px-5 rounded-md bg-orange-600 hover:bg-orange-500 text-white text-sm font-semibold flex items-center gap-2 transition-colors active:scale-95 shadow-xs"
               >
-                <span className="hidden sm:inline">{t("Next Step", "পরবর্তী ধাপ")}</span>
-                <span className="sm:hidden">{t("Next", "পরবর্তী")}</span>
+                <span className="hidden sm:inline">{"Next Step"}</span>
+                <span className="sm:hidden">{"Next"}</span>
                 <ChevronRight size={18} />
               </button>
             ) : (
@@ -337,7 +332,7 @@ export default function CookingModeModal({
                 className="py-3 px-6 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold flex items-center gap-2 transition-colors active:scale-95 shadow-xs"
               >
                 <Check size={18} />
-                <span>{t("Finish Cooking", "রান্না শেষ")}</span>
+                <span>{"Finish Cooking"}</span>
               </button>
             )}
           </div>
@@ -348,31 +343,31 @@ export default function CookingModeModal({
           <aside className="w-80 shrink-0 border-l border-stone-800 bg-stone-900/95 p-5 overflow-y-auto hidden md:block">
             <div className="flex items-center justify-between pb-3 border-b border-stone-800 mb-4">
               <h3 className="text-xs font-mono uppercase tracking-wider text-stone-300 font-semibold">
-                {t("Scaled Ingredients", "উপকরণের পরিমাণ")}
+                {"Scaled Ingredients"}
               </h3>
               <span className="text-xs font-mono text-orange-400 tabular-nums">
-                {servings} {t("servings", "জন")}
+                {servings} {"servings"}
               </span>
             </div>
 
             <div className="space-y-2.5">
               {recipe.ingredients.map((ing, i) => {
-                const ingUnit = locale === "bn" ? ing.unit_bn : ing.unit_en;
-                const scaledQtyStr = scaleIngredientQuantity(
-                  ing.quantity,
-                  scaleRatio,
-                  ing.unit_en || ingUnit,
-                  locale
-                );
+                const ingUnit = ing.unit_en;
+                const scaledQtyStr = scaleIngredientQuantity(ing.quantity, scaleRatio, ing.unit_en || ingUnit);
                 return (
                   <div
                     key={i}
-                    className="flex items-center justify-between text-xs py-1.5 border-b border-stone-800/60"
+                    className="flex items-center justify-between gap-2 text-xs py-1.5 border-b border-stone-800/60"
                   >
-                    <span className="text-stone-300">
-                      {locale === "bn" ? ing.name_bn || ing.name.bn : ing.name_en || ing.name.en}
+                    <span className="flex items-center gap-2 min-w-0 text-stone-300">
+                      <IngredientImage
+                        name={ing.name || ing.name_en}
+                        size="sm"
+                        className="bg-stone-800 border-stone-700"
+                      />
+                      <span className="truncate">{ing.name || ing.name_en}</span>
                     </span>
-                    <span className="font-mono text-stone-400 tabular-nums font-medium">
+                    <span className="font-mono text-stone-400 tabular-nums font-medium shrink-0">
                       {scaledQtyStr} {ingUnit}
                     </span>
                   </div>

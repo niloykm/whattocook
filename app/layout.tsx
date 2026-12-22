@@ -1,8 +1,7 @@
 import "./globals.css";
 import { ReactNode } from "react";
-import { Fraunces, DM_Sans, Hind_Siliguri, JetBrains_Mono } from "next/font/google";
+import { Fraunces, DM_Sans, JetBrains_Mono } from "next/font/google";
 import { ThemeProvider } from "../components/ThemeProvider";
-import { LanguageProvider } from "../components/LanguageProvider";
 import { ScrollCaptureProvider } from "../components/ScrollCaptureProvider";
 import MotionProvider from "../components/MotionProvider";
 import ChatBot from "../components/ChatBot";
@@ -22,13 +21,6 @@ const dmSans = DM_Sans({
   display: "swap",
 });
 
-const hindSiliguri = Hind_Siliguri({
-  subsets: ["bengali", "latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-hind-siliguri",
-  display: "swap",
-});
-
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-jetbrains-mono",
@@ -38,7 +30,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata = {
   title: "WhatToCook — Modern Spice & Cookbook Kitchen",
   description:
-    "Discover 230+ verified bilingual recipes from Bangladeshi classics to global favorites, matched instantly to what is already in your pantry.",
+    "Discover 230+ verified recipes from Bangladeshi classics to global favorites, matched instantly to what is already in your pantry.",
 };
 
 const themeInitScript = `
@@ -60,7 +52,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${dmSans.variable} ${hindSiliguri.variable} ${jetbrainsMono.variable}`}
+      className={`${fraunces.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -77,14 +69,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         >
           <MotionProvider>
             <ScrollCaptureProvider>
-              <LanguageProvider>
-                <div className="hidden md:block">
-                  <MovableLinkButton />
-                </div>
-                {children}
-                <ChatBot />
-                <CookingTracker />
-              </LanguageProvider>
+              <div className="hidden md:block">
+                <MovableLinkButton />
+              </div>
+              {children}
+              <ChatBot />
+              <CookingTracker />
             </ScrollCaptureProvider>
           </MotionProvider>
         </ThemeProvider>

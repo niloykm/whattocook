@@ -1,6 +1,6 @@
 export type FoodEntry = {
   englishName: string;
-  banglaName: string;
+  banglaName?: string;
   phoneticNames: string[];
   imageLink: string;
   category: string;
@@ -10,7 +10,6 @@ export type FoodEntry = {
 export const foodCatalog: FoodEntry[] = [
   {
     englishName: "Basmati Rice",
-    banglaName: "বাসমতি চাল",
     phoneticNames: ["Bas-mah-tee Chaal", "Bas-mah-tee Chuh-wul"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/4/41/Basmati_rice_variety.jpg",
@@ -19,7 +18,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Kataribhog Rice",
-    banglaName: "কাতারিভোগ চাল",
     phoneticNames: ["Kuh-tah-ree-bhog"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/1/1b/Kataribhog_Rice.jpg",
@@ -28,7 +26,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Chinigura Rice",
-    banglaName: "চিনিগুড়া চাল",
     phoneticNames: ["Chee-nee-goo-rah"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Kalijira_Rice.jpg/640px-Kalijira_Rice.jpg",
@@ -37,7 +34,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Puffed Rice",
-    banglaName: "মুড়ি",
     phoneticNames: ["Moo-ree", "Moor-moo-rah"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/a/a5/Puffed_rice_01.JPG",
@@ -46,7 +42,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Flattened Rice",
-    banglaName: "চিঁড়া",
     phoneticNames: ["Chee-rah", "Po-hah"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/8/8e/Poha_%28Flattened_Rice%29.jpg",
@@ -55,7 +50,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Red Lentils",
-    banglaName: "মসুর ডাল",
     phoneticNames: ["Muh-soor Daal"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/1/10/Red_Lentils_Split.jpg",
@@ -64,7 +58,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Split Mung Bean",
-    banglaName: "মুগ ডাল",
     phoneticNames: ["Moong Daal"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/4/4e/Mung_beans_split.jpg",
@@ -73,7 +66,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Pigeon Peas",
-    banglaName: "তুর ডাল",
     phoneticNames: ["Ur-hur Daal", "Toor Daal"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/e/ee/Toor_dal.jpg",
@@ -82,7 +74,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Turmeric",
-    banglaName: "হলুদ",
     phoneticNames: ["Ho-lood", "Hul-dee"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/5/5b/Turmeric_curcuma_longa.jpg",
@@ -91,7 +82,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Nigella Seeds",
-    banglaName: "কালো জিরা",
     phoneticNames: ["Kah-lo Jee-rah", "Kuh-lon-jee"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/8/86/Nigella_seeds.jpg",
@@ -100,7 +90,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Wild Celery Seeds",
-    banglaName: "রধুনি",
     phoneticNames: ["Rah-dhoo-nee"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/c/c8/Radhuni.jpg",
@@ -109,7 +98,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Hilsa",
-    banglaName: "ইলিশ",
     phoneticNames: ["Ee-leesh"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/8/8b/Tenualosa_ilisha_02.JPG",
@@ -118,7 +106,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Rohu Carp",
-    banglaName: "রুই",
     phoneticNames: ["Roo-ee"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/7/7c/Labeo_rohita_2.jpg",
@@ -127,7 +114,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Giant River Prawn",
-    banglaName: "গলদা চিংড়ি",
     phoneticNames: ["Gol-dah Ching-ree"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/3/30/Macrobrachium_rosenbergii.jpg",
@@ -136,7 +122,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Pointed Gourd",
-    banglaName: "পতল",
     phoneticNames: ["Po-tol", "Pur-wul"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/1/11/Pointed_gourd.jpg",
@@ -145,7 +130,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Red Amaranth",
-    banglaName: "লাল শাক",
     phoneticNames: ["Laal Shaak"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/3/3c/Amaranth_leaves.jpg",
@@ -154,7 +138,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Water Spinach",
-    banglaName: "কলমি শাক",
     phoneticNames: ["Kol-mee Shaak"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/7/7d/Ipomoea_aquatica_leaves.jpg",
@@ -163,7 +146,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Jackfruit",
-    banglaName: "কাঠাল",
     phoneticNames: ["Kaa-thaal"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/b/ba/Jackfruit_hanging.JPG",
@@ -172,7 +154,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Hog Plum",
-    banglaName: "আমরা",
     phoneticNames: ["Aam-rah"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/4/45/Spondias_mombin_fruits.JPG",
@@ -181,7 +162,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Wood Apple",
-    banglaName: "বেল",
     phoneticNames: ["Bael"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/5/5e/Aegle_marmelos_fruit.JPG",
@@ -190,7 +170,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Elephant Apple",
-    banglaName: "চালতা",
     phoneticNames: ["Chaal-tah"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/a/a3/Dillenia_indica_fruit_2.jpg",
@@ -199,7 +178,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Indian Gooseberry",
-    banglaName: "আমলা",
     phoneticNames: ["Aam-lo-kee", "Aam-laa"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/d/da/Amla_fruit.jpg",
@@ -208,7 +186,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Jujube",
-    banglaName: "বোড়ই",
     phoneticNames: ["Bo-roy", "Baer"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/e/e3/Ziziphus_mauritiana_fruits.jpg",
@@ -217,7 +194,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Blackberry",
-    banglaName: "কালো জাম",
     phoneticNames: ["Kaa-lo Jaam", "Jaa-moon"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/1/10/Syzygium_cumini_fruits.JPG",
@@ -226,7 +202,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Star Fruit",
-    banglaName: "কমরাঙ্গা",
     phoneticNames: ["Kaam-raang-gaa"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/9/91/Star_fruit_on_tree.jpg",
@@ -235,7 +210,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Custard Apple",
-    banglaName: "সীতাফল",
     phoneticNames: ["Aa-tah", "See-tah-ful"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/b/b3/Sugar_apple.JPG",
@@ -244,7 +218,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Pomelo",
-    banglaName: "বাতাবি লেবু",
     phoneticNames: ["Bah-tah-bee Lay-boo"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/f/f3/Pomelo_fruit.jpg",
@@ -253,7 +226,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Goat Meat",
-    banglaName: "খাসির মাংস",
     phoneticNames: ["Khaa-sheer Maang-sho"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/7/77/Goat_meat_cut.JPG",
@@ -262,7 +234,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Beef",
-    banglaName: "গরুর মাংস",
     phoneticNames: ["Go-roor Maang-sho"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/a/a4/Fresh_Beef.jpg",
@@ -271,7 +242,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Chicken",
-    banglaName: "মুরগির মাংস",
     phoneticNames: ["Moor-geer Maang-sho"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/d/df/Raw_chicken_meat.JPG",
@@ -280,7 +250,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Duck Meat",
-    banglaName: "হাঁসের মাংস",
     phoneticNames: ["Haa-shayr Maang-sho"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/2/23/Duck_meat_raw.jpg",
@@ -289,7 +258,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Quail Meat",
-    banglaName: "কোয়েল পাখি",
     phoneticNames: ["Ko-el Paa-kee"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/b/b5/Quail_meat.JPG",
@@ -298,7 +266,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Clarified Butter",
-    banglaName: "ঘি",
     phoneticNames: ["Ghee"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/3/33/Ghee_bowl.jpg",
@@ -307,7 +274,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Mustard Oil",
-    banglaName: "সরিষার তেল",
     phoneticNames: ["Shor-shayr Tail"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/2/29/Mustard_oil_in_glass.jpg",
@@ -316,7 +282,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Cottage Cheese",
-    banglaName: "ছানা",
     phoneticNames: ["Chhaa-naa", "Pah-neer"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/1/1a/Paneer_cubes.jpg",
@@ -325,7 +290,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Yogurt",
-    banglaName: "দই",
     phoneticNames: ["Doy", "Duh-hee"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/a/af/Curd_in_pot.jpg",
@@ -334,7 +298,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Milk Solids",
-    banglaName: "খোয়া",
     phoneticNames: ["Khoy-aa", "Maa-waa"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/a/a2/Khoya.JPG",
@@ -343,7 +306,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Hollow Fried Balls",
-    banglaName: "ফুচকা শেল",
     phoneticNames: ["Fooch-kaa"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Golgappe.JPG/640px-Golgappe.JPG",
@@ -352,7 +314,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Black Salt",
-    banglaName: "কালো লবণ",
     phoneticNames: ["Beet Lo-bon"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/c/c5/Kala_Namak_Salt.jpg",
@@ -361,7 +322,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Tamarind",
-    banglaName: "টকটকে",
     phoneticNames: ["Tay-tool", "Eem-lee"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/8/82/Tamarind_fruit.jpg",
@@ -370,7 +330,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Bok Choy",
-    banglaName: "বোক চয়",
     phoneticNames: ["Bok Choy"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/d/d5/Bok_Choy.jpg",
@@ -379,7 +338,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Sichuan Pepper",
-    banglaName: "সিচুয়ান মরিচ",
     phoneticNames: ["Sich-wahn Peh-per"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/4/4c/Sichuan_pepper.jpg",
@@ -388,7 +346,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Star Anise",
-    banglaName: "স্টার অ্যানিস",
     phoneticNames: ["Star An-is"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/3/33/Star_anise.jpg",
@@ -397,7 +354,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Ginger",
-    banglaName: "আদা",
     phoneticNames: ["Ah-daa"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/3/37/Zingiber_officinale_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-227.jpg",
@@ -406,7 +362,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Garlic",
-    banglaName: "রসুন",
     phoneticNames: ["Ro-sun"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/d/d5/Garlics.jpg",
@@ -415,7 +370,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Blueberry",
-    banglaName: "ব্লুবেরি",
     phoneticNames: ["Blue-berry"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/1/12/Blueberries.jpg",
@@ -424,7 +378,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Cranberry",
-    banglaName: "ক্র্যানবেরি",
     phoneticNames: ["Cran-berry"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/d/d0/Cranberries.jpg",
@@ -433,7 +386,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Avocado",
-    banglaName: "অ্যাভোকাডো",
     phoneticNames: ["Av-oh-cah-doh"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/0/0c/Avocado_with_cross_section.jpg",
@@ -442,7 +394,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Corn",
-    banglaName: "মকাই",
     phoneticNames: ["Kor-n"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/4/40/Maize_cereal_grains.jpg",
@@ -451,7 +402,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Maple Syrup",
-    banglaName: "ম্যাপেল সিরাপ",
     phoneticNames: ["May-pul See-ruhp"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/0/05/Maple_syrup.jpg",
@@ -460,7 +410,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Saffron",
-    banglaName: "জাফরান",
     phoneticNames: ["Zah-fraan"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/3/3c/Saffron_stigmas.jpg",
@@ -469,7 +418,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Fenugreek Seeds",
-    banglaName: "মেথি",
     phoneticNames: ["May-thee"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/1/1f/Fenugreek_seeds.jpg",
@@ -478,7 +426,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Semolina",
-    banglaName: "সুজি",
     phoneticNames: ["Soo-jee"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/c/c4/Semolina.jpg",
@@ -487,7 +434,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Chinese Five Spice",
-    banglaName: "চীনা ফাইভ স্পাইস",
     phoneticNames: ["Chee-nah Five Spices"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/6/6a/Five_spice_powder.jpg",
@@ -496,7 +442,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Soy Sauce",
-    banglaName: "সয়া সস",
     phoneticNames: ["Soy Sauce"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/7/72/Soy_Sauce.jpg",
@@ -505,7 +450,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Tofu",
-    banglaName: "টোফু",
     phoneticNames: ["Toh-foo"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/5/52/Tofu_in_Soup.jpg",
@@ -514,7 +458,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Wasabi",
-    banglaName: "ওসাবি",
     phoneticNames: ["Wah-sah-bee"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/4/4c/Wasabi.png",
@@ -523,7 +466,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Cilantro",
-    banglaName: "ধনে পাতা",
     phoneticNames: ["Dho-ne Paa-ta"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/6/6b/Coriander_leaves.jpg",
@@ -532,7 +474,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Mint",
-    banglaName: "পুদিনা",
     phoneticNames: ["Poo-dee-na"],
     imageLink: "https://upload.wikimedia.org/wikipedia/commons/7/76/Mint.png",
     category: "Global Herbs",
@@ -540,7 +481,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Dried Ribbon Fish",
-    banglaName: "ছুরি শুঁটকি",
     phoneticNames: ["Choo-ree Shoot-kee"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/2/29/Dried_Ribbon_fish.JPG",
@@ -549,7 +489,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Dried Bombay Duck",
-    banglaName: "লয়টা শুঁটকি",
     phoneticNames: ["Loyt-tah Shoot-kee"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/2/23/Dried_Harpadon_nehereus.jpg",
@@ -558,7 +497,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Dried Prawns",
-    banglaName: "চিংড়ি শুঁটকি",
     phoneticNames: ["Ching-ree Shoot-kee"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/e/e0/Dried_prawns_for_sale.jpg",
@@ -567,7 +505,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Fermented Fish Paste",
-    banglaName: "শিদল",
     phoneticNames: ["Shee-dol"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/6/6d/Shidal_fermented_fish.jpg",
@@ -576,7 +513,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Dried Barb Fish",
-    banglaName: "পুটি শুঁটকি",
     phoneticNames: ["Poo-tee Shoot-kee"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/5/52/Dried_Puntius_sophore.jpg",
@@ -585,7 +521,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Water Spinach",
-    banglaName: "কলমি শাক",
     phoneticNames: ["Kol-mee Shaak"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/7/7d/Ipomoea_aquatica_leaves.jpg",
@@ -594,7 +529,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Jute Leaves",
-    banglaName: "পাতা শাক",
     phoneticNames: ["Paat Shaak"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/5/55/Corchorus_olitorius_leaves.jpg",
@@ -603,7 +537,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Bottle Gourd Greens",
-    banglaName: "লাউ শাক",
     phoneticNames: ["Laoo Shaak"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/8/82/Bottle_gourd_leaves.jpg",
@@ -612,7 +545,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Pumpkin Leaves",
-    banglaName: "কুমড়া শাক",
     phoneticNames: ["Koom-rah Shaak"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/4/4e/Pumpkin_Leaves.jpg",
@@ -621,7 +553,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Brahmi Leaves",
-    banglaName: "থনুনি পাতা",
     phoneticNames: ["Thaan-koo-nee Paa-tah"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/0/03/Centella_asiatica_leaves.jpg",
@@ -630,7 +561,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Date Palm Jaggery",
-    banglaName: "খেজুর গুড়",
     phoneticNames: ["Kay-joor Goor"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/a/ae/Date_Palm_Jaggery.jpg",
@@ -639,7 +569,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Solid Date Jaggery",
-    banglaName: "পাটালি গুড়",
     phoneticNames: ["Puh-tah-lee Goor"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/7/75/Patali_Gur.jpg",
@@ -648,7 +577,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Cane Jaggery",
-    banglaName: "আখের গুড়",
     phoneticNames: ["Aa-khayr Goor"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/3/36/Jaggery_Blocks.jpg",
@@ -657,7 +585,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Liquid Jaggery",
-    banglaName: "নোলেন গুড়",
     phoneticNames: ["No-layn Goor"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/a/a2/Liquid_Jaggery.JPG",
@@ -666,7 +593,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Cashew Nuts",
-    banglaName: "কাজু বাদাম",
     phoneticNames: ["Kaa-joo Baa-daam"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/3/30/Cashew_nuts.jpg",
@@ -675,7 +601,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Peanuts",
-    banglaName: "চিনা বাদাম",
     phoneticNames: ["Chee-naa Baa-daam"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/6/6a/Peanut_kernels.jpg",
@@ -684,7 +609,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Pistachios",
-    banglaName: "পেস্তা বাদাম",
     phoneticNames: ["Pays-tah Baa-daam"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/d/df/Pistachio_nuts.jpg",
@@ -693,7 +617,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Banana Blossom",
-    banglaName: "মোচা",
     phoneticNames: ["Mo-chaa"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/b/ba/Banana_Flower.jpg",
@@ -702,7 +625,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Pumpkin Flower",
-    banglaName: "কুমড়া ফুল",
     phoneticNames: ["Koom-rah Phool"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/4/43/Squash_Blossom.jpg",
@@ -711,7 +633,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Moringa Flower",
-    banglaName: "সজনে ফুল",
     phoneticNames: ["Saj-nay Phool"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/4/4c/Moringa_oleifera_flowers.jpg",
@@ -720,7 +641,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Ghost Pepper",
-    banglaName: "ভূত জলকিয়া",
     phoneticNames: ["Bhoot Jo-lo-kee-yah", "Nah-gah Mo-reech"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/2/23/Bhut_Jolokia_peppers.jpg",
@@ -729,7 +649,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Green Chili",
-    banglaName: "কাঁচা মরিচ",
     phoneticNames: ["Kaa-chaa Mo-reech"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/e/e4/Green_chilli_peppers.jpg",
@@ -738,7 +657,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Dried Red Chili",
-    banglaName: "শুকনা মরিচ",
     phoneticNames: ["Shook-no Mo-reech"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/f/f9/Dried_red_chilis.jpg",
@@ -747,7 +665,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Kashmiri Red Chili",
-    banglaName: "কাশ্মীরি লঙ্কা",
     phoneticNames: ["Kash-mee-ree Meerch"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/0/05/Dried_Kashmiri_chili.jpg",
@@ -756,7 +673,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Bullet Chili",
-    banglaName: "বুলেট মরিচ",
     phoneticNames: ["Bool-let Mo-reech"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/d/df/Thai_bird%27s_eye_chili.jpg",
@@ -765,7 +681,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Mango Pickle",
-    banglaName: "আমের অচা",
     phoneticNames: ["Aa-mayr Aa-chaar"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/3/36/Mango_Pickle_Indian.jpg",
@@ -774,7 +689,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Garlic Pickle",
-    banglaName: "রসুনির অচা",
     phoneticNames: ["Ro-shoo-neer Aa-chaar"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/c/c9/Garlic_pickle.jpg",
@@ -783,7 +697,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Lime Pickle",
-    banglaName: "লেবুর অচা",
     phoneticNames: ["Lay-boor Aa-chaar"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/f/f7/Lime_Pickle.jpg",
@@ -792,7 +705,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Sweet Jujube Preserve",
-    banglaName: "বড়ইয়ের মোরব্বা",
     phoneticNames: ["Bo-ro-yeer Mo-rob-bah"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/e/e3/Ziziphus_mauritiana_fruits.jpg",
@@ -801,7 +713,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Sweet Basil",
-    banglaName: "তুলসী",
     phoneticNames: ["Tool-shee"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/d/de/Tulsi_leaves.JPG",
@@ -810,7 +721,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Mint Leaves",
-    banglaName: "পুদিনা পাতা",
     phoneticNames: ["Poo-dee-nah Paa-tah"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/a/a2/Mint-leaves.jpg",
@@ -819,7 +729,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Coriander Leaves",
-    banglaName: "ধনেপাতা",
     phoneticNames: ["Dho-nay Paa-tah"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/8/85/Coriander_leaves.jpg",
@@ -828,7 +737,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Curry Leaves",
-    banglaName: "কারি পাতা",
     phoneticNames: ["Cur-ree Put-tah"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/3/30/Murraya_koenigii_leaves.JPG",
@@ -837,7 +745,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Betel Leaf",
-    banglaName: "পান",
     phoneticNames: ["Paan"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/b/bc/Betel_leaves_in_market.jpg",
@@ -846,7 +753,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Areca Nut",
-    banglaName: "সুপারি",
     phoneticNames: ["Shoo-pah-ree"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/3/30/Areca_nuts_market.jpg",
@@ -855,7 +761,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Slaked Lime",
-    banglaName: "চুন",
     phoneticNames: ["Choon"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/0/05/Lime_edible_paste.jpg",
@@ -864,7 +769,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Catechu",
-    banglaName: "খোয়ের",
     phoneticNames: ["Khoy-ayr"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/6/63/Catechu_pieces.jpg",
@@ -873,7 +777,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Bamboo Shoots",
-    banglaName: "বাঁশ কোরোল",
     phoneticNames: ["Baansh Ko-rol"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/6/62/Bamboo_shoots.jpg",
@@ -882,7 +785,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Wild Mushroom",
-    banglaName: "বাংয়ের ছাতা",
     phoneticNames: ["Baang-ayr Chhaa-tah"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/8/8e/Wild_mushrooms_India.jpg",
@@ -891,7 +793,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Ash Gourd Lentil Dumplings",
-    banglaName: "কুমড়ো বোরি",
     phoneticNames: ["Koom-roh Bo-ree"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/4/4e/Kumro_Bori.jpg",
@@ -900,7 +801,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Spiced Lentil Drops",
-    banglaName: "মসলা বোরি",
     phoneticNames: ["Muh-sah-lah Bo-ree"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/e/e0/Dried_lentil_dumplings.jpg",
@@ -909,7 +809,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Black Gram Dumplings",
-    banglaName: "বিউলির ডালের বোরি",
     phoneticNames: ["Bee-oo-leer Daal-ayr Bo-ree"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/0/0f/Dal_bori.jpg",
@@ -918,7 +817,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Sweet Potato",
-    banglaName: "মিষ্টি আলু",
     phoneticNames: ["Mish-tee Aa-loo"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/a/af/Sweet_potato.jpg",
@@ -927,7 +825,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Purple Yam",
-    banglaName: "রাঙা আলু",
     phoneticNames: ["Raang-gaa Aa-loo"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/6/6e/Dioscorea_alata_bulbil.jpg",
@@ -936,7 +833,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Cassava",
-    banglaName: "শিমুল আলু",
     phoneticNames: ["Shee-mool Aa-loo"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/8/83/Cassava_roots.jpg",
@@ -945,7 +841,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Taro Root",
-    banglaName: "কচু",
     phoneticNames: ["Kuh-choo"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/7/7b/Taro_root.jpg",
@@ -954,7 +849,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Pink Himalayan Salt",
-    banglaName: "সেন্দা নমক",
     phoneticNames: ["Sayn-dha Nuh-muk"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/7/77/Himalayan_salt.jpg",
@@ -963,7 +857,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Sea Salt (Coarse)",
-    banglaName: "কারকাচ লবণ",
     phoneticNames: ["Kar-kuch Lo-bon"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/c/c5/Sea_salt_crystals.jpg",
@@ -972,7 +865,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Alkali (Banana Ash Water)",
-    banglaName: "কলের খার",
     phoneticNames: ["Kol-ayr Khaar"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/3/30/Ash_Liquid_Alkali.jpg",
@@ -981,7 +873,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Vinegar (Cane Based)",
-    banglaName: "সিরকা",
     phoneticNames: ["Sheer-kah"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/a/a2/Vinegar_bottle.jpg",
@@ -990,7 +881,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Cape Gooseberry",
-    banglaName: "টাপারি",
     phoneticNames: ["Tuh-pah-ree"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/9/91/Physalis_peruviana_fruit.jpg",
@@ -999,7 +889,6 @@ export const foodCatalog: FoodEntry[] = [
   },
   {
     englishName: "Water Chestnut",
-    banglaName: "পানিফল",
     phoneticNames: ["Paa-nee-ful", "Sing-ga-rah"],
     imageLink:
       "https://upload.wikimedia.org/wikipedia/commons/5/53/Trapa_natans_fruit.jpg",

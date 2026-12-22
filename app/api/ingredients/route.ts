@@ -48,7 +48,7 @@ export async function GET(request: NextRequest) {
     if (search) {
       const q = search.toLowerCase().trim();
       filtered = catalogList.filter(
-        (i) => i.name_en.toLowerCase().includes(q) || i.name_bn.includes(q)
+        (i) => i.name_en.toLowerCase().includes(q)
       );
     }
 

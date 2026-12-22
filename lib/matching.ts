@@ -10,14 +10,8 @@ export type MatchedRecipe = {
 
 function normalizeEN(s: string) {
   const t = s.trim().toLowerCase();
-  // remove trailing punctuation
   const noP = t.replace(/[.,;:]+$/g, "");
-  // naive plural handling: drop trailing 's' for longer words
-  return noP.replace(/s$/i, (m, offs, str) => (str.length > 3 ? "" : m));
-}
-
-function normalizeBN(s: string) {
-  return s.trim().toLowerCase();
+  return noP.replace(/s$/i, (m, _offs, str) => (str.length > 3 ? "" : m));
 }
 
 export function extractYouTubeId(url: string) {
@@ -27,7 +21,7 @@ export function extractYouTubeId(url: string) {
     if (u.searchParams.has("v")) return u.searchParams.get("v") || "";
     const parts = u.pathname.split("/").filter(Boolean);
     return parts.length ? parts[parts.length - 1] : "";
-  } catch (e) {
+  } catch {
     return "";
   }
 }
@@ -39,20 +33,13 @@ export function youtubeThumbnailFor(videoId: string) {
 
 export function matchRecipes(
   userIngredients: string[],
-  recipes: Recipe[],
-  lang: "en" | "bn" = "en"
+  recipes: Recipe[]
 ) {
-  const pantrySet = new Set(
-    userIngredients
-      .filter(Boolean)
-      .map((p) => (lang === "en" ? normalizeEN(p) : normalizeBN(p)))
-  );
+  const pantrySet = new Set(userIngredients.filter(Boolean).map(normalizeEN));
 
   const results: MatchedRecipe[] = recipes.map((r) => {
-    const ingredients = r.ingredients[lang] || [];
-    const normalized = ingredients.map((ing) =>
-      lang === "en" ? normalizeEN(ing) : normalizeBN(ing)
-    );
+    const ingredients = r.ingredients || [];
+    const normalized = ingredients.map(normalizeEN);
 
     const missing: string[] = [];
     let have = 0;

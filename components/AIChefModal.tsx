@@ -27,10 +27,25 @@ import {
   WarningCircle,
   CircleNotch,
 } from "@phosphor-icons/react";
-import { useLanguage, toBengaliNumber } from "./LanguageProvider";
 import { GeneratedRecipe } from "@/lib/aiChefEngine";
 import { scaleIngredientQuantity } from "@/lib/quantity";
+import IngredientImage from "./IngredientImage";
 import { BACKDROP_VARIANTS, MODAL_VARIANTS, EASE } from "@/lib/motion";
+
+const QUICK_ADD_INGREDIENTS = [
+  "Egg",
+  "Chicken",
+  "Potato",
+  "Rice",
+  "Lentils",
+  "Onion",
+  "Garlic",
+  "Tomato",
+  "Fish",
+  "Spinach",
+  "Paneer",
+  "Mustard Oil",
+];
 
 interface AIChefModalProps {
   isOpen: boolean;
@@ -45,7 +60,6 @@ export default function AIChefModal({
   initialIngredients = [],
   onRecipeSaved,
 }: AIChefModalProps) {
-  const { locale, t } = useLanguage();
   const [ingredients, setIngredients] = useState<string[]>(initialIngredients);
   const [newIngredient, setNewIngredient] = useState("");
   const [diet, setDiet] = useState("High Protein");
@@ -123,7 +137,6 @@ export default function AIChefModal({
         body: JSON.stringify({
           ingredients,
           diet,
-          language: locale,
           servings: targetServings,
         }),
       });
@@ -131,10 +144,7 @@ export default function AIChefModal({
       if (!res.ok || !data?.recipe) {
         throw new Error(
           data?.error ||
-            t(
-              "Could not generate a recipe right now. Please try again.",
-              "এই মুহূর্তে রেসিপি তৈরি করা যায়নি। আবার চেষ্টা করুন।"
-            )
+            "Could not generate a recipe right now. Please try again."
         );
       }
       setRecipe(data.recipe);
@@ -144,7 +154,7 @@ export default function AIChefModal({
       setError(
         err instanceof Error
           ? err.message
-          : t("Network error while generating recipe.", "রেসিপি তৈরিতে নেটওয়ার্ক ত্রুটি হয়েছে।")
+          : "Network error while generating recipe."
       );
     } finally {
       setLoading(false);
@@ -162,17 +172,14 @@ export default function AIChefModal({
 
   const handleCopyList = () => {
     if (!recipe) return;
-    const text = `${recipe.title[locale] || recipe.title_en} (${targetServings} ${t("servings", "জন")})\n\n${t(
-      "Ingredients",
-      "উপকরণসমূহ"
-    )}:\n${recipe.ingredients
+    const text = `${recipe.title || recipe.title_en} (${targetServings} servings)\n\nIngredients:\n${recipe.ingredients
       .map((i) => {
-        const u = locale === "bn" ? i.unit.bn : i.unit.en;
-        const q = scaleIngredientQuantity(i.quantity, scaleRatio, i.unit.en || u, locale);
-        return `• ${q} ${u} ${i.name[locale] || i.name.en}`;
+        const u = i.unit;
+        const q = scaleIngredientQuantity(i.quantity, scaleRatio, u);
+        return `• ${q} ${u} ${i.name}`;
       })
-      .join("\n")}\n\n${t("Steps", "ধাপসমূহ")}:\n${recipe.steps
-      .map((s) => `${s.step_number}. ${s.instruction[locale] || s.instruction.en}`)
+      .join("\n")}\n\nSteps:\n${recipe.steps
+      .map((s) => `${s.step_number}. ${s.instruction}`)
       .join("\n")}`;
     navigator.clipboard.writeText(text);
     setCopied(true);
@@ -195,12 +202,12 @@ export default function AIChefModal({
   };
 
   const dietOptions = [
-    { id: "High Protein", label: t("High Protein", "উচ্চ প্রোটিন"), Icon: Flame },
-    { id: "Quick < 20m", label: t("Quick < 20m", "দ্রুত < ২০মি."), Icon: Lightning },
-    { id: "Deshi Comfort", label: t("Deshi Comfort", "দেশীয় স্বাদ"), Icon: CookingPot },
-    { id: "Budget Friendly", label: t("Budget", "সাশ্রয়ী"), Icon: Wallet },
-    { id: "Low Carb", label: t("Low Carb", "লো কার্ব"), Icon: Leaf },
-    { id: "Vegetarian", label: t("Vegetarian", "নিরামিষ"), Icon: Leaf },
+    { id: "High Protein", label: "High Protein", Icon: Flame },
+    { id: "Quick < 20m", label: "Quick < 20m", Icon: Lightning },
+    { id: "Deshi Comfort", label: "Deshi Comfort", Icon: CookingPot },
+    { id: "Budget Friendly", label: "Budget", Icon: Wallet },
+    { id: "Low Carb", label: "Low Carb", Icon: Leaf },
+    { id: "Vegetarian", label: "Vegetarian", Icon: Leaf },
   ];
 
   return (
@@ -231,7 +238,7 @@ export default function AIChefModal({
               <button
                 type="button"
                 onClick={onClose}
-                aria-label={t("Close AI Chef Studio", "এআই শেফ বন্ধ করুন")}
+                aria-label={"Close AI Chef Studio"}
                 className="absolute top-4 right-4 min-w-[44px] min-h-[44px] rounded-full bg-[#2B2420] hover:bg-[#3A312B] flex items-center justify-center text-[#F5EFE8] active:scale-[0.97] transition-[transform,background-color] duration-150"
               >
                 <X size={18} weight="bold" />
@@ -242,13 +249,10 @@ export default function AIChefModal({
                 </div>
                 <div>
                   <h2 id="ai-chef-dialog-title" className="font-display text-xl sm:text-2xl font-semibold">
-                    {t("AI Chef Studio", "এআই শেফ স্টুডিও")}
+                    {"AI Chef Studio"}
                   </h2>
                   <p className="text-xs sm:text-sm text-[#C4B9AB] mt-0.5 max-w-[60ch]">
-                    {t(
-                      "Synced with your pantry items — generate a practical bilingual recipe with timers and macros.",
-                      "আপনার নির্বাচিত উপকরণ দিয়ে তাৎক্ষণিক দ্বিভাষিক রেসিপি, টাইমার ও পুষ্টিমান তৈরি করুন।"
-                    )}
+                    {"Synced with your pantry items — generate a practical recipe with timers and macros."}
                   </p>
                 </div>
               </div>
@@ -261,13 +265,13 @@ export default function AIChefModal({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--color-ink)]">
                     <CookingPot size={17} weight="duotone" className="text-[var(--color-terracotta-text)]" />
-                    <span>{t("Ingredients on Hand", "আপনার উপকরণসমূহ")}</span>
+                    <span>{"Ingredients on Hand"}</span>
                     <span className="font-mono text-xs text-[var(--color-ink-muted)] tabular-nums">
-                      ({locale === "bn" ? toBengaliNumber(ingredients.length) : ingredients.length})
+                      ({ingredients.length})
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5 text-xs">
-                    <span className="text-[var(--color-ink-muted)]">{t("Servings:", "পরিবেশন:")}</span>
+                    <span className="text-[var(--color-ink-muted)]">{"Servings:"}</span>
                     {[2, 4, 6].map((srv) => (
                       <button
                         key={srv}
@@ -279,7 +283,7 @@ export default function AIChefModal({
                             : "bg-[var(--color-surface)] text-[var(--color-ink-soft)] border-[var(--color-border)]"
                         }`}
                       >
-                        {locale === "bn" ? toBengaliNumber(srv) : srv}
+                        {srv}
                       </button>
                     ))}
                   </div>
@@ -292,8 +296,9 @@ export default function AIChefModal({
                       key={`${ing}-${idx}`}
                       type="button"
                       onClick={() => removeIngredient(idx)}
-                      className="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1 rounded-full bg-[var(--color-terracotta-soft)] border border-[var(--color-border)] text-xs font-semibold text-[var(--color-terracotta-text)] hover:opacity-85 transition-opacity"
+                      className="inline-flex items-center gap-1.5 min-h-[34px] pl-1 pr-2.5 py-0.5 rounded-full bg-[var(--color-terracotta-soft)] border border-[var(--color-border)] text-xs font-semibold text-[var(--color-terracotta-text)] hover:opacity-85 transition-opacity"
                     >
+                      <IngredientImage name={ing} size="xs" className="rounded-full border-transparent" />
                       <span>{ing}</span>
                       <X size={12} weight="bold" />
                     </button>
@@ -301,7 +306,7 @@ export default function AIChefModal({
 
                   <div className="inline-flex items-center bg-[var(--color-surface)] border border-dashed border-[var(--color-border-strong)] rounded-full pl-3 pr-1 py-0.5 focus-within:border-[var(--color-terracotta)]">
                     <label htmlFor="ai-chef-add-ing" className="sr-only">
-                      {t("Add ingredient", "উপকরণ যোগ করুন")}
+                      {"Add ingredient"}
                     </label>
                     <input
                       id="ai-chef-add-ing"
@@ -314,17 +319,40 @@ export default function AIChefModal({
                           addIngredient(newIngredient);
                         }
                       }}
-                      placeholder={t("+ Add item...", "+ উপকরণ...")}
+                      placeholder={"+ Add item..."}
                       className="bg-transparent outline-none text-xs w-28 sm:w-36 text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)]"
                     />
                     <button
                       type="button"
                       onClick={() => addIngredient(newIngredient)}
-                      aria-label={t("Add ingredient", "যোগ করুন")}
+                      aria-label={"Add ingredient"}
                       className="min-w-[28px] min-h-[28px] flex items-center justify-center rounded-full text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)]"
                     >
                       <Plus size={14} weight="bold" />
                     </button>
+                  </div>
+                </div>
+
+                {/* Quick-add Ingredient Suggestions */}
+                <div className="space-y-2 pt-1">
+                  <span className="text-[11px] font-mono uppercase tracking-wider font-semibold text-[var(--color-ink-muted)] block">
+                    Quick Add
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {QUICK_ADD_INGREDIENTS.filter(
+                      (item) => !ingredients.some((i) => i.toLowerCase() === item.toLowerCase())
+                    ).map((item) => (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => addIngredient(item)}
+                        className="inline-flex items-center gap-1.5 min-h-[32px] pl-1 pr-2.5 py-0.5 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-border-strong)] text-xs font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] active:scale-[0.97] transition-[transform,border-color,color] duration-150"
+                      >
+                        <IngredientImage name={item} size="xs" className="rounded-full" />
+                        <span>{item}</span>
+                        <Plus size={11} weight="bold" />
+                      </button>
+                    ))}
                   </div>
                 </div>
 
@@ -360,12 +388,12 @@ export default function AIChefModal({
                   {loading ? (
                     <>
                       <CircleNotch size={17} className="animate-spin" />
-                      <span>{t("Crafting your recipe...", "রেসিপি তৈরি হচ্ছে...")}</span>
+                      <span>{"Crafting your recipe..."}</span>
                     </>
                   ) : (
                     <>
                       <Sparkle size={17} weight="duotone" />
-                      <span>{t("Generate Custom Recipe", "কাস্টম রেসিপি বানান")}</span>
+                      <span>{"Generate Custom Recipe"}</span>
                       <ArrowRight size={15} weight="bold" />
                     </>
                   )}
@@ -387,7 +415,7 @@ export default function AIChefModal({
                     onClick={handleGenerate}
                     className="btn-b4 min-h-[38px] px-4 py-1.5 text-xs"
                   >
-                    {t("Retry", "আবার চেষ্টা")}
+                    {"Retry"}
                   </button>
                 </div>
               )}
@@ -436,7 +464,7 @@ export default function AIChefModal({
                           className="min-h-[34px] px-3 rounded-full bg-[#2B2420] hover:bg-[#3A312B] text-[#F5EFE8] text-xs font-medium inline-flex items-center gap-1.5"
                         >
                           {copied ? <Check size={13} weight="bold" /> : <Copy size={13} />}
-                          <span>{copied ? t("Copied", "কপি হয়েছে") : t("Copy", "কপি")}</span>
+                          <span>{copied ? "Copied" : "Copy"}</span>
                         </button>
                         <button
                           type="button"
@@ -444,16 +472,16 @@ export default function AIChefModal({
                           className="min-h-[34px] px-3 rounded-full bg-[var(--color-terracotta)] hover:bg-[var(--color-terracotta-hover)] text-white text-xs font-semibold inline-flex items-center gap-1.5"
                         >
                           <BookmarkSimple size={13} weight={saved ? "fill" : "regular"} />
-                          <span>{saved ? t("Saved", "সংরক্ষিত") : t("Save", "সংরক্ষণ")}</span>
+                          <span>{saved ? "Saved" : "Save"}</span>
                         </button>
                       </div>
                     </div>
 
                     <h3 className="font-display text-2xl font-semibold">
-                      {locale === "bn" ? recipe.title.bn || recipe.title_bn : recipe.title.en || recipe.title_en}
+                      {recipe.title || recipe.title_en}
                     </h3>
                     <p className="text-sm text-[#C4B9AB] max-w-[60ch]">
-                      {locale === "bn" ? recipe.tagline.bn : recipe.tagline.en}
+                      {recipe.tagline}
                     </p>
 
                     <div className="flex flex-wrap gap-4 pt-2 font-mono text-xs text-[#E3D9CE] tabular-nums">
@@ -479,24 +507,20 @@ export default function AIChefModal({
                   <div className="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6">
                     <div className="md:col-span-5 space-y-3">
                       <h4 className="font-display text-base font-semibold text-[var(--color-ink)]">
-                        {t("Ingredients", "উপকরণসমূহ")}
+                        {"Ingredients"}
                       </h4>
                       <ul className="space-y-1.5">
                         {recipe.ingredients.map((i, idx) => {
-                          const u = locale === "bn" ? i.unit.bn : i.unit.en;
-                          const q = scaleIngredientQuantity(
-                            i.quantity,
-                            scaleRatio,
-                            i.unit.en || u,
-                            locale
-                          );
+                          const u = i.unit;
+                          const q = scaleIngredientQuantity(i.quantity, scaleRatio, u);
                           return (
                             <li
                               key={idx}
                               className="px-3 py-2 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-between gap-2 text-xs"
                             >
-                              <span className="font-medium text-[var(--color-ink)]">
-                                {locale === "bn" ? i.name.bn : i.name.en}
+                              <span className="flex items-center gap-2 min-w-0 font-medium text-[var(--color-ink)]">
+                                <IngredientImage name={i.name} size="sm" />
+                                <span className="truncate">{i.name}</span>
                               </span>
                               <span className="font-mono font-semibold text-[var(--color-terracotta-text)] tabular-nums shrink-0">
                                 {q} {u}
@@ -509,12 +533,12 @@ export default function AIChefModal({
                         <div className="p-3 rounded-xl bg-[var(--color-turmeric-soft)] text-[var(--color-turmeric-text)] text-xs space-y-1">
                           <div className="font-semibold inline-flex items-center gap-1.5">
                             <Lightbulb size={14} weight="duotone" />
-                            <span>{t("Smart Swaps", "বিকল্প")}</span>
+                            <span>{"Smart Swaps"}</span>
                           </div>
                           {recipe.substitutions.map((s, si) => (
                             <p key={si}>
-                              <strong>{locale === "bn" ? s.ingredient.bn : s.ingredient.en}:</strong>{" "}
-                              {locale === "bn" ? s.substitute.bn : s.substitute.en}
+                              <strong>{s.ingredient}:</strong>{" "}
+                              {s.substitute}
                             </p>
                           ))}
                         </div>
@@ -524,7 +548,7 @@ export default function AIChefModal({
                     <div className="md:col-span-7 space-y-3">
                       <h4 className="font-display text-base font-semibold text-[var(--color-ink)] flex items-center gap-2">
                         <CheckCircle size={17} weight="duotone" className="text-[var(--color-coriander-text)]" />
-                        <span>{t("Steps & Timers", "ধাপ ও টাইমার")}</span>
+                        <span>{"Steps & Timers"}</span>
                       </h4>
                       <ol className="space-y-2.5">
                         {recipe.steps.map((st) => {
@@ -566,7 +590,7 @@ export default function AIChefModal({
                                       isDone ? "line-through text-[var(--color-ink-muted)]" : "text-[var(--color-ink)]"
                                     }`}
                                   >
-                                    {locale === "bn" ? st.instruction.bn : st.instruction.en}
+                                    {st.instruction}
                                   </p>
                                   {hasTimer && (
                                     <div className="flex items-center gap-1.5">
@@ -582,7 +606,7 @@ export default function AIChefModal({
                                           }}
                                           className="px-2.5 py-0.5 rounded-full bg-[var(--color-terracotta)] text-white text-[11px] font-semibold"
                                         >
-                                          {t("Start", "শুরু")}
+                                          {"Start"}
                                         </button>
                                       ) : (
                                         <>

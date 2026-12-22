@@ -4,7 +4,6 @@ import React from "react";
 import { motion } from "framer-motion";
 import { ChefHat, Sparkles, Zap, Globe } from "lucide-react";
 import SmartPantry from "./SmartPantry";
-import { useLanguage, toBengaliNumber } from "./LanguageProvider";
 
 interface HeroProps {
   pantry: string[];
@@ -28,7 +27,6 @@ export default function Hero({
   onSelectRecipe,
   totalRecipes = 20,
 }: HeroProps) {
-  const { locale, t } = useLanguage();
 
   return (
     <section className="relative py-8 sm:py-12 md:py-16">
@@ -62,11 +60,8 @@ export default function Hero({
         >
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/90 backdrop-blur-md border border-slate-200/80 shadow-sm">
             <Sparkles className="w-4 h-4 text-orange-500 animate-spin" />
-            <span className="text-xs sm:text-sm font-extrabold text-slate-800 tracking-wide font-bangla">
-              {t(
-                "✨ AI-Powered Bilingual Recipe Discovery & Smart Pantry",
-                "✨ এআই-চালিত দ্বিভাষিক রেসিপি ও স্মার্ট প্যান্ট্রি আবিষ্কারক"
-              )}
+            <span className="text-xs sm:text-sm font-extrabold text-slate-800 tracking-wide ">
+              {"✨ AI-Powered Bilingual Recipe Discovery & Smart Pantry"}
             </span>
           </div>
         </motion.div>
@@ -95,20 +90,17 @@ export default function Hero({
             </div>
           </motion.div>
 
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tight leading-[1.1] font-bangla">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black tracking-tight leading-[1.1] ">
             <span className="text-slate-900">
-              {locale === "en" ? "whatto" : "আজ কী "}
+              {"whatto"}
             </span>
             <span className="bg-gradient-to-r from-red-600 via-orange-500 to-amber-600 bg-clip-text text-transparent">
-              {locale === "en" ? "Cook?" : "রান্না করবেন?"}
+              {"Cook?"}
             </span>
           </h1>
 
-          <p className="text-sm sm:text-base md:text-lg lg:text-xl text-slate-600 font-medium max-w-2xl mx-auto leading-relaxed mt-3 sm:mt-4 font-bangla">
-            {t(
-              "Stop wondering what to make. Select what's in your fridge, match curated dishes by percentage, or let our AI Chef invent custom meals with nutrition macros instantly.",
-              "ঘরে যা আছে তা বেছে নিন, শতভাগ মিলে যাওয়া রেসিপি খুঁজুন অথবা এআই শেফ দিয়ে তাৎক্ষণিক পুষ্টির হিসাবসহ সম্পূর্ণ নতুন রেসিপি তৈরি করুন।"
-            )}
+          <p className="text-sm sm:text-base md:text-lg lg:text-xl text-slate-600 font-medium max-w-2xl mx-auto leading-relaxed mt-3 sm:mt-4 ">
+            {"Stop wondering what to make. Select what's in your fridge, match curated dishes by percentage, or let our AI Chef invent custom meals with nutrition macros instantly."}
           </p>
         </motion.div>
 
@@ -140,21 +132,19 @@ export default function Hero({
           <div className="flex items-center gap-2 bg-white/80 backdrop-blur-sm px-3.5 py-1.5 rounded-full border border-slate-200/80 shadow-xs">
             <div className="w-2 h-2 bg-emerald-500 rounded-full" />
             <span>
-              {locale === "bn"
-                ? `${toBengaliNumber(20)}+ কিউরেটেড ও ∞ এআই রেসিপি`
-                : "20+ Curated & ∞ AI Recipes"}
+              {"20+ Curated & ∞ AI Recipes"}
             </span>
           </div>
 
           <div className="flex items-center gap-2 bg-white/80 backdrop-blur-sm px-3.5 py-1.5 rounded-full border border-slate-200/80 shadow-xs">
             <Zap className="w-3.5 h-3.5 text-orange-500" />
-            <span>{t("Pantry Match % Scoring", "প্যান্ট্রি ম্যাচিং স্কোরিং")}</span>
+            <span>{"Pantry Match % Scoring"}</span>
           </div>
 
           <div className="flex items-center gap-2 bg-white/80 backdrop-blur-sm px-3.5 py-1.5 rounded-full border border-slate-200/80 shadow-xs">
             <Globe className="w-3.5 h-3.5 text-blue-500" />
-            <span className="font-bangla">
-              {t("EN | বাংলা Bilingual Engine", "ইংরেজি ও বাংলা ইঞ্জিন")}
+            <span className="">
+              {"Pantry-First Culinary Engine"}
             </span>
           </div>
         </motion.div>

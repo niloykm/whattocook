@@ -4,7 +4,6 @@ import React from "react";
 import Link from "next/link";
 import { Clock, Check, WarningCircle, ArrowRight } from "@phosphor-icons/react";
 import RecipeImage from "./RecipeImage";
-import { toBengaliNumber } from "./LanguageProvider";
 
 type Locale = "en" | "bn";
 
@@ -46,7 +45,7 @@ export default function IngredientMatchRecipeCard({
   const isComplete = matchPercent >= 0.99;
   const totalTime = (recipe.prep_time || 15) + (recipe.cook_time || 20);
   const percentInt = Math.round(matchPercent * 100);
-  const title = locale === "bn" ? recipe.title_bn || recipe.title_en : recipe.title_en;
+  const title = recipe.title_en;
 
   return (
     <Link href={`/recipes/${recipe.slug}`} className="block h-full group">
@@ -67,9 +66,7 @@ export default function IngredientMatchRecipeCard({
           >
             {isComplete ? <Check size={11} weight="bold" /> : <WarningCircle size={12} weight="fill" />}
             <span>
-              {locale === "bn"
-                ? `${toBengaliNumber(percentInt)}% মিল`
-                : `${percentInt}% match`}
+              {`${percentInt}% match`}
             </span>
           </span>
         </div>
@@ -80,7 +77,7 @@ export default function IngredientMatchRecipeCard({
               <span>{recipe.cuisine}</span>
               <span className="inline-flex items-center gap-1">
                 <Clock size={12} weight="duotone" />
-                {locale === "bn" ? `${toBengaliNumber(totalTime)} মি.` : `${totalTime}m`}
+                {`${totalTime}m`}
               </span>
             </div>
 
@@ -90,15 +87,11 @@ export default function IngredientMatchRecipeCard({
 
             <div className="text-xs font-mono flex items-center gap-2 tabular-nums">
               <span className="text-[var(--color-coriander-text)] font-semibold">
-                {locale === "bn"
-                  ? `${toBengaliNumber(matchedCount)}টি আছে`
-                  : `${matchedCount} on hand`}
+                {`${matchedCount} on hand`}
               </span>
               <span className="text-[var(--color-ink-muted)]">·</span>
               <span className="text-[var(--color-ink-muted)]">
-                {locale === "bn"
-                  ? `${toBengaliNumber(missingCount)}টি নেই`
-                  : `${missingCount} missing`}
+                {`${missingCount} missing`}
               </span>
             </div>
           </div>
@@ -108,7 +101,7 @@ export default function IngredientMatchRecipeCard({
               {recipe.macros?.calories ? `${recipe.macros.calories} kcal` : recipe.difficulty}
             </span>
             <span className="inline-flex items-center gap-1 font-semibold text-[var(--color-terracotta-text)]">
-              <span>{locale === "bn" ? "রান্না" : "Cook"}</span>
+              <span>{"Cook"}</span>
               <ArrowRight size={12} weight="bold" />
             </span>
           </div>

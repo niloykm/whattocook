@@ -1,19 +1,18 @@
 # WHAT TO COOK — MODERN SPICE & CAST-IRON COOKBOOK KITCHEN (DESIGN SYSTEM)
 
-> Phase 4 spec draft. Read-only audit baseline: https://whattocook-niloy.vercel.app/
-> Zero application code was modified during this audit.
+> Production design system spec. English-only UI with authentic English dish names (e.g., `Classic Shorshe Ilish`, `Old Dhaka Kacchi Biryani`, `Aloo Bhorta`).
 
 ---
 
 ## 1. Product Direction & Tone
 
-**Archetype:** Modern Spice & Cast-Iron Cookbook Kitchen — warm, editorial, tactile. Light surface like parchment/cast-iron seasoning; dark surface like a seasoned pan at night. High legibility, print-monograph hierarchy, bilingual (EN / বাংলা) first-class.
+**Archetype:** Modern Spice & Cast-Iron Cookbook Kitchen — warm, editorial, tactile. Light surface like parchment/cast-iron seasoning; dark surface like a seasoned pan at night. High legibility, print-monograph hierarchy, English-only first-class experience.
 
 **Focal Hierarchy (`1-to-3` Rule):**
 - Home (`/`): One primary decision surface (Pantry Filter + Mode Switcher) driving a crisp recipe stream; single primary CTA per card ("Cook").
 - Catalog (`/recipes`): Unified page-level category/search bar + 3-column recipe grid + single AI Chef Studio action.
 - Recipe Detail (`/recipes/[slug]`): Editorial hero + primary "Start Cooking" action + secondary utility bar (Print, Wishlist, Report, Watch Video) + two-column step tracker and scaled ingredient ledger.
-- Request Recipe (`/request-recipe` **and all sub-routes**): Must render the shared `N7` Sticky Translucent Header + `Ft3` Footer (currently missing).
+- Request Recipe (`/request-recipe` **and all sub-routes**): Must render the shared `N7` Sticky Translucent Header + `Ft3` Footer.
 
 ---
 
@@ -22,38 +21,39 @@
 ### Light — "Parchment Surface"
 | Token | OKLCH | Fallback Hex | Usage |
 |-------|-------|--------------|-------|
-| `--color-surface` | `oklch(0.98 0.005 0.02)` | `#FAF6F0` | Canvas / body background |
-| `--color-ink` | `oklch(0.22 0.01 0.02)` | `#1C1714` | Primary text |
-| `--color-ink-soft` | `oklch(0.45 0.01 0.02)` | `#5C4F46` | Secondary text |
-| `--color-border` | `oklch(0.88 0.005 0.02)` | `#DDD6CE` | Hairline borders |
-| `--color-card` | `oklch(1 0.008 0.02)` | `#FFFFFF` | Cards / modals |
-| `--color-terracotta` | `oklch(0.55 0.18 0.04)` | Terracotta-chili **primary** | Primary buttons, active states |
-| `--color-coriander` | `oklch(0.62 0.10 0.08)` | Coriander **secondary** | Secondary UI, subtle accents |
-| `--color-turmeric` | `oklch(0.82 0.20 0.10)` | Turmeric **accent** | Badges, accents, callouts |
+| `--color-surface` | `oklch(0.974 0.011 76)` | `#FAF6F0` | Canvas / body background |
+| `--color-raised` (`--color-surface-elevated`) | `oklch(0.992 0.005 76)` | `#FFFDFA` | Raised thumbnail/ingredient containers |
+| `--color-ink` | `oklch(0.21 0.018 48)` | `#1C1714` | Primary text |
+| `--color-ink-soft` | `oklch(0.41 0.019 52)` | `#584B42` | Secondary text |
+| `--color-border` | `oklch(0.875 0.014 72)` | `#DDD4C8` | Hairline borders |
+| `--color-card` | `oklch(1 0.004 75)` | `#FFFFFF` | Cards / modals |
+| `--color-terracotta` | `oklch(0.51 0.165 36)` | `#B83A18` | Primary buttons, active states |
+| `--color-coriander` | `oklch(0.48 0.105 152)` | `#2F6F4E` | Secondary UI, subtle accents |
+| `--color-turmeric` | `oklch(0.79 0.165 80)` | `#E3AC28` | Badges, accents, callouts |
 
 ### Dark — "Seasoned Cast-Iron"
 | Token | OKLCH | Fallback Hex | Usage |
 |-------|-------|--------------|-------|
-| `--color-surface` | `oklch(0.18 0.005 0.02)` | `#14110F` | Canvas / body background |
-| `--color-ink` | `oklch(0.94 0.005 0.02)` | `#F5EFE8` | Primary text |
-| `--color-ink-soft` | `oklch(0.62 0.01 0.02)` | `#B8AFA3` | Secondary text |
-| `--color-border` | `oklch(0.26 0.005 0.02)` | `#3A322D` | Hairline borders |
-| `--color-card` | `oklch(0.22 0.005 0.02)` | `#1C1714` | Cards / modals |
-| `--color-terracotta` | `oklch(0.62 0.18 0.04)` | Terracotta-chili **primary** (lifted) | Primary buttons |
-| `--color-coriander` | `oklch(0.68 0.10 0.08)` | Coriander **secondary** | Secondary UI |
-| `--color-turmeric` | `oklch(0.85 0.20 0.10)` | Turmeric **accent** | Badges, accents |
+| `--color-surface` | `oklch(0.175 0.011 48)` | `#14110F` | Canvas / body background |
+| `--color-raised` (`--color-surface-elevated`) | `oklch(0.245 0.014 48)` | `#251F1B` | Raised thumbnail/ingredient containers |
+| `--color-ink` | `oklch(0.945 0.012 76)` | `#F5EFE8` | Primary text |
+| `--color-ink-soft` | `oklch(0.785 0.014 70)` | `#C4B9AB` | Secondary text |
+| `--color-border` | `oklch(0.32 0.014 52)` | `#3E352F` | Hairline borders |
+| `--color-card` | `oklch(0.225 0.013 48)` | `#201A16` | Cards / modals |
+| `--color-terracotta` | `oklch(0.56 0.165 38)` | `#CA4B28` | Primary buttons |
+| `--color-coriander` | `oklch(0.60 0.115 152)` | `#479B6E` | Secondary UI |
+| `--color-turmeric` | `oklch(0.83 0.155 82)` | `#F0BD42` | Badges, accents |
 
 **Contrast rule:** All text must meet WCAG AA ≥4.5:1 against its immediate background in both themes.
 
 ---
 
-## 3. Typography & Scale
+## 3. Typography & Scale (English-Only)
 
 | Role | Font | CSS var | Usage |
 |------|------|---------|-------|
-| Display / titles | `Fraunces` | `--font-display` | `h1`–`h2`, editorial headings, tracking `-0.02em` |
-| English UI / body | `DM Sans` | `--font-sans` | Body, buttons, nav, meta |
-| Bangla | `Hind Siliguri` | `--font-bangla` | Applied when `locale === "bn"` / `[lang="bn"]` |
+| Display / titles | `Fraunces` | `--font-display` | `h1`–`h2`, editorial headings, tracking `-0.025em` |
+| UI / body | `DM Sans` | `--font-sans` | Body, buttons, nav, meta |
 | Tabular numbers | `JetBrains Mono` | `--font-mono` | Timers, macros, quantities, `font-variant-numeric: tabular-nums` |
 
 **Type scale:**
@@ -82,27 +82,32 @@
 
 ## 5. Iconography
 
-- **Primary:** `@phosphor-icons/react` (duotone-weight friendly, kitchen-appropriate glyphs)
-- **Existing:** `lucide-react` may remain for non-critical spots, but all new navigation/action icons use Phosphor.
-- **Status:** `@phosphor-icons/react` is **NOT installed** — must be added to `package.json`.
+- **Primary:** `@phosphor-icons/react` (installed — duotone-weight friendly, kitchen-appropriate glyphs for navigation and controls).
+- **Existing:** `lucide-react` may remain for non-critical spots.
+- **Ingredients never use generic icons or emojis:** Every ingredient pill, chip, row, search option, and card renders its real photo via `<IngredientImage />`.
 
 ---
 
 ## 6. Logo Gate
 
 - **KEEP** existing custom `whattoCook` geometric pot SVG mark (`components/WhatToCookLogo.tsx`, `viewBox="0 0 32 32"`, terracotta chili + pot geometry).
-- **Fix:** Logo `Link` to `/` must also trigger **smooth scroll-to-top** (`window.scrollTo({ top: 0, behavior: "smooth" })`) on click.
+- Logo `Link` to `/` triggers **smooth scroll-to-top** (`window.scrollTo({ top: 0, behavior: "smooth" })`) on click.
 - Wordmark: `whatto<span>Cook</span>` with `Cook` in terracotta.
 
 ---
 
-## 7. Media Rule (Strict)
+## 7. Media & Per-Ingredient Photography Standard (Strict)
 
 - **Zero** YouTube thumbnails with text/faces (`i.ytimg.com`, `img.youtube.com`).
-- **Zero** duplicate stock photos (each recipe image must be unique).
-- **Verified free-license photography only:** TheMealDB, Unsplash, Pexels (source URL + license recorded in `CREDITS.md`), or self-authored SVGs under `public/`.
+- **Zero** duplicate recipe stock photos (each recipe image must be unique).
+- **Zero** generic placeholder SVGs used as primary ingredient images.
+- **Mandatory Per-Ingredient Photography (`components/IngredientImage.tsx` + `data/ingredient-images.json`):**
+  - Every ingredient rendered anywhere in the app (`PantryFilter`, `SmartPantry`, `IngredientSearch`, `RecipeDetailClient`, `PrintViewClient`, `RecipeModal`, `CookingModeModal`, `AIChefModal`, `/request-recipe/by-ingredients`, `/request-recipe/submit`, `/user/allergies`, `/user/wishlist`, `/ingredients`, `/admin/ingredients`) uses `<IngredientImage name={...} size="xs|sm|md|lg" />`.
+  - Standard ingredients use verified transparent PNG cutouts from **TheMealDB** (`www.themealdb.com/images/ingredients/`, rendered with `object-contain p-0.5`).
+  - Regional / South Asian ingredients without an exact TheMealDB PNG (`Hilsa Fish`, `Rohu Fish`, `Pabda Fish`, `Koi Fish`, `Dried Fish (Shutki)`, `Nigella Seeds (Kalojira)`, `Panch Phoron`, `Garam Masala`, `Mustard Oil`, `Chinigura Rice`, `Ghee`, `Bitter Gourd`, `Bottle Gourd`, `Red Amaranth`, `Date Palm Jaggery`, `Fried Onions (Birista)`) use unique, HTTP-verified free-license **Pexels** photos (`object-cover`).
+  - Explicit pixel `width` and `height` per size (`xs=20`, `sm=28`, `md=36`, `lg=48`) guarantee `CLS === 0`, styled inside `bg-raised border border-border` for clean Light/Dark contrast.
+- **Verified free-license photography only:** TheMealDB, Unsplash, Pexels (source URL + license recorded in `CREDITS.md`).
 - **Mobile-first:** 320px–1440px breakpoints; **44×44px minimum touch targets** on all icon buttons.
-- Legacy YouTube-backed dataset lives in `data/remote-recipes-clean.json` and `data/backups/*` — not to be served as recipe imagery going forward.
 
 ---
 

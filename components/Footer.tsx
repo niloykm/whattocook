@@ -4,11 +4,9 @@ import React from "react";
 import Link from "next/link";
 import { ArrowUpRight, EnvelopeSimple } from "@phosphor-icons/react";
 import WhatToCookLogo from "./WhatToCookLogo";
-import { useLanguage, toBengaliNumber } from "./LanguageProvider";
 import { RECIPES } from "@/data/recipes";
 
 export default function Footer() {
-  const { locale, t } = useLanguage();
   const totalCount = RECIPES.length;
 
   return (
@@ -31,18 +29,13 @@ export default function Footer() {
             </Link>
 
             <p className="text-sm sm:text-base text-[var(--color-ink-soft)] leading-relaxed max-w-[52ch]">
-              {t(
-                "A bilingual modern spice & cast-iron cookbook built for real home kitchens. Match everyday pantry items to verified Bangladeshi classics and global dishes with exact measurements and step timers.",
-                "বাস্তব ঘরোয়া রান্নার জন্য তৈরি দ্বিভাষিক আধুনিক রান্নাবই। হাতে থাকা উপকরণ দিয়েই খুঁজে নিন খাঁটি বাঙালি ও বিশ্বমানের রেসিপি — সঠিক মাপ ও ধাপভিত্তিক টাইমারসহ।"
-              )}
+              {"A modern spice & cast-iron cookbook built for real home kitchens. Match everyday pantry items to verified Bangladeshi classics and global dishes with exact measurements and step timers."}
             </p>
 
             <div className="inline-flex items-center gap-2 text-xs font-mono text-[var(--color-ink-muted)] tabular-nums pt-1">
               <span className="w-2 h-2 rounded-full bg-[var(--color-coriander)]" />
               <span>
-                {locale === "bn"
-                  ? `${toBengaliNumber(totalCount)}+ যাচাইকৃত রেসিপি · ০ পেইড এপিআই`
-                  : `${totalCount} verified recipes · Free-license photography`}
+                {`${totalCount} verified recipes · Free-license photography`}
               </span>
             </div>
           </div>
@@ -51,7 +44,7 @@ export default function Footer() {
           <div className="md:col-span-5 grid grid-cols-2 gap-8">
             <div className="space-y-3">
               <h3 className="text-xs font-mono uppercase tracking-wider font-semibold text-[var(--color-ink-muted)]">
-                {t("Kitchen", "কিচেন")}
+                {"Kitchen"}
               </h3>
               <ul className="space-y-2.5 text-sm">
                 <li>
@@ -59,7 +52,7 @@ export default function Footer() {
                     href="/"
                     className="text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] transition-colors"
                   >
-                    {t("Pantry Matcher", "প্যান্ট্রি ম্যাচার")}
+                    {"Pantry Matcher"}
                   </Link>
                 </li>
                 <li>
@@ -67,7 +60,7 @@ export default function Footer() {
                     href="/recipes"
                     className="text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] transition-colors"
                   >
-                    {t("All Recipes", "সব রেসিপি")}
+                    {"All Recipes"}
                   </Link>
                 </li>
                 <li>
@@ -75,7 +68,7 @@ export default function Footer() {
                     href="/request-recipe"
                     className="text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] transition-colors"
                   >
-                    {t("Request a Recipe", "রেসিপি অনুরোধ")}
+                    {"Request a Recipe"}
                   </Link>
                 </li>
                 <li>
@@ -83,7 +76,7 @@ export default function Footer() {
                     href="/request-recipe/submit"
                     className="text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] transition-colors"
                   >
-                    {t("Submit Yours", "রেসিপি জমা দিন")}
+                    {"Submit Yours"}
                   </Link>
                 </li>
               </ul>
@@ -91,7 +84,7 @@ export default function Footer() {
 
             <div className="space-y-3">
               <h3 className="text-xs font-mono uppercase tracking-wider font-semibold text-[var(--color-ink-muted)]">
-                {t("Studio", "স্টুডিও")}
+                {"Studio"}
               </h3>
               <ul className="space-y-2.5 text-sm">
                 <li>
@@ -111,11 +104,11 @@ export default function Footer() {
                     className="inline-flex items-center gap-1.5 text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] transition-colors break-all"
                   >
                     <EnvelopeSimple size={14} weight="duotone" className="shrink-0" />
-                    <span>{t("Contact", "যোগাযোগ")}</span>
+                    <span>{"Contact"}</span>
                   </a>
                 </li>
                 <li className="text-xs text-[var(--color-ink-muted)] pt-2">
-                  {t("Open-data via TheMealDB, Pexels & Unsplash.", "তথ্যসূত্র: TheMealDB, Pexels ও Unsplash।")}
+                  {"Open-data via TheMealDB, Pexels & Unsplash."}
                 </li>
               </ul>
             </div>
@@ -124,13 +117,10 @@ export default function Footer() {
 
         <div className="mt-10 pt-6 border-t border-[var(--color-border)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[var(--color-ink-muted)]">
           <p className="font-mono">
-            © 2026 whattoCook. {t("All rights reserved.", "সর্বস্বত্ব সংরক্ষিত।")}
+            © 2026 whattoCook. {"All rights reserved."}
           </p>
           <p>
-            {t(
-              "Crafted for everyday home cooks · Light & Cast-Iron Dark",
-              "প্রতিদিনের ঘরোয়া রান্নার জন্য · লাইট ও ডার্ক থিম"
-            )}
+            {"Crafted for everyday home cooks · Light & Cast-Iron Dark"}
           </p>
         </div>
       </div>

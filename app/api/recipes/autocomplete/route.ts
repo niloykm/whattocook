@@ -13,7 +13,6 @@ export async function GET(request: Request) {
   const recipeSuggestions = RECIPES.filter(
     (r) =>
       normalizeIngredient(r.title_en).includes(term) ||
-      normalizeIngredient(r.title_bn).includes(term) ||
       normalizeIngredient(r.cuisine).includes(term) ||
       normalizeIngredient(r.category).includes(term)
   )
@@ -21,7 +20,6 @@ export async function GET(request: Request) {
     .map((r) => ({
       type: "recipe",
       label: r.title_en,
-      label_bn: r.title_bn,
       slug: r.slug,
       cuisine: r.cuisine,
     }));

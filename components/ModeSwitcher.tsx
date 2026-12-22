@@ -4,7 +4,6 @@ import React from "react";
 import { motion } from "framer-motion";
 import { Sparkle, Clock, CookingPot, Heart, Flame } from "@phosphor-icons/react";
 import { DecisionMode } from "@/types/culinary";
-import { useLanguage } from "./LanguageProvider";
 import { SPRING } from "@/lib/motion";
 
 interface ModeSwitcherProps {
@@ -13,30 +12,28 @@ interface ModeSwitcherProps {
 }
 
 export default function ModeSwitcher({ currentMode, onSelectMode }: ModeSwitcherProps) {
-  const { locale } = useLanguage();
 
-  const modes: {
-    id: DecisionMode;
-    label_en: string;
-    label_bn: string;
-    Icon: React.ElementType;
-  }[] = [
-    { id: "pantry-match", label_en: "Pantry Match", label_bn: "প্যান্ট্রি ম্যাচ", Icon: Sparkle },
-    { id: "quick-20", label_en: "Under 20m", label_bn: "২০ মি. কম", Icon: Clock },
-    { id: "one-pot", label_en: "One-Pot", label_bn: "এক পাত্রে", Icon: CookingPot },
-    { id: "comfort-desi", label_en: "Desi Classics", label_bn: "দেশীয় স্বাদ", Icon: Heart },
-    { id: "high-protein", label_en: "High Protein", label_bn: "উচ্চ প্রোটিন", Icon: Flame },
-  ];
+const MODE_OPTIONS: {
+  id: DecisionMode;
+  label_en: string;
+  Icon: React.ElementType;
+}[] = [
+  { id: "pantry-match", label_en: "Pantry Match", Icon: Sparkle },
+  { id: "quick-20", label_en: "Under 20m", Icon: Clock },
+  { id: "one-pot", label_en: "One-Pot", Icon: CookingPot },
+  { id: "comfort-desi", label_en: "Desi Classics", Icon: Heart },
+  { id: "high-protein", label_en: "High Protein", Icon: Flame },
+];
 
   return (
     <div
       role="tablist"
-      aria-label={locale === "bn" ? "রান্নার মোড" : "Meal discovery modes"}
+      aria-label={"Meal discovery modes"}
       className="w-full p-1 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-subtle)] flex items-center gap-1 overflow-x-auto scrollbar-hidden"
     >
-      {modes.map(({ id, label_en, label_bn, Icon }) => {
+      {MODE_OPTIONS.map(({ id, label_en, Icon }) => {
         const active = currentMode === id;
-        const label = locale === "bn" ? label_bn : label_en;
+        const label = label_en;
 
         return (
           <button

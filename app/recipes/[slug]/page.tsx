@@ -15,11 +15,10 @@ export async function generateMetadata({ params }: any) {
   const recipe = await getRecipeBySlug(slug);
   if (!recipe) return { title: "Recipe" };
 
-  const title = recipe.title_en || recipe.title_bn || "Recipe";
+  const title = recipe.title_en || "Recipe";
   const description =
     (recipe as any).blogContent?.intro_en ||
     recipe.title_en ||
-    recipe.title_bn ||
     "Delicious recipe";
   const image = recipe.image || "/recipe-placeholder.svg";
 
@@ -63,7 +62,7 @@ export default async function RecipePage({
     const schema: any = {
       "@context": "https://schema.org/",
       "@type": "Recipe",
-      name: recipe.title_en || recipe.title_bn,
+      name: recipe.title_en,
       image: recipe.image ? [recipe.image] : ["/recipe-placeholder.svg"],
       recipeCuisine: recipe.cuisine || undefined,
       recipeCategory: recipe.category || undefined,

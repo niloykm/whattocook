@@ -3,7 +3,6 @@
 import React, { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { X } from "@phosphor-icons/react";
-import { toBengaliNumber } from "./LanguageProvider";
 import { SPRING } from "@/lib/motion";
 
 type CategoryStats = {
@@ -13,7 +12,6 @@ type CategoryStats = {
 };
 
 type CategoryFiltersProps = {
-  locale: "en" | "bn";
   categoryStats: CategoryStats[];
   selectedCategory: string | null;
   setSelectedCategory: (cat: string | null) => void;
@@ -24,7 +22,6 @@ type CategoryFiltersProps = {
 };
 
 export default function CategoryFilters({
-  locale,
   categoryStats,
   selectedCategory,
   setSelectedCategory,
@@ -80,10 +77,10 @@ export default function CategoryFilters({
             aria-hidden="true"
           />
         )}
-        <span className="relative z-10">{locale === "en" ? "All" : "সব"}</span>
+        <span className="relative z-10">{"All"}</span>
         {showChipCounts && totalCount !== undefined && (
           <span className="relative z-10 font-mono text-[10px] font-semibold text-[var(--color-ink-muted)] tabular-nums">
-            {locale === "bn" ? toBengaliNumber(totalCount) : totalCount}
+            {totalCount}
           </span>
         )}
       </button>
@@ -120,7 +117,7 @@ export default function CategoryFilters({
                   active ? "text-[var(--color-terracotta-text)]" : "text-[var(--color-ink-muted)]"
                 }`}
               >
-                {locale === "bn" ? toBengaliNumber(cat.count) : cat.count}
+                {cat.count}
               </span>
             )}
           </button>
@@ -134,7 +131,7 @@ export default function CategoryFilters({
           className="shrink-0 inline-flex items-center gap-1 min-h-[38px] px-3 py-1.5 rounded-full text-xs font-medium text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] transition-colors"
         >
           <X size={12} weight="bold" />
-          <span>{locale === "en" ? "Clear" : "মুছুন"}</span>
+          <span>{"Clear"}</span>
         </button>
       )}
     </div>

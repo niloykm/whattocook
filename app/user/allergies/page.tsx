@@ -5,6 +5,7 @@ import supabase from "@/lib/supabaseClient";
 import { AlertTriangle, Plus, Trash2, ArrowLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
+import IngredientImage from "@/components/IngredientImage";
 
 export default function MyAllergiesPage() {
   const [user, setUser] = useState<any>(null);
@@ -469,16 +470,9 @@ export default function MyAllergiesPage() {
                   }}
                   className="w-full text-left px-4 py-3 hover:bg-amber-50 transition-colors flex items-center gap-3"
                 >
-                  <img
-                    src={s.img || "/images/placeholder-ingredient.png"}
-                    alt={s.name_en}
-                    className="w-8 h-8 rounded mr-2 object-cover"
-                  />
+                  <IngredientImage name={s.name_en} size="sm" srcOverride={s.img} />
                   <div>
                     <div className="font-semibold">{s.name_en}</div>
-                    {s.name_bn && (
-                      <div className="text-xs text-slate-500">{s.name_bn}</div>
-                    )}
                   </div>
                 </button>
               ))}
@@ -517,9 +511,7 @@ export default function MyAllergiesPage() {
                   className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-5 shadow-md hover:shadow-lg border border-slate-100/80 transition-[transform,opacity,background-color,border-color] duration-300 flex items-center justify-between group"
                 >
                   <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
-                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-gradient-to-br from-amber-100 to-yellow-100 flex items-center justify-center shadow-sm flex-shrink-0">
-                      <AlertTriangle size={24} className="text-amber-600" />
-                    </div>
+                    <IngredientImage name={allergy.name_en || allergy.name_bn} size="lg" />
                     <div className="flex-1 min-w-0">
                       <h3 className="font-bold text-base sm:text-lg text-slate-900 truncate">
                         {allergy.name_en || allergy.name_bn}

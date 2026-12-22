@@ -1,1761 +1,5508 @@
-// 48 authentic, culturally accurate Bangladeshi & South Asian recipes
+// 48 authentic Bangladeshi & South Asian recipes (English-only)
 // Every ingredient includes canonical pantry key in `name_en` for accurate Pantry Matcher scoring.
 
-const bi = (en, bn) => ({ en, bn });
-const ing = (labelEn, labelBn, keyEn, keyBn, quantity, unitEn, unitBn, category = "staple", essential = true) => ({
-  name: bi(labelEn, labelBn),
-  name_en: keyEn,
-  name_bn: keyBn,
-  quantity,
-  unit_en: unitEn,
-  unit_bn: unitBn,
-  category,
-  essential,
-});
-const st = (n, en, bn, timerMinutes, tipEn, tipBn) => ({
-  step_number: n,
-  instruction: bi(en, bn),
-  instruction_en: en,
-  instruction_bn: bn,
-  ...(timerMinutes ? { timerMinutes } : {}),
-  ...(tipEn ? { tip: bi(tipEn, tipBn || tipEn) } : {}),
-});
-const sub = (fromEn, fromBn, toEn, toBn, whyEn, whyBn) => ({
-  ingredient: bi(fromEn, fromBn),
-  substitute: bi(toEn, toBn),
-  reason: bi(whyEn, whyBn),
-});
-
 export const BD_SOUTH_ASIAN_RECIPES = [
-  // 1. Shorshe Ilish
   {
-    slug: "shorshe-ilish",
-    title: bi("Classic Shorshe Ilish (Hilsa in Mustard Sauce)", "ঐতিহ্যবাহী সর্ষে ইলিশ"),
-    description: bi(
-      "Bangladesh's iconic national dish: succulent Padma hilsa steaks gently simmered in a pungent, silky gravy of freshly ground yellow-and-black mustard paste, green chilies, and pure mustard oil.",
-      "বাংলাদেশের ঐতিহ্যবাহী খাবার — সরিষা বাটা, কাঁচা মরিচ ও খাঁটি সরিষার তেলের ঝাঁঝালো ও মসৃণ ঝোলে রান্না করা সুস্বাদু ইলিশ মাছ।"
-    ),
-    imageQueries: ["fish curry mustard yellow gravy bowl", "bengali fish curry bowl", "spicy fish curry rice"],
-    rejectTerms: ["idli", "dosa", "sandwich", "pizza", "burger", "sushi", "cake", "salad"],
-    cuisine: "Bangladeshi",
-    category: "Bangladeshi Classics",
-    foodCategory: "Lunch",
-    difficulty: "Medium",
-    prep_time: 15,
-    cook_time: 20,
-    servings: 4,
-    spiceLevel: bi("Medium-Hot", "মাঝারি-ঝাল"),
-    macros: { calories: 410, protein: 28, carbs: 6, fats: 31 },
-    tags: ["Desi", "Classic", "Comfort", "High Protein", "Gluten-Free", "One-Pot"],
-    ingredients: [
-      ing("Hilsa (Ilish) steaks", "ইলিশ মাছের টুকরো", "Fish", "মাছ", 6, "pieces", "টুকরো", "protein", true),
-      ing("Yellow & black mustard seeds", "হলুদ ও কালো সরিষা", "Mustard", "সরিষা", 3, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Pure mustard oil", "খাঁটি সরিষার তেল", "Mustard Oil", "সরিষার তেল", 4, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Green chilies (slit)", "কাঁচা মরিচ চেরা", "Chili", "মরিচ", 6, "pieces", "টি", "seasoning", true),
-      ing("Turmeric powder", "হলুদ গুঁড়া", "Turmeric", "হলুদ", 1, "tsp", "চা চামচ", "seasoning", true),
-      ing("Nigella seeds (kalojira)", "কালোজিরা", "Nigella Seeds", "কালোজিরা", 0.5, "tsp", "চা চামচ", "seasoning", false),
-      ing("Salt", "লবণ", "Salt", "লবণ", 1.25, "tsp", "চা চামচ", "seasoning", true),
+    "slug": "shorshe-ilish",
+    "title": "Classic Shorshe Ilish (Hilsa in Mustard Sauce)",
+    "description": "Bangladesh's iconic national dish: succulent Padma hilsa steaks gently simmered in a pungent, silky gravy of freshly ground yellow-and-black mustard paste, green chilies, and pure mustard oil.",
+    "imageQueries": [
+      "fish curry mustard yellow gravy bowl",
+      "bengali fish curry bowl",
+      "spicy fish curry rice"
     ],
-    steps: [
-      st(1, "Soak mustard seeds in warm water with a pinch of salt and 2 green chilies for 10 minutes, then grind into a smooth, creamy paste.", "সরিষা সামান্য লবণ ও ২টি কাঁচা মরিচ দিয়ে ১০ মিনিট ভিজিয়ে রেখে মিহি করে বেটে নিন।", 10, "Soaking with salt and green chili prevents bitterness.", "লবণ ও কাঁচা মরিচ দিয়ে বাটলে সরিষা তিতা হয় না।"),
-      st(2, "Rub hilsa steaks lightly with half the turmeric, half the salt, and 1 tbsp raw mustard oil. Let rest for 5 minutes.", "মাছের টুকরোগুলো অর্ধেক হলুদ, লবণ ও ১ টেবিল চামচ কাঁচা সরিষার তেল দিয়ে মেখে ৫ মিনিট রাখুন।", 5),
-      st(3, "Heat remaining mustard oil in a wide pan until lightly smoking. Lower heat, temper nigella seeds, then pour in the mustard paste with remaining turmeric and 1 cup warm water.", "বাকি সরিষার তেল গরম করে ধোঁয়া উঠলে আঁচ কমিয়ে কালোজিরা ফোড়ন দিন। সরিষা বাটা, বাকি হলুদ ও ১ কাপ গরম পানি দিন।", 4),
-      st(4, "Gently slide in the hilsa pieces. Cover and simmer on low heat for 10 minutes without stirring aggressively — swirl the pan softly so steaks stay intact.", "মাছের টুকরোগুলো আলতো করে বসিয়ে দিন। ঢাকনা দিয়ে কম আঁচে ১০ মিনিট রান্না করুন, চামচ না দিয়ে প্যান হালকা ঝাঁকিয়ে নিন।", 10),
-      st(5, "Finish with slit green chilies and a drizzle of raw mustard oil. Cover off heat for 2 minutes before serving with steamed rice.", "চেরা কাঁচা মরিচ ও সামান্য কাঁচা সরিষার তেল ছড়িয়ে চুলা বন্ধ করে ২ মিনিট ঢেকে রাখুন। গরম ভাতের সাথে পরিবেশন করুন।", 2),
+    "rejectTerms": [
+      "idli",
+      "dosa",
+      "sandwich",
+      "pizza",
+      "burger",
+      "sushi",
+      "cake",
+      "salad"
     ],
-    substitutions: [sub("Hilsa fish", "ইলিশ মাছ", "Rui or Salmon steaks", "রুই বা স্যামন মাছ", "Rich firm steaks hold up gently in mustard gravy.", "সরিষার ঝোলে চর্বিযুক্ত মাছ ভালো স্বাদ দেয়।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bangladeshi Classics",
+    "foodCategory": "Lunch",
+    "difficulty": "Medium",
+    "prep_time": 15,
+    "cook_time": 20,
+    "servings": 4,
+    "spiceLevel": "Medium-Hot",
+    "macros": {
+      "calories": 410,
+      "protein": 28,
+      "carbs": 6,
+      "fats": 31
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Comfort",
+      "High Protein",
+      "Gluten-Free",
+      "One-Pot"
+    ],
+    "ingredients": [
+      {
+        "name": "Hilsa (Ilish) steaks",
+        "name_en": "Fish",
+        "quantity": 6,
+        "unit_en": "pieces",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Yellow & black mustard seeds",
+        "name_en": "Mustard",
+        "quantity": 3,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Pure mustard oil",
+        "name_en": "Mustard Oil",
+        "quantity": 4,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Green chilies (slit)",
+        "name_en": "Chili",
+        "quantity": 6,
+        "unit_en": "pieces",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Turmeric powder",
+        "name_en": "Turmeric",
+        "quantity": 1,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Nigella seeds (kalojira)",
+        "name_en": "Nigella Seeds",
+        "quantity": 0.5,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": false
+      },
+      {
+        "name": "Salt",
+        "name_en": "Salt",
+        "quantity": 1.25,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Soak mustard seeds in warm water with a pinch of salt and 2 green chilies for 10 minutes, then grind into a smooth, creamy paste.",
+        "instruction_en": "Soak mustard seeds in warm water with a pinch of salt and 2 green chilies for 10 minutes, then grind into a smooth, creamy paste.",
+        "timerMinutes": 10,
+        "tip": "Soaking with salt and green chili prevents bitterness."
+      },
+      {
+        "step_number": 2,
+        "instruction": "Rub hilsa steaks lightly with half the turmeric, half the salt, and 1 tbsp raw mustard oil. Let rest for 5 minutes.",
+        "instruction_en": "Rub hilsa steaks lightly with half the turmeric, half the salt, and 1 tbsp raw mustard oil. Let rest for 5 minutes.",
+        "timerMinutes": 5
+      },
+      {
+        "step_number": 3,
+        "instruction": "Heat remaining mustard oil in a wide pan until lightly smoking. Lower heat, temper nigella seeds, then pour in the mustard paste with remaining turmeric and 1 cup warm water.",
+        "instruction_en": "Heat remaining mustard oil in a wide pan until lightly smoking. Lower heat, temper nigella seeds, then pour in the mustard paste with remaining turmeric and 1 cup warm water.",
+        "timerMinutes": 4
+      },
+      {
+        "step_number": 4,
+        "instruction": "Gently slide in the hilsa pieces. Cover and simmer on low heat for 10 minutes without stirring aggressively — swirl the pan softly so steaks stay intact.",
+        "instruction_en": "Gently slide in the hilsa pieces. Cover and simmer on low heat for 10 minutes without stirring aggressively — swirl the pan softly so steaks stay intact.",
+        "timerMinutes": 10
+      },
+      {
+        "step_number": 5,
+        "instruction": "Finish with slit green chilies and a drizzle of raw mustard oil. Cover off heat for 2 minutes before serving with steamed rice.",
+        "instruction_en": "Finish with slit green chilies and a drizzle of raw mustard oil. Cover off heat for 2 minutes before serving with steamed rice.",
+        "timerMinutes": 2
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Hilsa fish",
+        "substitute": "Rui or Salmon steaks",
+        "reason": "Rich firm steaks hold up gently in mustard gravy."
+      }
+    ]
   },
-
-  // 2. Old Dhaka Kacchi Biryani
   {
-    slug: "old-dhaka-kacchi-biryani",
-    title: bi("Old Dhaka Kacchi Biryani", "পুরান ঢাকার কাচ্চি বিরিয়ানি"),
-    description: bi(
-      "Festive layered dum biryani with yogurt-marinated mutton, golden fried potatoes, fragrant Chinigura rice, saffron milk, and caramelized birista.",
-      "দই ও গরম মসলায় মেরিনেট করা খাসির মাংস, সোনালী ভাজা আলু, সুগন্ধি চিনিগুঁড়া চাল, জাফরান দুধ ও বেরেস্তার দমে রান্না করা পুরান ঢাকার কাচ্চি বিরিয়ানি।"
-    ),
-    imageQueries: ["mutton biryani saffron basmati rice", "hyderabadi biryani pot", "traditional biryani platter"],
-    rejectTerms: ["idli", "dosa", "pasta", "pizza", "cake"],
-    cuisine: "Bangladeshi",
-    category: "Biriyani & Rice",
-    foodCategory: "Dinner",
-    difficulty: "Hard",
-    prep_time: 40,
-    cook_time: 75,
-    servings: 6,
-    spiceLevel: bi("Medium", "মাঝারি ঝাল"),
-    macros: { calories: 640, protein: 32, carbs: 68, fats: 26 },
-    tags: ["Desi", "Classic", "Comfort", "High Protein", "Festive", "One-Pot"],
-    ingredients: [
-      ing("Mutton (bone-in chunks)", "খাসির মাংস", "Mutton", "খাসির মাংস", 1, "kg", "কেজি", "protein", true),
-      ing("Basmati or Chinigura rice", "বাসমতী বা চিনিগুঁড়া চাল", "Rice", "চাল", 500, "g", "গ্রাম", "staple", true),
-      ing("Potatoes (halved & fried)", "আলু (ভাজা)", "Potato", "আলু", 4, "medium", "টি", "vegetable", true),
-      ing("Plain sour yogurt", "টক দই", "Yogurt", "টক দই", 1, "cup", "কাপ", "dairy", true),
-      ing("Fried onions (birista)", "পেঁয়াজ বেরেস্তা", "Onion", "পেঁয়াজ", 1.5, "cups", "কাপ", "vegetable", true),
-      ing("Ginger & garlic paste", "আদা-রসুন বাটা", "Garlic", "রসুন", 3, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Pure ghee", "খাঁটি ঘি", "Ghee", "ঘি", 0.5, "cup", "কাপ", "seasoning", true),
-      ing("Warm milk with saffron", "জাফরান ভেজানো গরম দুধ", "Milk", "দুধ", 0.5, "cup", "কাপ", "dairy", true),
-      ing("Biryani masala & nutmeg", "বিরিয়ানি মসলা ও জায়ফল", "Cumin", "জিরা", 2, "tbsp", "টেবিল চামচ", "seasoning", true),
+    "slug": "old-dhaka-kacchi-biryani",
+    "title": "Old Dhaka Kacchi Biryani",
+    "description": "Festive layered dum biryani with yogurt-marinated mutton, golden fried potatoes, fragrant Chinigura rice, saffron milk, and caramelized birista.",
+    "imageQueries": [
+      "mutton biryani saffron basmati rice",
+      "hyderabadi biryani pot",
+      "traditional biryani platter"
     ],
-    steps: [
-      st(1, "Marinate mutton with yogurt, ginger-garlic paste, half the birista, biryani masala, salt, and 2 tbsp ghee for at least 2 hours (or overnight).", "খাসির মাংস টক দই, আদা-রসুন বাটা, অর্ধেক বেরেস্তা, বিরিয়ানি মসলা, লবণ ও ২ টেবিল চামচ ঘি দিয়ে কমপক্ষে ২ ঘণ্টা মেরিনেট করুন।", 20, "Overnight marination gives melt-in-mouth tenderness.", "সারারাত মেরিনেট করলে মাংস খুব নরম হয়।"),
-      st(2, "Peel potatoes, rub with salt and a pinch of saffron milk, and fry until golden outside. Soak washed rice for 30 minutes.", "আলু সামান্য লবণ ও জাফরান মেখে সোনালী করে ভেজে নিন। চাল ধুয়ে ৩০ মিনিট ভিজিয়ে রাখুন।", 12),
-      st(3, "Parboil rice in salted boiling water with cardamom and bay leaf until 70% cooked, then drain immediately.", "এলাচ ও তেজপাতা দিয়ে ফুটন্ত লবণ পানিতে চাল ৭০% সেদ্ধ করে পানি ঝরিয়ে নিন।", 8),
-      st(4, "In a heavy-bottomed handi, spread marinated mutton at the base, top with fried potatoes, layer the parboiled rice over top, then drizzle saffron milk, ghee, remaining birista, and mint.", "ভারী হাঁড়িতে প্রথমে মাংস ও আলু সাজিয়ে ওপরে চাল দিন। জাফরান দুধ, ঘি, বাকি বেরেস্তা ও পুদিনা পাতা ছড়িয়ে দিন।", 6),
-      st(5, "Seal lid tightly with dough or foil. Cook on medium-high for 10 minutes, then transfer over a tawa on the lowest heat for 50 minutes. Rest 15 minutes before gently fluffing.", "হাঁড়ির মুখ আটা বা ফয়েল দিয়ে সিল করে মাঝারি আঁচে ১০ মিনিট, তারপর তাওয়ার ওপর একদম কম আঁচে ৫০ মিনিট দমে দিন। পরিবেশনের আগে ১৫ মিনিট রেখে দিন।", 60),
+    "rejectTerms": [
+      "idli",
+      "dosa",
+      "pasta",
+      "pizza",
+      "cake"
     ],
-    substitutions: [sub("Mutton", "খাসির মাংস", "Bone-in beef chuck", "গরুর মাংস", "Rich beef works beautifully in traditional dum style.", "গরুর মাংস দিয়েও কাচ্চি দারুণ হয়।")],
+    "cuisine": "Bangladeshi",
+    "category": "Biriyani & Rice",
+    "foodCategory": "Dinner",
+    "difficulty": "Hard",
+    "prep_time": 40,
+    "cook_time": 75,
+    "servings": 6,
+    "spiceLevel": "Medium",
+    "macros": {
+      "calories": 640,
+      "protein": 32,
+      "carbs": 68,
+      "fats": 26
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Comfort",
+      "High Protein",
+      "Festive",
+      "One-Pot"
+    ],
+    "ingredients": [
+      {
+        "name": "Mutton (bone-in chunks)",
+        "name_en": "Mutton",
+        "quantity": 1,
+        "unit_en": "kg",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Basmati or Chinigura rice",
+        "name_en": "Rice",
+        "quantity": 500,
+        "unit_en": "g",
+        "category": "staple",
+        "essential": true
+      },
+      {
+        "name": "Potatoes (halved & fried)",
+        "name_en": "Potato",
+        "quantity": 4,
+        "unit_en": "medium",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Plain sour yogurt",
+        "name_en": "Yogurt",
+        "quantity": 1,
+        "unit_en": "cup",
+        "category": "dairy",
+        "essential": true
+      },
+      {
+        "name": "Fried onions (birista)",
+        "name_en": "Onion",
+        "quantity": 1.5,
+        "unit_en": "cups",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Ginger & garlic paste",
+        "name_en": "Garlic",
+        "quantity": 3,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Pure ghee",
+        "name_en": "Ghee",
+        "quantity": 0.5,
+        "unit_en": "cup",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Warm milk with saffron",
+        "name_en": "Milk",
+        "quantity": 0.5,
+        "unit_en": "cup",
+        "category": "dairy",
+        "essential": true
+      },
+      {
+        "name": "Biryani masala & nutmeg",
+        "name_en": "Cumin",
+        "quantity": 2,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Marinate mutton with yogurt, ginger-garlic paste, half the birista, biryani masala, salt, and 2 tbsp ghee for at least 2 hours (or overnight).",
+        "instruction_en": "Marinate mutton with yogurt, ginger-garlic paste, half the birista, biryani masala, salt, and 2 tbsp ghee for at least 2 hours (or overnight).",
+        "timerMinutes": 20,
+        "tip": "Overnight marination gives melt-in-mouth tenderness."
+      },
+      {
+        "step_number": 2,
+        "instruction": "Peel potatoes, rub with salt and a pinch of saffron milk, and fry until golden outside. Soak washed rice for 30 minutes.",
+        "instruction_en": "Peel potatoes, rub with salt and a pinch of saffron milk, and fry until golden outside. Soak washed rice for 30 minutes.",
+        "timerMinutes": 12
+      },
+      {
+        "step_number": 3,
+        "instruction": "Parboil rice in salted boiling water with cardamom and bay leaf until 70% cooked, then drain immediately.",
+        "instruction_en": "Parboil rice in salted boiling water with cardamom and bay leaf until 70% cooked, then drain immediately.",
+        "timerMinutes": 8
+      },
+      {
+        "step_number": 4,
+        "instruction": "In a heavy-bottomed handi, spread marinated mutton at the base, top with fried potatoes, layer the parboiled rice over top, then drizzle saffron milk, ghee, remaining birista, and mint.",
+        "instruction_en": "In a heavy-bottomed handi, spread marinated mutton at the base, top with fried potatoes, layer the parboiled rice over top, then drizzle saffron milk, ghee, remaining birista, and mint.",
+        "timerMinutes": 6
+      },
+      {
+        "step_number": 5,
+        "instruction": "Seal lid tightly with dough or foil. Cook on medium-high for 10 minutes, then transfer over a tawa on the lowest heat for 50 minutes. Rest 15 minutes before gently fluffing.",
+        "instruction_en": "Seal lid tightly with dough or foil. Cook on medium-high for 10 minutes, then transfer over a tawa on the lowest heat for 50 minutes. Rest 15 minutes before gently fluffing.",
+        "timerMinutes": 60
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Mutton",
+        "substitute": "Bone-in beef chuck",
+        "reason": "Rich beef works beautifully in traditional dum style."
+      }
+    ]
   },
-
-  // 3. Bhuna Khichuri
   {
-    slug: "bhuna-khichuri",
-    title: bi("Traditional Bengali Bhuna Khichuri", "ঐতিহ্যবাহী ভুনা খিচুড়ি"),
-    description: bi(
-      "A fragrant rainy-day classic of aromatic Chinigura rice and dry-roasted moong dal, cooked dry and fluffy with ginger, whole spices, and ghee.",
-      "বৃষ্টির দিনের সেরা খাবার — সুগন্ধি চিনিগুঁড়া চাল ও ভাজা মুগ ডাল, আদা, গরম মসলা ও ঘি দিয়ে ঝরঝরে করে রান্না করা খাঁটি ভুনা খিচুড়ি।"
-    ),
-    imageQueries: ["yellow khichuri rice lentil bowl", "indian khichdi yellow rice", "turmeric spiced rice lentils"],
-    rejectTerms: ["idli", "dosa", "smoothie", "pasta", "cake"],
-    cuisine: "Bangladeshi",
-    category: "Bangladeshi Classics",
-    foodCategory: "Comfort Food",
-    difficulty: "Medium",
-    prep_time: 15,
-    cook_time: 30,
-    servings: 4,
-    spiceLevel: bi("Medium", "মাঝারি ঝাল"),
-    macros: { calories: 470, protein: 16, carbs: 72, fats: 13 },
-    tags: ["Desi", "Classic", "Comfort", "One-Pot", "Vegetarian", "Gluten-Free"],
-    ingredients: [
-      ing("Aromatic Chinigura rice", "সুগন্ধি চিনিগুঁড়া চাল", "Rice", "চাল", 2, "cups", "কাপ", "staple", true),
-      ing("Yellow moong dal", "সোনালী মুগ ডাল", "Lentils", "ডাল", 1, "cup", "কাপ", "protein", true),
-      ing("Onion (sliced)", "পেঁয়াজ কুচি", "Onion", "পেঁয়াজ", 1, "large", "টি", "vegetable", true),
-      ing("Ginger paste", "আদা বাটা", "Ginger", "আদা", 1.5, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Pure ghee", "খাঁটি ঘি", "Ghee", "ঘি", 3, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Turmeric & roasted cumin", "হলুদ ও জিরা গুঁড়া", "Turmeric", "হলুদ", 1.5, "tsp", "চা চামচ", "seasoning", true),
-      ing("Whole green chilies", "আস্ত কাঁচা মরিচ", "Chili", "মরিচ", 5, "pieces", "টি", "seasoning", false),
+    "slug": "bhuna-khichuri",
+    "title": "Traditional Bengali Bhuna Khichuri",
+    "description": "A fragrant rainy-day classic of aromatic Chinigura rice and dry-roasted moong dal, cooked dry and fluffy with ginger, whole spices, and ghee.",
+    "imageQueries": [
+      "yellow khichuri rice lentil bowl",
+      "indian khichdi yellow rice",
+      "turmeric spiced rice lentils"
     ],
-    steps: [
-      st(1, "Dry-roast moong dal in a heavy pot over medium heat until aromatic and lightly golden, stirring constantly. Wash dal and rice together, then drain well.", "শুকনো হাঁড়িতে মুগ ডাল মাঝারি আঁচে সুগন্ধ বের হওয়া পর্যন্ত ভেজে নিন। চাল ও ডাল একসাথে ধুয়ে পানি ঝরিয়ে নিন।", 5),
-      st(2, "Heat ghee in the pot. Temper cardamom, cinnamon, clove, and bay leaf; sauté sliced onions until golden.", "হাঁড়িতে ঘি গরম করে এলাচ, দারুচিনি, লবঙ্গ ও তেজপাতা ফোড়ন দিন। পেঁয়াজ সোনালী করে ভাজুন।", 5),
-      st(3, "Stir in ginger paste, turmeric, cumin, and salt. Add drained rice and dal and toast for 4 minutes so every grain glistens.", "আদা বাটা, হলুদ, জিরা ও লবণ কষিয়ে চাল-ডাল ঢেলে দিন এবং ৪ মিনিট নেড়েচেড়ে ভাজুন।", 4),
-      st(4, "Pour in 5.5 cups boiling water and bring to a lively boil. Add whole green chilies, cover tightly, and simmer on very low heat for 18 minutes.", "সাড়ে ৫ কাপ ফুটন্ত গরম পানি ও কাঁচা মরিচ দিয়ে ঢেকে দিন। একদম কম আঁচে ১৮ মিনিট রান্না করুন।", 18),
-      st(5, "Turn off heat, rest covered for 5 minutes, drizzle 1 tsp ghee, and fluff gently with a fork before serving.", "চুলা বন্ধ করে ৫ মিনিট দমে রেখে ওপরে ১ চা চামচ ঘি ছড়িয়ে আলতো করে নেড়ে পরিবেশন করুন।", 5),
+    "rejectTerms": [
+      "idli",
+      "dosa",
+      "smoothie",
+      "pasta",
+      "cake"
     ],
-    substitutions: [sub("Moong dal", "মুগ ডাল", "Red masoor dal", "মসুর ডাল", "No roasting required and cooks slightly softer.", "ভাজার প্রয়োজন নেই, দ্রুত সেদ্ধ হয়।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bangladeshi Classics",
+    "foodCategory": "Comfort Food",
+    "difficulty": "Medium",
+    "prep_time": 15,
+    "cook_time": 30,
+    "servings": 4,
+    "spiceLevel": "Medium",
+    "macros": {
+      "calories": 470,
+      "protein": 16,
+      "carbs": 72,
+      "fats": 13
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Comfort",
+      "One-Pot",
+      "Vegetarian",
+      "Gluten-Free"
+    ],
+    "ingredients": [
+      {
+        "name": "Aromatic Chinigura rice",
+        "name_en": "Rice",
+        "quantity": 2,
+        "unit_en": "cups",
+        "category": "staple",
+        "essential": true
+      },
+      {
+        "name": "Yellow moong dal",
+        "name_en": "Lentils",
+        "quantity": 1,
+        "unit_en": "cup",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Onion (sliced)",
+        "name_en": "Onion",
+        "quantity": 1,
+        "unit_en": "large",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Ginger paste",
+        "name_en": "Ginger",
+        "quantity": 1.5,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Pure ghee",
+        "name_en": "Ghee",
+        "quantity": 3,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Turmeric & roasted cumin",
+        "name_en": "Turmeric",
+        "quantity": 1.5,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Whole green chilies",
+        "name_en": "Chili",
+        "quantity": 5,
+        "unit_en": "pieces",
+        "category": "seasoning",
+        "essential": false
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Dry-roast moong dal in a heavy pot over medium heat until aromatic and lightly golden, stirring constantly. Wash dal and rice together, then drain well.",
+        "instruction_en": "Dry-roast moong dal in a heavy pot over medium heat until aromatic and lightly golden, stirring constantly. Wash dal and rice together, then drain well.",
+        "timerMinutes": 5
+      },
+      {
+        "step_number": 2,
+        "instruction": "Heat ghee in the pot. Temper cardamom, cinnamon, clove, and bay leaf; sauté sliced onions until golden.",
+        "instruction_en": "Heat ghee in the pot. Temper cardamom, cinnamon, clove, and bay leaf; sauté sliced onions until golden.",
+        "timerMinutes": 5
+      },
+      {
+        "step_number": 3,
+        "instruction": "Stir in ginger paste, turmeric, cumin, and salt. Add drained rice and dal and toast for 4 minutes so every grain glistens.",
+        "instruction_en": "Stir in ginger paste, turmeric, cumin, and salt. Add drained rice and dal and toast for 4 minutes so every grain glistens.",
+        "timerMinutes": 4
+      },
+      {
+        "step_number": 4,
+        "instruction": "Pour in 5.5 cups boiling water and bring to a lively boil. Add whole green chilies, cover tightly, and simmer on very low heat for 18 minutes.",
+        "instruction_en": "Pour in 5.5 cups boiling water and bring to a lively boil. Add whole green chilies, cover tightly, and simmer on very low heat for 18 minutes.",
+        "timerMinutes": 18
+      },
+      {
+        "step_number": 5,
+        "instruction": "Turn off heat, rest covered for 5 minutes, drizzle 1 tsp ghee, and fluff gently with a fork before serving.",
+        "instruction_en": "Turn off heat, rest covered for 5 minutes, drizzle 1 tsp ghee, and fluff gently with a fork before serving.",
+        "timerMinutes": 5
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Moong dal",
+        "substitute": "Red masoor dal",
+        "reason": "No roasting required and cooks slightly softer."
+      }
+    ]
   },
-
-  // 4. Chittagong Kala Bhuna
   {
-    slug: "chittagong-kala-bhuna",
-    title: bi("Chittagong Beef Kala Bhuna", "চট্টগ্রামের ঐতিহ্যবাহী কালা ভুনা"),
-    description: bi(
-      "Slow-braised, deeply caramelized beef cooked down in mustard oil, toasted dark spices, crispy birista, and kabab chini until velvety black outside and tender within.",
-      "সরিষার তেল, ভাজা গরম মসলা, বেরেস্তা ও কাবাব চিনি দিয়ে ধীমে আঁচে দীর্ঘ সময় কষিয়ে তৈরি চট্টগ্রামের বিখ্যাত কালচে-খয়েরি ও নরম কালা ভুনা।"
-    ),
-    imageQueries: ["spicy dark beef curry bowl", "slow cooked beef masala", "indian beef bhuna roast"],
-    rejectTerms: ["steak raw", "burger", "taco", "pizza", "idli"],
-    cuisine: "Bangladeshi",
-    category: "Bangladeshi Classics",
-    foodCategory: "Dinner",
-    difficulty: "Hard",
-    prep_time: 25,
-    cook_time: 90,
-    servings: 6,
-    spiceLevel: bi("Hot", "ঝাল"),
-    macros: { calories: 460, protein: 38, carbs: 10, fats: 30 },
-    tags: ["Desi", "Classic", "Comfort", "High Protein", "Gluten-Free"],
-    ingredients: [
-      ing("Beef chuck (bone-in + boneless)", "গরুর মাংস", "Beef", "গরুর মাংস", 1, "kg", "কেজি", "protein", true),
-      ing("Sliced & fried onions", "পেঁয়াজ ও বেরেস্তা", "Onion", "পেঁয়াজ", 2, "cups", "কাপ", "vegetable", true),
-      ing("Mustard oil", "সরিষার তেল", "Mustard Oil", "সরিষার তেল", 0.5, "cup", "কাপ", "seasoning", true),
-      ing("Garlic & ginger paste", "রসুন ও আদা বাটা", "Garlic", "রসুন", 4, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Roasted cumin & coriander powder", "ভাজা জিরা ও ধনে গুঁড়া", "Cumin", "জিরা", 2, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Red chili powder", "মরিচ গুঁড়া", "Chili", "মরিচ", 2, "tsp", "চা চামচ", "seasoning", true),
-      ing("Turmeric powder", "হলুদ গুঁড়া", "Turmeric", "হলুদ", 1, "tsp", "চা চামচ", "seasoning", true),
+    "slug": "chittagong-kala-bhuna",
+    "title": "Chittagong Beef Kala Bhuna",
+    "description": "Slow-braised, deeply caramelized beef cooked down in mustard oil, toasted dark spices, crispy birista, and kabab chini until velvety black outside and tender within.",
+    "imageQueries": [
+      "spicy dark beef curry bowl",
+      "slow cooked beef masala",
+      "indian beef bhuna roast"
     ],
-    steps: [
-      st(1, "Mix beef in a heavy pot with half the oil, ginger-garlic paste, raw and fried onions, turmeric, chili, cumin, coriander, whole garam masala, and salt.", "ভারী হাঁড়িতে গরুর মাংসের সাথে অর্ধেক তেল, আদা-রসুন বাটা, কাঁচা ও ভাজা পেঁয়াজ, সব গুঁড়া ও আস্ত মসলা এবং লবণ ভালোভাবে মাখুন।", 10),
-      st(2, "Cook covered over medium-low heat so the beef releases its natural juices. Simmer for 45 minutes, stirring occasionally so spices don't scorch.", "ঢেকে মাঝারি-কম আঁচে রান্না করুন যাতে মাংস থেকে পানি বের হয়। ৪৫ মিনিট মাঝেমধ্যে নেড়ে কষান।", 45),
-      st(3, "Add a splash of hot water if needed and continue simmering until meat is fork-tender and the gravy turns thick and glossy.", "প্রয়োজনে সামান্য গরম পানি দিয়ে মাংস পুরোপুরি নরম ও ঝোল ঘন হওয়া পর্যন্ত রান্না করুন।", 25),
-      st(4, "Temper remaining mustard oil in a separate skillet with shallots, sliced garlic, and dried red chilies. Pour over the beef and slow-roast uncovered until deep mahogany-black.", "আলাদা প্যানে বাকি সরিষার তেলে পেঁয়াজ, রসুন কুচি ও শুকনো মরিচ ফোড়ন দিয়ে মাংসে ঢেলে দিন এবং ঢাকনা খুলে কালচে-খয়েরি রং আসা পর্যন্ত ভুনুন।", 12, "Bagar in hot mustard oil creates the signature aroma.", "গরম সরিষার তেলের বাগারেই আসল কালা ভুনার ঘ্রাণ আসে।"),
+    "rejectTerms": [
+      "steak raw",
+      "burger",
+      "taco",
+      "pizza",
+      "idli"
     ],
-    substitutions: [sub("Beef", "গরুর মাংস", "Mutton or duck", "খাসি বা হাঁসের মাংস", "Same dark spice reduction works well for rich meats.", "ঘন মসলায় হাঁস বা খাসির মাংসও দারুণ লাগে।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bangladeshi Classics",
+    "foodCategory": "Dinner",
+    "difficulty": "Hard",
+    "prep_time": 25,
+    "cook_time": 90,
+    "servings": 6,
+    "spiceLevel": "Hot",
+    "macros": {
+      "calories": 460,
+      "protein": 38,
+      "carbs": 10,
+      "fats": 30
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Comfort",
+      "High Protein",
+      "Gluten-Free"
+    ],
+    "ingredients": [
+      {
+        "name": "Beef chuck (bone-in + boneless)",
+        "name_en": "Beef",
+        "quantity": 1,
+        "unit_en": "kg",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Sliced & fried onions",
+        "name_en": "Onion",
+        "quantity": 2,
+        "unit_en": "cups",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Mustard oil",
+        "name_en": "Mustard Oil",
+        "quantity": 0.5,
+        "unit_en": "cup",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Garlic & ginger paste",
+        "name_en": "Garlic",
+        "quantity": 4,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Roasted cumin & coriander powder",
+        "name_en": "Cumin",
+        "quantity": 2,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Red chili powder",
+        "name_en": "Chili",
+        "quantity": 2,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Turmeric powder",
+        "name_en": "Turmeric",
+        "quantity": 1,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Mix beef in a heavy pot with half the oil, ginger-garlic paste, raw and fried onions, turmeric, chili, cumin, coriander, whole garam masala, and salt.",
+        "instruction_en": "Mix beef in a heavy pot with half the oil, ginger-garlic paste, raw and fried onions, turmeric, chili, cumin, coriander, whole garam masala, and salt.",
+        "timerMinutes": 10
+      },
+      {
+        "step_number": 2,
+        "instruction": "Cook covered over medium-low heat so the beef releases its natural juices. Simmer for 45 minutes, stirring occasionally so spices don't scorch.",
+        "instruction_en": "Cook covered over medium-low heat so the beef releases its natural juices. Simmer for 45 minutes, stirring occasionally so spices don't scorch.",
+        "timerMinutes": 45
+      },
+      {
+        "step_number": 3,
+        "instruction": "Add a splash of hot water if needed and continue simmering until meat is fork-tender and the gravy turns thick and glossy.",
+        "instruction_en": "Add a splash of hot water if needed and continue simmering until meat is fork-tender and the gravy turns thick and glossy.",
+        "timerMinutes": 25
+      },
+      {
+        "step_number": 4,
+        "instruction": "Temper remaining mustard oil in a separate skillet with shallots, sliced garlic, and dried red chilies. Pour over the beef and slow-roast uncovered until deep mahogany-black.",
+        "instruction_en": "Temper remaining mustard oil in a separate skillet with shallots, sliced garlic, and dried red chilies. Pour over the beef and slow-roast uncovered until deep mahogany-black.",
+        "timerMinutes": 12,
+        "tip": "Bagar in hot mustard oil creates the signature aroma."
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Beef",
+        "substitute": "Mutton or duck",
+        "reason": "Same dark spice reduction works well for rich meats."
+      }
+    ]
   },
-
-  // 5. Dhakaiya Morog Polao
   {
-    slug: "dhakaiya-morog-polao",
-    title: bi("Dhakaiya Shahi Morog Polao", "ঢাকাইয়া শাহী মোরগ পোলাও"),
-    description: bi(
-      "Fragrant aromatic rice steamed together with tenderly braised spiced chicken quarters, kewra water, yogurt gravy, and sweet golden birista.",
-      "দই-বাদামে রান্না করা কোমল চিকেন, কেওড়া জল, খাঁটি ঘি ও সোনালী বেরেস্তার সাথে সুগন্ধি চিনিগুঁড়া চালে তৈরি ঢাকাইয়া মোরগ পোলাও।"
-    ),
-    imageQueries: ["chicken pulao saffron rice", "chicken biryani bowl herbs", "aromatic chicken rice platter"],
-    rejectTerms: ["idli", "dosa", "salad", "pizza"],
-    cuisine: "Bangladeshi",
-    category: "Biriyani & Rice",
-    foodCategory: "Dinner",
-    difficulty: "Medium",
-    prep_time: 25,
-    cook_time: 45,
-    servings: 5,
-    spiceLevel: bi("Mild-Medium", "মৃদু ঝাল"),
-    macros: { calories: 560, protein: 31, carbs: 64, fats: 20 },
-    tags: ["Desi", "Classic", "Comfort", "High Protein", "Festive"],
-    ingredients: [
-      ing("Chicken quarters", "মুরগির মাংস (বড় টুকরো)", "Chicken", "চিকেন", 1, "kg", "কেজি", "protein", true),
-      ing("Chinigura polao rice", "চিনিগুঁড়া পোলাওয়ের চাল", "Rice", "চাল", 500, "g", "গ্রাম", "staple", true),
-      ing("Plain yogurt", "টক দই", "Yogurt", "টক দই", 0.75, "cup", "কাপ", "dairy", true),
-      ing("Fried & sliced onions", "পেঁয়াজ ও বেরেস্তা", "Onion", "পেঁয়াজ", 1.5, "cups", "কাপ", "vegetable", true),
-      ing("Pure ghee", "খাঁটি ঘি", "Ghee", "ঘি", 4, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Ginger & garlic paste", "আদা-রসুন বাটা", "Garlic", "রসুন", 2.5, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Green chilies", "আস্ত কাঁচা মরিচ", "Chili", "মরিচ", 6, "pieces", "টি", "seasoning", false),
+    "slug": "dhakaiya-morog-polao",
+    "title": "Dhakaiya Shahi Morog Polao",
+    "description": "Fragrant aromatic rice steamed together with tenderly braised spiced chicken quarters, kewra water, yogurt gravy, and sweet golden birista.",
+    "imageQueries": [
+      "chicken pulao saffron rice",
+      "chicken biryani bowl herbs",
+      "aromatic chicken rice platter"
     ],
-    steps: [
-      st(1, "Marinate chicken with yogurt, salt, ginger-garlic paste, and white pepper for 20 minutes.", "মুরগি টক দই, লবণ, আদা-রসুন বাটা ও গোলমরিচ দিয়ে ২০ মিনিট মেরিনেট করুন।", 20),
-      st(2, "Heat half the ghee, fry onions lightly, add chicken and simmer covered until cooked through and surrounded by rich creamy gravy. Remove chicken pieces, leaving spiced oil in the pot.", "অর্ধেক ঘি গরম করে পেঁয়াজ ভেজে মাংস দিন। ঢেকে সেদ্ধ করুন, তারপর মাংস তুলে রেখে মসলা ও তেল হাঁড়িতেই রাখুন।", 20),
-      st(3, "Toast soaked rice in the aromatic chicken gravy for 4 minutes. Pour in 3.5 cups hot water, salt, and green chilies; bring to a boil.", "ঐ তেল-মসলায় চাল ৪ মিনিট ভেজে সাড়ে ৩ কাপ গরম পানি, লবণ ও কাঁচা মরিচ দিয়ে ফুটতে দিন।", 6),
-      st(4, "When water reaches rice level, nestle the chicken pieces back in, drizzle remaining ghee, kewra water, and birista. Cover tightly on lowest heat for 18 minutes.", "পানি কমে এলে মুরগির টুকরোগুলো ওপরে বসিয়ে ঘি, কেওড়া জল ও বেরেস্তা ছড়িয়ে ঢেকে কম আঁচে ১৮ মিনিট দমে দিন।", 18),
+    "rejectTerms": [
+      "idli",
+      "dosa",
+      "salad",
+      "pizza"
     ],
-    substitutions: [sub("Chinigura rice", "চিনিগুঁড়া চাল", "Aged Basmati rice", "বাসমতী চাল", "Equally fragrant with longer fluffy grains.", "লম্বা ও ঝরঝরে ভাতের জন্য চমৎকার।")],
+    "cuisine": "Bangladeshi",
+    "category": "Biriyani & Rice",
+    "foodCategory": "Dinner",
+    "difficulty": "Medium",
+    "prep_time": 25,
+    "cook_time": 45,
+    "servings": 5,
+    "spiceLevel": "Mild-Medium",
+    "macros": {
+      "calories": 560,
+      "protein": 31,
+      "carbs": 64,
+      "fats": 20
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Comfort",
+      "High Protein",
+      "Festive"
+    ],
+    "ingredients": [
+      {
+        "name": "Chicken quarters",
+        "name_en": "Chicken",
+        "quantity": 1,
+        "unit_en": "kg",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Chinigura polao rice",
+        "name_en": "Rice",
+        "quantity": 500,
+        "unit_en": "g",
+        "category": "staple",
+        "essential": true
+      },
+      {
+        "name": "Plain yogurt",
+        "name_en": "Yogurt",
+        "quantity": 0.75,
+        "unit_en": "cup",
+        "category": "dairy",
+        "essential": true
+      },
+      {
+        "name": "Fried & sliced onions",
+        "name_en": "Onion",
+        "quantity": 1.5,
+        "unit_en": "cups",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Pure ghee",
+        "name_en": "Ghee",
+        "quantity": 4,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Ginger & garlic paste",
+        "name_en": "Garlic",
+        "quantity": 2.5,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Green chilies",
+        "name_en": "Chili",
+        "quantity": 6,
+        "unit_en": "pieces",
+        "category": "seasoning",
+        "essential": false
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Marinate chicken with yogurt, salt, ginger-garlic paste, and white pepper for 20 minutes.",
+        "instruction_en": "Marinate chicken with yogurt, salt, ginger-garlic paste, and white pepper for 20 minutes.",
+        "timerMinutes": 20
+      },
+      {
+        "step_number": 2,
+        "instruction": "Heat half the ghee, fry onions lightly, add chicken and simmer covered until cooked through and surrounded by rich creamy gravy. Remove chicken pieces, leaving spiced oil in the pot.",
+        "instruction_en": "Heat half the ghee, fry onions lightly, add chicken and simmer covered until cooked through and surrounded by rich creamy gravy. Remove chicken pieces, leaving spiced oil in the pot.",
+        "timerMinutes": 20
+      },
+      {
+        "step_number": 3,
+        "instruction": "Toast soaked rice in the aromatic chicken gravy for 4 minutes. Pour in 3.5 cups hot water, salt, and green chilies; bring to a boil.",
+        "instruction_en": "Toast soaked rice in the aromatic chicken gravy for 4 minutes. Pour in 3.5 cups hot water, salt, and green chilies; bring to a boil.",
+        "timerMinutes": 6
+      },
+      {
+        "step_number": 4,
+        "instruction": "When water reaches rice level, nestle the chicken pieces back in, drizzle remaining ghee, kewra water, and birista. Cover tightly on lowest heat for 18 minutes.",
+        "instruction_en": "When water reaches rice level, nestle the chicken pieces back in, drizzle remaining ghee, kewra water, and birista. Cover tightly on lowest heat for 18 minutes.",
+        "timerMinutes": 18
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Chinigura rice",
+        "substitute": "Aged Basmati rice",
+        "reason": "Equally fragrant with longer fluffy grains."
+      }
+    ]
   },
-
-  // 6. Dim Bhuna (strictly egg curry photography!)
   {
-    slug: "dim-bhuna",
-    title: bi("Bangladeshi Dim Bhuna (Spiced Egg Curry)", "বাংলাদেশি ডিম ভুনা"),
-    description: bi(
-      "Golden pan-fried boiled eggs simmered in a rich, glossy caramelized onion, tomato, cumin, and green chili masala gravy.",
-      "হালকা ভাজা সিদ্ধ ডিম — পেঁয়াজ, টমেটো, ভাজা জিরা ও কাঁচা মরিচের ঘন মাখা-মাখা ঝোলে রান্না করা প্রতিদিনের প্রিয় ডিম ভুনা।"
-    ),
-    imageQueries: ["egg curry bowl masala", "indian egg masala gravy", "boiled eggs tomato curry"],
-    rejectTerms: ["idli", "dosa", "vada", "pancake", "waffle", "cake", "omelette", "sandwich"],
-    cuisine: "Bangladeshi",
-    category: "Bangladeshi Classics",
-    foodCategory: "Lunch",
-    difficulty: "Easy",
-    prep_time: 10,
-    cook_time: 15,
-    servings: 3,
-    spiceLevel: bi("Medium", "মাঝারি ঝাল"),
-    macros: { calories: 290, protein: 14, carbs: 11, fats: 21 },
-    tags: ["Desi", "Classic", "Comfort", "Under 20 Min", "One-Pot", "Vegetarian", "Gluten-Free"],
-    ingredients: [
-      ing("Boiled eggs (peeled & scored)", "সিদ্ধ ডিম", "Egg", "ডিম", 4, "large", "টি", "protein", true),
-      ing("Onions (thinly sliced)", "পেঁয়াজ কুচি", "Onion", "পেঁয়াজ", 2, "medium", "টি", "vegetable", true),
-      ing("Ripe tomato (chopped)", "পাকা টমেটো কুচি", "Tomato", "টমেটো", 1, "medium", "টি", "vegetable", true),
-      ing("Ginger & garlic paste", "আদা ও রসুন বাটা", "Garlic", "রসুন", 1, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Turmeric & chili powder", "হলুদ ও মরিচ গুঁড়া", "Turmeric", "হলুদ", 1, "tsp", "চা চামচ", "seasoning", true),
-      ing("Cumin powder", "জিরা গুঁড়া", "Cumin", "জিরা", 0.75, "tsp", "চা চামচ", "seasoning", true),
-      ing("Green chilies", "কাঁচা মরিচ", "Chili", "মরিচ", 3, "pieces", "টি", "seasoning", false),
+    "slug": "dim-bhuna",
+    "title": "Bangladeshi Dim Bhuna (Spiced Egg Curry)",
+    "description": "Golden pan-fried boiled eggs simmered in a rich, glossy caramelized onion, tomato, cumin, and green chili masala gravy.",
+    "imageQueries": [
+      "egg curry bowl masala",
+      "indian egg masala gravy",
+      "boiled eggs tomato curry"
     ],
-    steps: [
-      st(1, "Lightly score peeled boiled eggs, rub with a pinch of turmeric and salt, and sear in warm oil for 2 minutes until delicately blistered and golden. Set aside.", "সিদ্ধ ডিম হালকা চিরে সামান্য হলুদ-লবণ মেখে ২ মিনিট সোনালী করে ভেজে তুলে নিন।", 3),
-      st(2, "In the same oil, sauté sliced onions until deep golden brown. Add ginger-garlic paste and stir 1 minute until fragrant.", "একই তেলে পেঁয়াজ গাঢ় সোনালী করে ভেজে আদা-রসুন বাটা ১ মিনিট কষিয়ে নিন।", 5),
-      st(3, "Stir in chopped tomato, turmeric, chili powder, cumin, and salt. Cook with 2 tbsp water until tomato breaks down and oil separates.", "টমেটো, হলুদ, মরিচ, জিরা ও লবণ দিয়ে সামান্য পানি যোগ করে তেল উপরে ওঠা পর্যন্ত কষান।", 4),
-      st(4, "Add half a cup warm water, nestle the fried eggs in, and simmer gently for 4 minutes. Finish with slit green chilies and fresh coriander.", "আধা কাপ গরম পানি ও ভাজা ডিম দিয়ে ৪ মিনিট মৃদু আঁচে ফোটান। কাঁচা মরিচ ও ধনেপাতা ছড়িয়ে নামিয়ে নিন।", 4),
+    "rejectTerms": [
+      "idli",
+      "dosa",
+      "vada",
+      "pancake",
+      "waffle",
+      "cake",
+      "omelette",
+      "sandwich"
     ],
-    substitutions: [sub("Boiled eggs", "সিদ্ধ ডিম", "Fried paneer cubes", "ভাজা পনির", "Makes an equally comforting vegetarian bhuna.", "নিরামিষাশীদের জন্য দারুণ বিকল্প।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bangladeshi Classics",
+    "foodCategory": "Lunch",
+    "difficulty": "Easy",
+    "prep_time": 10,
+    "cook_time": 15,
+    "servings": 3,
+    "spiceLevel": "Medium",
+    "macros": {
+      "calories": 290,
+      "protein": 14,
+      "carbs": 11,
+      "fats": 21
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Comfort",
+      "Under 20 Min",
+      "One-Pot",
+      "Vegetarian",
+      "Gluten-Free"
+    ],
+    "ingredients": [
+      {
+        "name": "Boiled eggs (peeled & scored)",
+        "name_en": "Egg",
+        "quantity": 4,
+        "unit_en": "large",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Onions (thinly sliced)",
+        "name_en": "Onion",
+        "quantity": 2,
+        "unit_en": "medium",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Ripe tomato (chopped)",
+        "name_en": "Tomato",
+        "quantity": 1,
+        "unit_en": "medium",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Ginger & garlic paste",
+        "name_en": "Garlic",
+        "quantity": 1,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Turmeric & chili powder",
+        "name_en": "Turmeric",
+        "quantity": 1,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Cumin powder",
+        "name_en": "Cumin",
+        "quantity": 0.75,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Green chilies",
+        "name_en": "Chili",
+        "quantity": 3,
+        "unit_en": "pieces",
+        "category": "seasoning",
+        "essential": false
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Lightly score peeled boiled eggs, rub with a pinch of turmeric and salt, and sear in warm oil for 2 minutes until delicately blistered and golden. Set aside.",
+        "instruction_en": "Lightly score peeled boiled eggs, rub with a pinch of turmeric and salt, and sear in warm oil for 2 minutes until delicately blistered and golden. Set aside.",
+        "timerMinutes": 3
+      },
+      {
+        "step_number": 2,
+        "instruction": "In the same oil, sauté sliced onions until deep golden brown. Add ginger-garlic paste and stir 1 minute until fragrant.",
+        "instruction_en": "In the same oil, sauté sliced onions until deep golden brown. Add ginger-garlic paste and stir 1 minute until fragrant.",
+        "timerMinutes": 5
+      },
+      {
+        "step_number": 3,
+        "instruction": "Stir in chopped tomato, turmeric, chili powder, cumin, and salt. Cook with 2 tbsp water until tomato breaks down and oil separates.",
+        "instruction_en": "Stir in chopped tomato, turmeric, chili powder, cumin, and salt. Cook with 2 tbsp water until tomato breaks down and oil separates.",
+        "timerMinutes": 4
+      },
+      {
+        "step_number": 4,
+        "instruction": "Add half a cup warm water, nestle the fried eggs in, and simmer gently for 4 minutes. Finish with slit green chilies and fresh coriander.",
+        "instruction_en": "Add half a cup warm water, nestle the fried eggs in, and simmer gently for 4 minutes. Finish with slit green chilies and fresh coriander.",
+        "timerMinutes": 4
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Boiled eggs",
+        "substitute": "Fried paneer cubes",
+        "reason": "Makes an equally comforting vegetarian bhuna."
+      }
+    ]
   },
-
-  // 7. Aloo Bhorta
   {
-    slug: "aloo-bhorta",
-    title: bi("Classic Aloo Bhorta (Mustard Oil Mashed Potato)", "খাঁটি বাঙালি আলু ভর্তা"),
-    description: bi(
-      "Silky boiled potatoes mashed by hand with smoky roasted red chilies, crisp raw onions, flaky salt, and pungent raw mustard oil.",
-      "পোড়া শুকনো মরিচ, কাঁচা পেঁয়াজ কুচি, লবণ ও খাঁটি সরিষার তেল দিয়ে হাতে মাখা চিরায়ত বাঙালি আলু ভর্তা।"
-    ),
-    imageQueries: ["mashed potato herbs bowl", "aloo bharta spiced potato", "potato mash bowl rustic"],
-    rejectTerms: ["fries", "chips", "pizza", "burger", "idli"],
-    cuisine: "Bangladeshi",
-    category: "Bhorta & Bhaji",
-    foodCategory: "Side Dish",
-    difficulty: "Easy",
-    prep_time: 5,
-    cook_time: 15,
-    servings: 3,
-    spiceLevel: bi("Medium-Hot", "মাঝারি-ঝাল"),
-    macros: { calories: 195, protein: 4, carbs: 30, fats: 7 },
-    tags: ["Desi", "Classic", "Comfort", "Under 20 Min", "Vegetarian", "Gluten-Free"],
-    ingredients: [
-      ing("Potatoes (boiled & peeled)", "সিদ্ধ আলু", "Potato", "আলু", 4, "medium", "টি", "vegetable", true),
-      ing("Red onions (finely sliced)", "পেঁয়াজ কুচি", "Onion", "পেঁয়াজ", 1, "small", "টি", "vegetable", true),
-      ing("Dried red chilies (roasted)", "ভাজা শুকনো মরিচ", "Chili", "মরিচ", 3, "pieces", "টি", "seasoning", true),
-      ing("Raw mustard oil", "খাঁটি সরিষার তেল", "Mustard Oil", "সরিষার তেল", 1.5, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Fresh coriander leaves", "ধনেপাতা কুচি", "Coriander", "ধনেপাতা", 2, "tbsp", "টেবিল চামচ", "seasoning", false),
+    "slug": "aloo-bhorta",
+    "title": "Classic Aloo Bhorta (Mustard Oil Mashed Potato)",
+    "description": "Silky boiled potatoes mashed by hand with smoky roasted red chilies, crisp raw onions, flaky salt, and pungent raw mustard oil.",
+    "imageQueries": [
+      "mashed potato herbs bowl",
+      "aloo bharta spiced potato",
+      "potato mash bowl rustic"
     ],
-    steps: [
-      st(1, "Boil potatoes whole until tender. Peel while warm and mash smoothly with zero lumps.", "আলু সিদ্ধ করে গরম অবস্থায় খোসা ছাড়িয়ে মসৃণ করে চটকে নিন।", 12),
-      st(2, "Crush roasted dried red chilies with flaky salt in a bowl, then rub in sliced onions until juicy.", "ভাজা শুকনো মরিচ ও লবণ ভালোভাবে ডলে নিয়ে পেঁয়াজ কুচি মিশিয়ে চটকে নিন।", 2),
-      st(3, "Fold in mashed potatoes, chopped coriander, and raw mustard oil. Mix gently and shape into a mound for hot steamed rice.", "আলু, ধনেপাতা ও কাঁচা সরিষার তেল দিয়ে ভালোভাবে মেখে গরম ভাতের সাথে পরিবেশন করুন।", 2),
+    "rejectTerms": [
+      "fries",
+      "chips",
+      "pizza",
+      "burger",
+      "idli"
     ],
-    substitutions: [sub("Dried red chili", "শুকনো মরিচ", "Finely chopped green chili", "কাঁচা মরিচ কুচি", "Gives a brighter, fresher heat.", "সতেজ ঝালের জন্য ভালো বিকল্প।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bhorta & Bhaji",
+    "foodCategory": "Side Dish",
+    "difficulty": "Easy",
+    "prep_time": 5,
+    "cook_time": 15,
+    "servings": 3,
+    "spiceLevel": "Medium-Hot",
+    "macros": {
+      "calories": 195,
+      "protein": 4,
+      "carbs": 30,
+      "fats": 7
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Comfort",
+      "Under 20 Min",
+      "Vegetarian",
+      "Gluten-Free"
+    ],
+    "ingredients": [
+      {
+        "name": "Potatoes (boiled & peeled)",
+        "name_en": "Potato",
+        "quantity": 4,
+        "unit_en": "medium",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Red onions (finely sliced)",
+        "name_en": "Onion",
+        "quantity": 1,
+        "unit_en": "small",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Dried red chilies (roasted)",
+        "name_en": "Chili",
+        "quantity": 3,
+        "unit_en": "pieces",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Raw mustard oil",
+        "name_en": "Mustard Oil",
+        "quantity": 1.5,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Fresh coriander leaves",
+        "name_en": "Coriander",
+        "quantity": 2,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": false
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Boil potatoes whole until tender. Peel while warm and mash smoothly with zero lumps.",
+        "instruction_en": "Boil potatoes whole until tender. Peel while warm and mash smoothly with zero lumps.",
+        "timerMinutes": 12
+      },
+      {
+        "step_number": 2,
+        "instruction": "Crush roasted dried red chilies with flaky salt in a bowl, then rub in sliced onions until juicy.",
+        "instruction_en": "Crush roasted dried red chilies with flaky salt in a bowl, then rub in sliced onions until juicy.",
+        "timerMinutes": 2
+      },
+      {
+        "step_number": 3,
+        "instruction": "Fold in mashed potatoes, chopped coriander, and raw mustard oil. Mix gently and shape into a mound for hot steamed rice.",
+        "instruction_en": "Fold in mashed potatoes, chopped coriander, and raw mustard oil. Mix gently and shape into a mound for hot steamed rice.",
+        "timerMinutes": 2
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Dried red chili",
+        "substitute": "Finely chopped green chili",
+        "reason": "Gives a brighter, fresher heat."
+      }
+    ]
   },
-
-  // 8. Begun Bhorta
   {
-    slug: "begun-bhorta",
-    title: bi("Smoky Begun Bhorta (Charred Eggplant Mash)", "ধোঁয়াটে বেগুন ভর্তা"),
-    description: bi(
-      "Whole eggplant flame-roasted until smoky and silky, peeled and mashed with green chilies, chopped onions, garlic, cilantro, and raw mustard oil.",
-      "আগুনে পোড়ানো নরম বেগুন — কাঁচা মরিচ, পেঁয়াজ কুচি, রসুন, ধনেপাতা ও সরিষার তেলে মাখা সুগন্ধি বেগুন ভর্তা।"
-    ),
-    imageQueries: ["baingan bharta eggplant curry", "roasted eggplant dip bowl", "smoky eggplant mash"],
-    rejectTerms: ["pizza", "cake", "idli", "pasta"],
-    cuisine: "Bangladeshi",
-    category: "Bhorta & Bhaji",
-    foodCategory: "Side Dish",
-    difficulty: "Easy",
-    prep_time: 8,
-    cook_time: 12,
-    servings: 3,
-    spiceLevel: bi("Medium", "মাঝারি ঝাল"),
-    macros: { calories: 140, protein: 2, carbs: 13, fats: 9 },
-    tags: ["Desi", "Classic", "Under 20 Min", "Vegetarian", "Gluten-Free"],
-    ingredients: [
-      ing("Large round eggplant", "বড় গোল বেগুন", "Eggplant", "বেগুন", 1, "large", "টি", "vegetable", true),
-      ing("Red onion (finely diced)", "পেঁয়াজ কুচি", "Onion", "পেঁয়াজ", 1, "small", "টি", "vegetable", true),
-      ing("Garlic cloves (roasted)", "পোড়ানো রসুন কোয়া", "Garlic", "রসুন", 4, "cloves", "কোয়া", "vegetable", true),
-      ing("Green or red chilies", "কাঁচা বা শুকনো মরিচ", "Chili", "মরিচ", 3, "pieces", "টি", "seasoning", true),
-      ing("Raw mustard oil", "খাঁটি সরিষার তেল", "Mustard Oil", "সরিষার তেল", 1.5, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Fresh coriander", "ধনেপাতা কুচি", "Coriander", "ধনেপাতা", 2, "tbsp", "টেবিল চামচ", "seasoning", false),
+    "slug": "begun-bhorta",
+    "title": "Smoky Begun Bhorta (Charred Eggplant Mash)",
+    "description": "Whole eggplant flame-roasted until smoky and silky, peeled and mashed with green chilies, chopped onions, garlic, cilantro, and raw mustard oil.",
+    "imageQueries": [
+      "baingan bharta eggplant curry",
+      "roasted eggplant dip bowl",
+      "smoky eggplant mash"
     ],
-    steps: [
-      st(1, "Rub eggplant with oil, score lightly, and roast directly over flame (or broil) turning often until completely charred and collapsed inside.", "বেগুনের গায়ে তেল মেখে চুলার আঁচে ঘুরিয়ে ঘুরিয়ে পুরোপুরি পুড়িয়ে নিন যতক্ষণ না ভেতরটা নরম হয়।", 10),
-      st(2, "Cool briefly, peel off charred skin cleanly, and mash the smoky pulp.", "হালকা ঠান্ডা হলে পোড়া খোসা ছাড়িয়ে বেগুনের শাঁস চটকে নিন।", 3),
-      st(3, "Mash roasted garlic, chilies, onions, and salt together; fold into the eggplant with fresh coriander and raw mustard oil.", "রসুন, মরিচ, পেঁয়াজ ও লবণ ডলে নিয়ে বেগুন, ধনেপাতা ও সরিষার তেল দিয়ে ভালোভাবে মেখে পরিবেশন করুন।", 2),
+    "rejectTerms": [
+      "pizza",
+      "cake",
+      "idli",
+      "pasta"
     ],
-    substitutions: [sub("Flame roasting", "আগুনে পোড়ানো", "Oven broil at 240°C", "ওভেনে ব্রয়লিং", "Achieves soft flesh with clean smoky edge.", "ওভেনেও সহজে পোড়ানো যায়।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bhorta & Bhaji",
+    "foodCategory": "Side Dish",
+    "difficulty": "Easy",
+    "prep_time": 8,
+    "cook_time": 12,
+    "servings": 3,
+    "spiceLevel": "Medium",
+    "macros": {
+      "calories": 140,
+      "protein": 2,
+      "carbs": 13,
+      "fats": 9
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Under 20 Min",
+      "Vegetarian",
+      "Gluten-Free"
+    ],
+    "ingredients": [
+      {
+        "name": "Large round eggplant",
+        "name_en": "Eggplant",
+        "quantity": 1,
+        "unit_en": "large",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Red onion (finely diced)",
+        "name_en": "Onion",
+        "quantity": 1,
+        "unit_en": "small",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Garlic cloves (roasted)",
+        "name_en": "Garlic",
+        "quantity": 4,
+        "unit_en": "cloves",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Green or red chilies",
+        "name_en": "Chili",
+        "quantity": 3,
+        "unit_en": "pieces",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Raw mustard oil",
+        "name_en": "Mustard Oil",
+        "quantity": 1.5,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Fresh coriander",
+        "name_en": "Coriander",
+        "quantity": 2,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": false
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Rub eggplant with oil, score lightly, and roast directly over flame (or broil) turning often until completely charred and collapsed inside.",
+        "instruction_en": "Rub eggplant with oil, score lightly, and roast directly over flame (or broil) turning often until completely charred and collapsed inside.",
+        "timerMinutes": 10
+      },
+      {
+        "step_number": 2,
+        "instruction": "Cool briefly, peel off charred skin cleanly, and mash the smoky pulp.",
+        "instruction_en": "Cool briefly, peel off charred skin cleanly, and mash the smoky pulp.",
+        "timerMinutes": 3
+      },
+      {
+        "step_number": 3,
+        "instruction": "Mash roasted garlic, chilies, onions, and salt together; fold into the eggplant with fresh coriander and raw mustard oil.",
+        "instruction_en": "Mash roasted garlic, chilies, onions, and salt together; fold into the eggplant with fresh coriander and raw mustard oil.",
+        "timerMinutes": 2
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Flame roasting",
+        "substitute": "Oven broil at 240°C",
+        "reason": "Achieves soft flesh with clean smoky edge."
+      }
+    ]
   },
-
-  // 9. Chingri Malai Curry
   {
-    slug: "chingri-malai-curry",
-    title: bi("Chingri Malai Curry (Prawns in Coconut Milk)", "রাজকীয় চিংড়ি মালাইকারি"),
-    description: bi(
-      "Jumbo freshwater prawns simmered gently in velvety coconut milk perfumed with whole cardamom, cinnamon, golden ghee, and subtle ginger-onion sweetness.",
-      "নারকেলের ঘন দুধ, এলাচ-দারুচিনি, খাঁটি ঘি ও পেঁয়াজ বাটার মৃদু মিষ্টি-ঝাল গ্রেভিতে রান্না করা ঐতিহ্যবাহী চিংড়ি মালাইকারি।"
-    ),
-    imageQueries: ["shrimp coconut curry bowl", "prawn curry creamy gravy", "thai prawn curry rice"],
-    rejectTerms: ["sushi", "burger", "pizza", "idli"],
-    cuisine: "Bangladeshi",
-    category: "Bangladeshi Classics",
-    foodCategory: "Dinner",
-    difficulty: "Medium",
-    prep_time: 15,
-    cook_time: 20,
-    servings: 4,
-    spiceLevel: bi("Mild-Medium", "মৃদু ঝাল"),
-    macros: { calories: 360, protein: 24, carbs: 11, fats: 25 },
-    tags: ["Desi", "Classic", "Comfort", "High Protein", "Gluten-Free", "One-Pot"],
-    ingredients: [
-      ing("Jumbo prawns (golda chingri)", "গলদা বা বাগদা চিংড়ি", "Shrimp", "চিংড়ি", 500, "g", "গ্রাম", "protein", true),
-      ing("Thick coconut milk", "নারকেলের ঘন দুধ", "Coconut Milk", "নারকেল দুধ", 1.5, "cups", "কাপ", "dairy", true),
-      ing("Onion paste", "পেঁয়াজ বাটা", "Onion", "পেঁয়াজ", 0.5, "cup", "কাপ", "vegetable", true),
-      ing("Ginger paste", "আদা বাটা", "Ginger", "আদা", 1, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Ghee & mustard oil", "ঘি ও সরিষার তেল", "Ghee", "ঘি", 3, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Turmeric & chili powder", "হলুদ ও মরিচ গুঁড়া", "Turmeric", "হলুদ", 1, "tsp", "চা চামচ", "seasoning", true),
-      ing("Whole green chilies", "কাঁচা মরিচ", "Chili", "মরিচ", 4, "pieces", "টি", "seasoning", false),
+    "slug": "chingri-malai-curry",
+    "title": "Chingri Malai Curry (Prawns in Coconut Milk)",
+    "description": "Jumbo freshwater prawns simmered gently in velvety coconut milk perfumed with whole cardamom, cinnamon, golden ghee, and subtle ginger-onion sweetness.",
+    "imageQueries": [
+      "shrimp coconut curry bowl",
+      "prawn curry creamy gravy",
+      "thai prawn curry rice"
     ],
-    steps: [
-      st(1, "Clean prawns leaving tails on for presentation, rub with turmeric and salt, and sear lightly for 1 minute each side. Remove.", "চিংড়ি পরিষ্কার করে হলুদ ও লবণ মেখে প্রতি পাশ ১ মিনিট হালকা ভেজে তুলে রাখুন।", 3),
-      st(2, "Warm ghee and mustard oil; temper cardamom, cinnamon, cloves, and bay leaf. Sauté onion and ginger paste until pale golden and aromatic.", "ঘি ও সরিষার তেলে গরম মসলা ফোড়ন দিয়ে পেঁয়াজ ও আদা বাটা সুগন্ধ বের হওয়া পর্যন্ত কষিয়ে নিন।", 6),
-      st(3, "Stir in turmeric, mild chili powder, salt, and a pinch of sugar. Pour in coconut milk and bring just to a gentle simmer (do not boil hard).", "হলুদ, মরিচ, লবণ ও এক চিমটি চিনি দিয়ে নারকেলের দুধ ঢেলে দিন এবং মৃদু আঁচে ফুটতে দিন।", 4),
-      st(4, "Return prawns and add whole green chilies. Simmer 6 minutes until prawns turn plump and gravy turns silky. Drizzle ½ tsp ghee to finish.", "চিংড়ি ও কাঁচা মরিচ দিয়ে ৬ মিনিট রান্না করুন। শেষে আধা চা চামচ ঘি ছড়িয়ে নামিয়ে নিন।", 6),
+    "rejectTerms": [
+      "sushi",
+      "burger",
+      "pizza",
+      "idli"
     ],
-    substitutions: [sub("Coconut milk", "নারকেল দুধ", "Heavy cream + splash of water", "ফ্রেশ ক্রিম ও পানি", "Offers a similar velvety texture.", "ঘন ক্রিম দিয়েও তৈরি করা যায়।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bangladeshi Classics",
+    "foodCategory": "Dinner",
+    "difficulty": "Medium",
+    "prep_time": 15,
+    "cook_time": 20,
+    "servings": 4,
+    "spiceLevel": "Mild-Medium",
+    "macros": {
+      "calories": 360,
+      "protein": 24,
+      "carbs": 11,
+      "fats": 25
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Comfort",
+      "High Protein",
+      "Gluten-Free",
+      "One-Pot"
+    ],
+    "ingredients": [
+      {
+        "name": "Jumbo prawns (golda chingri)",
+        "name_en": "Shrimp",
+        "quantity": 500,
+        "unit_en": "g",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Thick coconut milk",
+        "name_en": "Coconut Milk",
+        "quantity": 1.5,
+        "unit_en": "cups",
+        "category": "dairy",
+        "essential": true
+      },
+      {
+        "name": "Onion paste",
+        "name_en": "Onion",
+        "quantity": 0.5,
+        "unit_en": "cup",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Ginger paste",
+        "name_en": "Ginger",
+        "quantity": 1,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Ghee & mustard oil",
+        "name_en": "Ghee",
+        "quantity": 3,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Turmeric & chili powder",
+        "name_en": "Turmeric",
+        "quantity": 1,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Whole green chilies",
+        "name_en": "Chili",
+        "quantity": 4,
+        "unit_en": "pieces",
+        "category": "seasoning",
+        "essential": false
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Clean prawns leaving tails on for presentation, rub with turmeric and salt, and sear lightly for 1 minute each side. Remove.",
+        "instruction_en": "Clean prawns leaving tails on for presentation, rub with turmeric and salt, and sear lightly for 1 minute each side. Remove.",
+        "timerMinutes": 3
+      },
+      {
+        "step_number": 2,
+        "instruction": "Warm ghee and mustard oil; temper cardamom, cinnamon, cloves, and bay leaf. Sauté onion and ginger paste until pale golden and aromatic.",
+        "instruction_en": "Warm ghee and mustard oil; temper cardamom, cinnamon, cloves, and bay leaf. Sauté onion and ginger paste until pale golden and aromatic.",
+        "timerMinutes": 6
+      },
+      {
+        "step_number": 3,
+        "instruction": "Stir in turmeric, mild chili powder, salt, and a pinch of sugar. Pour in coconut milk and bring just to a gentle simmer (do not boil hard).",
+        "instruction_en": "Stir in turmeric, mild chili powder, salt, and a pinch of sugar. Pour in coconut milk and bring just to a gentle simmer (do not boil hard).",
+        "timerMinutes": 4
+      },
+      {
+        "step_number": 4,
+        "instruction": "Return prawns and add whole green chilies. Simmer 6 minutes until prawns turn plump and gravy turns silky. Drizzle ½ tsp ghee to finish.",
+        "instruction_en": "Return prawns and add whole green chilies. Simmer 6 minutes until prawns turn plump and gravy turns silky. Drizzle ½ tsp ghee to finish.",
+        "timerMinutes": 6
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Coconut milk",
+        "substitute": "Heavy cream + splash of water",
+        "reason": "Offers a similar velvety texture."
+      }
+    ]
   },
-
-  // 10. Rui Macher Jhol
   {
-    slug: "bengali-rui-macher-jhol",
-    title: bi("Homestyle Rui Macher Jhol (Potato Fish Curry)", "ঘরোয়া আলু-টমেটো রুই মাছের ঝোল"),
-    description: bi(
-      "Light, everyday Bengali comfort: turmeric-seared rohu fish steaks simmered with potato wedges, fresh tomato, toasted cumin, and green chilies.",
-      "হালকা ভাজা রুই মাছ, লম্বা আলু, পাকা টমেটো, জিরা ও কাঁচা মরিচে রান্না করা প্রতিদিনের পুষ্টিকর ও সুস্বাদু মাছের পাতলা ঝোল।"
-    ),
-    imageQueries: ["indian fish curry potato tomato", "spicy fish soup bowl", "home style fish curry"],
-    rejectTerms: ["sushi", "burger", "pizza", "idli"],
-    cuisine: "Bangladeshi",
-    category: "Bangladeshi Classics",
-    foodCategory: "Lunch",
-    difficulty: "Easy",
-    prep_time: 10,
-    cook_time: 18,
-    servings: 4,
-    spiceLevel: bi("Medium", "মাঝারি ঝাল"),
-    macros: { calories: 330, protein: 27, carbs: 21, fats: 15 },
-    tags: ["Desi", "Classic", "Comfort", "High Protein", "Gluten-Free", "One-Pot"],
-    ingredients: [
-      ing("Rui fish steaks", "রুই মাছের টুকরো", "Fish", "মাছ", 5, "pieces", "টুকরো", "protein", true),
-      ing("Potatoes (cut into wedges)", "আলু (লম্বা ফালি)", "Potato", "আলু", 2, "medium", "টি", "vegetable", true),
-      ing("Ripe tomato (wedges)", "টমেটো ফালি", "Tomato", "টমেটো", 1, "large", "টি", "vegetable", true),
-      ing("Mustard oil", "সরিষার তেল", "Mustard Oil", "সরিষার তেল", 3, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Cumin seeds & powder", "গোটা জিরা ও জিরা গুঁড়া", "Cumin", "জিরা", 1.5, "tsp", "চা চামচ", "seasoning", true),
-      ing("Turmeric & chili powder", "হলুদ ও মরিচ গুঁড়া", "Turmeric", "হলুদ", 1.25, "tsp", "চা চামচ", "seasoning", true),
-      ing("Green chilies", "কাঁচা মরিচ", "Chili", "মরিচ", 4, "pieces", "টি", "seasoning", false),
+    "slug": "bengali-rui-macher-jhol",
+    "title": "Homestyle Rui Macher Jhol (Potato Fish Curry)",
+    "description": "Light, everyday Bengali comfort: turmeric-seared rohu fish steaks simmered with potato wedges, fresh tomato, toasted cumin, and green chilies.",
+    "imageQueries": [
+      "indian fish curry potato tomato",
+      "spicy fish soup bowl",
+      "home style fish curry"
     ],
-    steps: [
-      st(1, "Rub fish steaks with turmeric and salt. Fry in mustard oil for 3 minutes each side until golden, then set aside.", "মাছে হলুদ ও লবণ মেখে সরিষার তেলে দুই পাশ ৩ মিনিট করে ভেজে তুলে রাখুন।", 6),
-      st(2, "Temper cumin seeds in the pan. Fry potato wedges until edges turn pale golden, then add tomato, ground cumin, turmeric, chili, and salt.", "একই তেলে জিরা ফোড়ন দিয়ে আলু হালকা ভেজে টমেটো ও সব গুঁড়া মসলা দিয়ে ৪ মিনিট কষিয়ে নিন।", 5),
-      st(3, "Pour 2 cups hot water, cover, and boil 6 minutes until potatoes are nearly tender.", "২ কাপ গরম পানি দিয়ে ঢেকে ৬ মিনিট রান্না করুন যতক্ষণ না আলু প্রায় নরম হয়।", 6),
-      st(4, "Add fried fish and slit green chilies. Simmer gently 5 minutes more and garnish with chopped coriander.", "ভাজা মাছ ও কাঁচা মরিচ দিয়ে আরও ৫ মিনিট ফুটিয়ে ধনেপাতা ছড়িয়ে পরিবেশন করুন।", 5),
+    "rejectTerms": [
+      "sushi",
+      "burger",
+      "pizza",
+      "idli"
     ],
-    substitutions: [sub("Rui fish", "রুই মাছ", "Katla or firm tilapia", "কাতলা বা তেলাপিয়া", "Works wonderfully in light cumin-tomato broth.", "যেকোনো মিষ্টি পানির মাছে ভালো লাগে।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bangladeshi Classics",
+    "foodCategory": "Lunch",
+    "difficulty": "Easy",
+    "prep_time": 10,
+    "cook_time": 18,
+    "servings": 4,
+    "spiceLevel": "Medium",
+    "macros": {
+      "calories": 330,
+      "protein": 27,
+      "carbs": 21,
+      "fats": 15
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Comfort",
+      "High Protein",
+      "Gluten-Free",
+      "One-Pot"
+    ],
+    "ingredients": [
+      {
+        "name": "Rui fish steaks",
+        "name_en": "Fish",
+        "quantity": 5,
+        "unit_en": "pieces",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Potatoes (cut into wedges)",
+        "name_en": "Potato",
+        "quantity": 2,
+        "unit_en": "medium",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Ripe tomato (wedges)",
+        "name_en": "Tomato",
+        "quantity": 1,
+        "unit_en": "large",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Mustard oil",
+        "name_en": "Mustard Oil",
+        "quantity": 3,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Cumin seeds & powder",
+        "name_en": "Cumin",
+        "quantity": 1.5,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Turmeric & chili powder",
+        "name_en": "Turmeric",
+        "quantity": 1.25,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Green chilies",
+        "name_en": "Chili",
+        "quantity": 4,
+        "unit_en": "pieces",
+        "category": "seasoning",
+        "essential": false
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Rub fish steaks with turmeric and salt. Fry in mustard oil for 3 minutes each side until golden, then set aside.",
+        "instruction_en": "Rub fish steaks with turmeric and salt. Fry in mustard oil for 3 minutes each side until golden, then set aside.",
+        "timerMinutes": 6
+      },
+      {
+        "step_number": 2,
+        "instruction": "Temper cumin seeds in the pan. Fry potato wedges until edges turn pale golden, then add tomato, ground cumin, turmeric, chili, and salt.",
+        "instruction_en": "Temper cumin seeds in the pan. Fry potato wedges until edges turn pale golden, then add tomato, ground cumin, turmeric, chili, and salt.",
+        "timerMinutes": 5
+      },
+      {
+        "step_number": 3,
+        "instruction": "Pour 2 cups hot water, cover, and boil 6 minutes until potatoes are nearly tender.",
+        "instruction_en": "Pour 2 cups hot water, cover, and boil 6 minutes until potatoes are nearly tender.",
+        "timerMinutes": 6
+      },
+      {
+        "step_number": 4,
+        "instruction": "Add fried fish and slit green chilies. Simmer gently 5 minutes more and garnish with chopped coriander.",
+        "instruction_en": "Add fried fish and slit green chilies. Simmer gently 5 minutes more and garnish with chopped coriander.",
+        "timerMinutes": 5
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Rui fish",
+        "substitute": "Katla or firm tilapia",
+        "reason": "Works wonderfully in light cumin-tomato broth."
+      }
+    ]
   },
-
-  // 11. Beef Tehari
   {
-    slug: "old-dhaka-beef-tehari",
-    title: bi("Old Dhaka Mustard-Oil Beef Tehari", "পুরান ঢাকার গরুর মাংসের তেহারি"),
-    description: bi(
-      "Small cubes of tender beef braised in pungent mustard oil, green chili paste, and yogurt, finished on dum with short-grain Chinigura rice.",
-      "খাঁটি সরিষার তেল, কাঁচা মরিচ বাটা ও টক দইয়ে কষানো ছোট গরুর মাংসের সাথে চিনিগুঁড়া চালে দমে রান্না করা পুরান ঢাকার তেহারি।"
-    ),
-    imageQueries: ["beef pulao rice bowl", "spiced meat rice dish", "beef biryani plate"],
-    rejectTerms: ["sushi", "burger", "pizza", "idli"],
-    cuisine: "Bangladeshi",
-    category: "Biriyani & Rice",
-    foodCategory: "Dinner",
-    difficulty: "Medium",
-    prep_time: 20,
-    cook_time: 55,
-    servings: 5,
-    spiceLevel: bi("Medium-Hot", "মাঝারি-ঝাল"),
-    macros: { calories: 580, protein: 30, carbs: 60, fats: 24 },
-    tags: ["Desi", "Classic", "Comfort", "High Protein", "One-Pot"],
-    ingredients: [
-      ing("Beef (diced small)", "গরুর মাংস (ছোট টুকরো)", "Beef", "গরুর মাংস", 750, "g", "গ্রাম", "protein", true),
-      ing("Chinigura rice", "চিনিগুঁড়া চাল", "Rice", "চাল", 500, "g", "গ্রাম", "staple", true),
-      ing("Mustard oil", "খাঁটি সরিষার তেল", "Mustard Oil", "সরিষার তেল", 0.5, "cup", "কাপ", "seasoning", true),
-      ing("Yogurt", "টক দই", "Yogurt", "টক দই", 0.5, "cup", "কাপ", "dairy", true),
-      ing("Green chilies (whole & crushed)", "কাঁচা মরিচ", "Chili", "মরিচ", 10, "pieces", "টি", "seasoning", true),
-      ing("Onions (sliced)", "পেঁয়াজ কুচি", "Onion", "পেঁয়াজ", 1.5, "cups", "কাপ", "vegetable", true),
-      ing("Ginger & garlic paste", "আদা-রসুন বাটা", "Garlic", "রসুন", 2.5, "tbsp", "টেবিল চামচ", "seasoning", true),
+    "slug": "old-dhaka-beef-tehari",
+    "title": "Old Dhaka Mustard-Oil Beef Tehari",
+    "description": "Small cubes of tender beef braised in pungent mustard oil, green chili paste, and yogurt, finished on dum with short-grain Chinigura rice.",
+    "imageQueries": [
+      "beef pulao rice bowl",
+      "spiced meat rice dish",
+      "beef biryani plate"
     ],
-    steps: [
-      st(1, "Heat mustard oil until lightly smoking. Fry onions, add beef, ginger-garlic paste, yogurt, crushed green chili, garam masala, and salt.", "সরিষার তেল গরম করে পেঁয়াজ ভেজে গরুর মাংস, আদা-রসুন, দই, কাঁচা মরিচ বাটা ও গরম মসলা দিন।", 8),
-      st(2, "Cover and cook on medium-low for 35 minutes until beef is tender and oil rises cleanly.", "ঢেকে মাঝারি-কম আঁচে ৩৫ মিনিট রান্না করুন যাতে মাংস নরম হয়ে তেল ছেড়ে দেয়।", 35),
-      st(3, "Stir washed rice into the pot, toast 3 minutes, then pour 3.5 cups hot water and whole green chilies.", "হাঁড়িতে ধোয়া চাল দিয়ে ৩ মিনিট ভাজুন। সাড়ে ৩ কাপ গরম পানি ও আস্ত কাঁচা মরিচ দিন।", 5),
-      st(4, "Simmer tightly covered on lowest heat for 18 minutes until rice is fluffy and fragrant.", "ঢাকনা শক্ত করে বন্ধ করে কম আঁচে ১৮ মিনিট দমে রেখে পরিবেশন করুন।", 18),
+    "rejectTerms": [
+      "sushi",
+      "burger",
+      "pizza",
+      "idli"
     ],
-    substitutions: [sub("Beef", "গরুর মাংস", "Mutton cubes", "খাসির মাংস", "Traditional variation with equally rich mustard aroma.", "খাসির মাংসেও দারুণ তেহারি হয়।")],
+    "cuisine": "Bangladeshi",
+    "category": "Biriyani & Rice",
+    "foodCategory": "Dinner",
+    "difficulty": "Medium",
+    "prep_time": 20,
+    "cook_time": 55,
+    "servings": 5,
+    "spiceLevel": "Medium-Hot",
+    "macros": {
+      "calories": 580,
+      "protein": 30,
+      "carbs": 60,
+      "fats": 24
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Comfort",
+      "High Protein",
+      "One-Pot"
+    ],
+    "ingredients": [
+      {
+        "name": "Beef (diced small)",
+        "name_en": "Beef",
+        "quantity": 750,
+        "unit_en": "g",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Chinigura rice",
+        "name_en": "Rice",
+        "quantity": 500,
+        "unit_en": "g",
+        "category": "staple",
+        "essential": true
+      },
+      {
+        "name": "Mustard oil",
+        "name_en": "Mustard Oil",
+        "quantity": 0.5,
+        "unit_en": "cup",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Yogurt",
+        "name_en": "Yogurt",
+        "quantity": 0.5,
+        "unit_en": "cup",
+        "category": "dairy",
+        "essential": true
+      },
+      {
+        "name": "Green chilies (whole & crushed)",
+        "name_en": "Chili",
+        "quantity": 10,
+        "unit_en": "pieces",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Onions (sliced)",
+        "name_en": "Onion",
+        "quantity": 1.5,
+        "unit_en": "cups",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Ginger & garlic paste",
+        "name_en": "Garlic",
+        "quantity": 2.5,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Heat mustard oil until lightly smoking. Fry onions, add beef, ginger-garlic paste, yogurt, crushed green chili, garam masala, and salt.",
+        "instruction_en": "Heat mustard oil until lightly smoking. Fry onions, add beef, ginger-garlic paste, yogurt, crushed green chili, garam masala, and salt.",
+        "timerMinutes": 8
+      },
+      {
+        "step_number": 2,
+        "instruction": "Cover and cook on medium-low for 35 minutes until beef is tender and oil rises cleanly.",
+        "instruction_en": "Cover and cook on medium-low for 35 minutes until beef is tender and oil rises cleanly.",
+        "timerMinutes": 35
+      },
+      {
+        "step_number": 3,
+        "instruction": "Stir washed rice into the pot, toast 3 minutes, then pour 3.5 cups hot water and whole green chilies.",
+        "instruction_en": "Stir washed rice into the pot, toast 3 minutes, then pour 3.5 cups hot water and whole green chilies.",
+        "timerMinutes": 5
+      },
+      {
+        "step_number": 4,
+        "instruction": "Simmer tightly covered on lowest heat for 18 minutes until rice is fluffy and fragrant.",
+        "instruction_en": "Simmer tightly covered on lowest heat for 18 minutes until rice is fluffy and fragrant.",
+        "timerMinutes": 18
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Beef",
+        "substitute": "Mutton cubes",
+        "reason": "Traditional variation with equally rich mustard aroma."
+      }
+    ]
   },
-
-  // 12. Old Dhaka Shahi Halim
   {
-    slug: "old-dhaka-shahi-halim",
-    title: bi("Old Dhaka Shahi Halim", "পুরান ঢাকার শাহী হালিম"),
-    description: bi(
-      "Slow-simmered velvety stew of cracked wheat, five lentils, and tender spiced beef, crowned with ginger juliennes, fried birista, cilantro, and fresh lime.",
-      "গম, পাঁচ রকমের ডাল ও মসলাদার মাংস দিয়ে ঘন ও মোলায়েম করে রান্না করা শাহী হালিম — আদা কুচি, বেরেস্তা, ধনেপাতা ও লেবুর রসসহ।"
-    ),
-    imageQueries: ["haleem lentil meat stew bowl", "thick spiced lentil soup garnish", "indian meat stew bowl"],
-    rejectTerms: ["pizza", "cake", "idli", "salad"],
-    cuisine: "Bangladeshi",
-    category: "Bangladeshi Classics",
-    foodCategory: "Comfort Food",
-    difficulty: "Hard",
-    prep_time: 30,
-    cook_time: 70,
-    servings: 6,
-    spiceLevel: bi("Medium-Hot", "মাঝারি-ঝাল"),
-    macros: { calories: 430, protein: 28, carbs: 42, fats: 17 },
-    tags: ["Desi", "Classic", "Comfort", "High Protein", "One-Pot"],
-    ingredients: [
-      ing("Beef or mutton (boneless)", "গরু বা খাসির মাংস", "Beef", "গরুর মাংস", 500, "g", "গ্রাম", "protein", true),
-      ing("Mixed lentils & cracked wheat", "মিশ্র ডাল ও গম", "Lentils", "ডাল", 1.5, "cups", "কাপ", "protein", true),
-      ing("Onions (sliced & birista)", "পেঁয়াজ ও বেরেস্তা", "Onion", "পেঁয়াজ", 1.5, "cups", "কাপ", "vegetable", true),
-      ing("Ginger (paste & julienne)", "আদা বাটা ও কুচি", "Ginger", "আদা", 2, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Garlic paste", "রসুন বাটা", "Garlic", "রসুন", 1, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Lemon wedges", "লেবু", "Lemon", "লেবু", 1, "whole", "টি", "seasoning", true),
-      ing("Green chili & coriander", "কাঁচা মরিচ ও ধনেপাতা", "Chili", "মরিচ", 4, "pieces", "টি", "seasoning", false),
+    "slug": "old-dhaka-shahi-halim",
+    "title": "Old Dhaka Shahi Halim",
+    "description": "Slow-simmered velvety stew of cracked wheat, five lentils, and tender spiced beef, crowned with ginger juliennes, fried birista, cilantro, and fresh lime.",
+    "imageQueries": [
+      "haleem lentil meat stew bowl",
+      "thick spiced lentil soup garnish",
+      "indian meat stew bowl"
     ],
-    steps: [
-      st(1, "Soak mixed lentils and cracked wheat in warm water for 1 hour. Boil gently with turmeric and salt for 40 minutes until silky and soft.", "মিশ্র ডাল ও গম ১ ঘণ্টা ভিজিয়ে হলুদ ও লবণ দিয়ে ৪০ মিনিট নরম করে সেদ্ধ করুন।", 40),
-      st(2, "In a separate pot, cook spiced beef with onion, ginger-garlic paste, cumin, coriander, and chili until tender and glossy.", "অন্য হাঁড়িতে পেঁয়াজ, আদা-রসুন ও সব মসলা দিয়ে মাংস নরম করে কষিয়ে নিন।", 30),
-      st(3, "Combine the cooked grains/lentils with the meat curry, whisking vigorously until thick, creamy, and lightly stretchy.", "ডাল-গমের মিশ্রণে রান্না করা মাংস ঢেলে ভালোভাবে ঘুঁটে নিন যতক্ষণ না হালিম ঘন ও মোলায়েম হয়।", 10),
-      st(4, "Simmer on low for 10 minutes. Serve piping hot topped with birista, ginger juliennes, chopped chili, coriander, and a squeeze of lime.", "কম আঁচে ১০ মিনিট রেখে বেরেস্তা, আদা কুচি, কাঁচা মরিচ, ধনেপাতা ও লেবুর রস দিয়ে পরিবেশন করুন।", 10),
+    "rejectTerms": [
+      "pizza",
+      "cake",
+      "idli",
+      "salad"
     ],
-    substitutions: [sub("Beef", "গরুর মাংস", "Boneless chicken thighs", "চিকেন থাই", "Lighter version that cooks in half the time.", "চিকেনে অর্ধেক সময়ে তৈরি হয়।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bangladeshi Classics",
+    "foodCategory": "Comfort Food",
+    "difficulty": "Hard",
+    "prep_time": 30,
+    "cook_time": 70,
+    "servings": 6,
+    "spiceLevel": "Medium-Hot",
+    "macros": {
+      "calories": 430,
+      "protein": 28,
+      "carbs": 42,
+      "fats": 17
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Comfort",
+      "High Protein",
+      "One-Pot"
+    ],
+    "ingredients": [
+      {
+        "name": "Beef or mutton (boneless)",
+        "name_en": "Beef",
+        "quantity": 500,
+        "unit_en": "g",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Mixed lentils & cracked wheat",
+        "name_en": "Lentils",
+        "quantity": 1.5,
+        "unit_en": "cups",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Onions (sliced & birista)",
+        "name_en": "Onion",
+        "quantity": 1.5,
+        "unit_en": "cups",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Ginger (paste & julienne)",
+        "name_en": "Ginger",
+        "quantity": 2,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Garlic paste",
+        "name_en": "Garlic",
+        "quantity": 1,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Lemon wedges",
+        "name_en": "Lemon",
+        "quantity": 1,
+        "unit_en": "whole",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Green chili & coriander",
+        "name_en": "Chili",
+        "quantity": 4,
+        "unit_en": "pieces",
+        "category": "seasoning",
+        "essential": false
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Soak mixed lentils and cracked wheat in warm water for 1 hour. Boil gently with turmeric and salt for 40 minutes until silky and soft.",
+        "instruction_en": "Soak mixed lentils and cracked wheat in warm water for 1 hour. Boil gently with turmeric and salt for 40 minutes until silky and soft.",
+        "timerMinutes": 40
+      },
+      {
+        "step_number": 2,
+        "instruction": "In a separate pot, cook spiced beef with onion, ginger-garlic paste, cumin, coriander, and chili until tender and glossy.",
+        "instruction_en": "In a separate pot, cook spiced beef with onion, ginger-garlic paste, cumin, coriander, and chili until tender and glossy.",
+        "timerMinutes": 30
+      },
+      {
+        "step_number": 3,
+        "instruction": "Combine the cooked grains/lentils with the meat curry, whisking vigorously until thick, creamy, and lightly stretchy.",
+        "instruction_en": "Combine the cooked grains/lentils with the meat curry, whisking vigorously until thick, creamy, and lightly stretchy.",
+        "timerMinutes": 10
+      },
+      {
+        "step_number": 4,
+        "instruction": "Simmer on low for 10 minutes. Serve piping hot topped with birista, ginger juliennes, chopped chili, coriander, and a squeeze of lime.",
+        "instruction_en": "Simmer on low for 10 minutes. Serve piping hot topped with birista, ginger juliennes, chopped chili, coriander, and a squeeze of lime.",
+        "timerMinutes": 10
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Beef",
+        "substitute": "Boneless chicken thighs",
+        "reason": "Lighter version that cooks in half the time."
+      }
+    ]
   },
-
-  // 13. Khasta Singara
   {
-    slug: "khasta-singara",
-    title: bi("Crispy Khasta Singara (Bengali Potato Samosa)", "মচমচে খাস্তা সিঙ্গারা"),
-    description: bi(
-      "Flaky, kalojira-flecked pastry cones packed with five-spice roasted potato, peanuts, and cauliflower filling — crisp outside and steaming inside.",
-      "কালোজিরা দেওয়া মচমচে ময়দার খোলের ভেতর পাঁচফোড়ন, আলু, বাদাম ও ফুলকপির ঝাল পুরে ভাজা খাস্তা সিঙ্গারা।"
-    ),
-    imageQueries: ["crispy samosa snack plate", "indian samosa chutney", "golden fried samosa"],
-    rejectTerms: ["pizza", "burger", "cake", "idli"],
-    cuisine: "Bangladeshi",
-    category: "Street Food & Snacks",
-    foodCategory: "Snack",
-    difficulty: "Medium",
-    prep_time: 25,
-    cook_time: 25,
-    servings: 6,
-    spiceLevel: bi("Medium", "মাঝারি ঝাল"),
-    macros: { calories: 310, protein: 6, carbs: 41, fats: 14 },
-    tags: ["Desi", "Street Food", "Classic", "Vegetarian"],
-    ingredients: [
-      ing("All-purpose flour (maida)", "ময়দা", "Flour", "ময়দা", 2, "cups", "কাপ", "staple", true),
-      ing("Potatoes (small diced)", "আলু (ছোট কিউব)", "Potato", "আলু", 3, "medium", "টি", "vegetable", true),
-      ing("Panch phoron (5-spice)", "পাঁচফোড়ন", "Cumin", "জিরা", 1, "tsp", "চা চামচ", "seasoning", true),
-      ing("Green chili & ginger", "কাঁচা মরিচ ও আদা কুচি", "Chili", "মরিচ", 3, "pieces", "টি", "seasoning", true),
-      ing("Roasted peanuts", "ভাজা চিনা বাদাম", "Peanuts", "বাদাম", 0.25, "cup", "কাপ", "protein", false),
-      ing("Mustard oil / vegetable oil", "তেল", "Oil", "তেল", 3, "tbsp", "টেবিল চামচ", "seasoning", true),
+    "slug": "khasta-singara",
+    "title": "Crispy Khasta Singara (Bengali Potato Samosa)",
+    "description": "Flaky, kalojira-flecked pastry cones packed with five-spice roasted potato, peanuts, and cauliflower filling — crisp outside and steaming inside.",
+    "imageQueries": [
+      "crispy samosa snack plate",
+      "indian samosa chutney",
+      "golden fried samosa"
     ],
-    steps: [
-      st(1, "Rub flour with salt, kalojira, and 3 tbsp oil until crumbly. Add cold water slowly to form a firm dough; rest 20 minutes.", "ময়দা, লবণ, কালোজিরা ও তেল মেখে অল্প পানি দিয়ে শক্ত ডো তৈরি করে ২০ মিনিট ঢেকে রাখুন।", 20),
-      st(2, "Temper panch phoron in hot oil. Sauté diced potatoes with ginger, green chilies, turmeric, roasted cumin, and peanuts until tender and dry.", "তেলে পাঁচফোড়ন দিয়ে আলু, আদা, মরিচ, হলুদ, জিরা ও বাদাম দিয়ে শুকনো করে পুর রান্না করুন।", 10),
-      st(3, "Roll oval sheets, cut in half, form cones, stuff firmly with cooled potato mix, and seal edges cleanly.", "ডো থেকে ডিম্বাকৃতি রুটি বেলে দুভাগ করে কোণ বানিয়ে পুর ভরে মুখ ভালোভাবে আটকে দিন।", 10),
-      st(4, "Fry in warm (not smoking) oil over medium-low heat for 10–12 minutes until blistered, flaky, and golden brown.", "মাঝারি-কম আঁচে গরম তেলে ১০–১২ মিনিট মচমচে সোনালী হওয়া পর্যন্ত ভাজুন।", 12),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "cake",
+      "idli"
     ],
-    substitutions: [sub("Peanuts", "বাদাম", "Green peas", "মটরশুঁটি", "Classic winter filling swap.", "শীতের দিনে মটরশুঁটি দারুণ লাগে।")],
+    "cuisine": "Bangladeshi",
+    "category": "Street Food & Snacks",
+    "foodCategory": "Snack",
+    "difficulty": "Medium",
+    "prep_time": 25,
+    "cook_time": 25,
+    "servings": 6,
+    "spiceLevel": "Medium",
+    "macros": {
+      "calories": 310,
+      "protein": 6,
+      "carbs": 41,
+      "fats": 14
+    },
+    "tags": [
+      "Desi",
+      "Street Food",
+      "Classic",
+      "Vegetarian"
+    ],
+    "ingredients": [
+      {
+        "name": "All-purpose flour (maida)",
+        "name_en": "Flour",
+        "quantity": 2,
+        "unit_en": "cups",
+        "category": "staple",
+        "essential": true
+      },
+      {
+        "name": "Potatoes (small diced)",
+        "name_en": "Potato",
+        "quantity": 3,
+        "unit_en": "medium",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Panch phoron (5-spice)",
+        "name_en": "Cumin",
+        "quantity": 1,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Green chili & ginger",
+        "name_en": "Chili",
+        "quantity": 3,
+        "unit_en": "pieces",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Roasted peanuts",
+        "name_en": "Peanuts",
+        "quantity": 0.25,
+        "unit_en": "cup",
+        "category": "protein",
+        "essential": false
+      },
+      {
+        "name": "Mustard oil / vegetable oil",
+        "name_en": "Oil",
+        "quantity": 3,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Rub flour with salt, kalojira, and 3 tbsp oil until crumbly. Add cold water slowly to form a firm dough; rest 20 minutes.",
+        "instruction_en": "Rub flour with salt, kalojira, and 3 tbsp oil until crumbly. Add cold water slowly to form a firm dough; rest 20 minutes.",
+        "timerMinutes": 20
+      },
+      {
+        "step_number": 2,
+        "instruction": "Temper panch phoron in hot oil. Sauté diced potatoes with ginger, green chilies, turmeric, roasted cumin, and peanuts until tender and dry.",
+        "instruction_en": "Temper panch phoron in hot oil. Sauté diced potatoes with ginger, green chilies, turmeric, roasted cumin, and peanuts until tender and dry.",
+        "timerMinutes": 10
+      },
+      {
+        "step_number": 3,
+        "instruction": "Roll oval sheets, cut in half, form cones, stuff firmly with cooled potato mix, and seal edges cleanly.",
+        "instruction_en": "Roll oval sheets, cut in half, form cones, stuff firmly with cooled potato mix, and seal edges cleanly.",
+        "timerMinutes": 10
+      },
+      {
+        "step_number": 4,
+        "instruction": "Fry in warm (not smoking) oil over medium-low heat for 10–12 minutes until blistered, flaky, and golden brown.",
+        "instruction_en": "Fry in warm (not smoking) oil over medium-low heat for 10–12 minutes until blistered, flaky, and golden brown.",
+        "timerMinutes": 12
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Peanuts",
+        "substitute": "Green peas",
+        "reason": "Classic winter filling swap."
+      }
+    ]
   },
-
-  // 14. Dal Puri
   {
-    slug: "dal-puri",
-    title: bi("Crispy Bengali Dal Puri", "মচমচে বাঙালি ডাল পুরি"),
-    description: bi(
-      "Golden puffed flatbread stuffed with spiced yellow lentil mash, roasted cumin, and dry chili flakes — best served hot with tangy tamarind sauce.",
-      "ভাজা জিরা ও শুকনো মরিচের মসলায় মাখা ডালের পুর দিয়ে ভরা ফুলে ওঠা গরম ও মচমচে বাঙালি ডাল পুরি।"
-    ),
-    imageQueries: ["indian poori fried flatbread", "stuffed flatbread puffed puri", "golden puri plate"],
-    rejectTerms: ["pizza", "cake", "burger", "idli"],
-    cuisine: "Bangladeshi",
-    category: "Street Food & Snacks",
-    foodCategory: "Snack",
-    difficulty: "Medium",
-    prep_time: 20,
-    cook_time: 20,
-    servings: 5,
-    spiceLevel: bi("Medium", "মাঝারি ঝাল"),
-    macros: { calories: 290, protein: 9, carbs: 42, fats: 10 },
-    tags: ["Desi", "Street Food", "Classic", "Vegetarian"],
-    ingredients: [
-      ing("All-purpose flour", "ময়দা", "Flour", "ময়দা", 2, "cups", "কাপ", "staple", true),
-      ing("Red or yellow lentils", "মসুর ডাল", "Lentils", "ডাল", 0.75, "cup", "কাপ", "protein", true),
-      ing("Onion (finely chopped)", "পেঁয়াজ কুচি", "Onion", "পেঁয়াজ", 1, "small", "টি", "vegetable", true),
-      ing("Roasted cumin powder", "ভাজা জিরা গুঁড়া", "Cumin", "জিরা", 1, "tsp", "চা চামচ", "seasoning", true),
-      ing("Dried red chili flakes", "ভাজা মরিচ গুঁড়া", "Chili", "মরিচ", 1, "tsp", "চা চামচ", "seasoning", true),
+    "slug": "dal-puri",
+    "title": "Crispy Bengali Dal Puri",
+    "description": "Golden puffed flatbread stuffed with spiced yellow lentil mash, roasted cumin, and dry chili flakes — best served hot with tangy tamarind sauce.",
+    "imageQueries": [
+      "indian poori fried flatbread",
+      "stuffed flatbread puffed puri",
+      "golden puri plate"
     ],
-    steps: [
-      st(1, "Knead flour with salt, 2 tbsp oil, and water into a smooth, pliable dough. Rest 20 minutes.", "ময়দা, লবণ, তেল ও পানি দিয়ে নরম ডো তৈরি করে ২০ মিনিট রাখুন।", 20),
-      st(2, "Boil lentils with minimal water until soft and completely dry. Mash with sautéed onion, cumin, chili flakes, and salt.", "ডাল অল্প পানিতে শুকনো করে সিদ্ধ করে ভাজা পেঁয়াজ, জিরা, মরিচ ও লবণ দিয়ে ভালোভাবে চটকে নিন।", 12),
-      st(3, "Fill small dough balls with a spoonful of lentil mix, seal carefully, and roll gently into thin discs.", "ডোয়ের ভেতর ডালের পুর ভরে মুখ বন্ধ করে হালকা হাতে পাতলা পুরি বেলে নিন।", 8),
-      st(4, "Deep-fry one or two at a time in hot oil, pressing gently until puffed and crisp golden.", "গরম তেলে দিয়ে হালকা চাপ দিন যাতে ফুলে ওঠে ও দুই পাশ সোনালী হয়।", 8),
+    "rejectTerms": [
+      "pizza",
+      "cake",
+      "burger",
+      "idli"
     ],
-    substitutions: [sub("Red lentils", "মসুর ডাল", "Spiced mashed potato", "মসলাদার আলু", "Turns this into classic Aloo Puri.", "সহজেই আলু পুরি বানানো যায়।")],
+    "cuisine": "Bangladeshi",
+    "category": "Street Food & Snacks",
+    "foodCategory": "Snack",
+    "difficulty": "Medium",
+    "prep_time": 20,
+    "cook_time": 20,
+    "servings": 5,
+    "spiceLevel": "Medium",
+    "macros": {
+      "calories": 290,
+      "protein": 9,
+      "carbs": 42,
+      "fats": 10
+    },
+    "tags": [
+      "Desi",
+      "Street Food",
+      "Classic",
+      "Vegetarian"
+    ],
+    "ingredients": [
+      {
+        "name": "All-purpose flour",
+        "name_en": "Flour",
+        "quantity": 2,
+        "unit_en": "cups",
+        "category": "staple",
+        "essential": true
+      },
+      {
+        "name": "Red or yellow lentils",
+        "name_en": "Lentils",
+        "quantity": 0.75,
+        "unit_en": "cup",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Onion (finely chopped)",
+        "name_en": "Onion",
+        "quantity": 1,
+        "unit_en": "small",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Roasted cumin powder",
+        "name_en": "Cumin",
+        "quantity": 1,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Dried red chili flakes",
+        "name_en": "Chili",
+        "quantity": 1,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Knead flour with salt, 2 tbsp oil, and water into a smooth, pliable dough. Rest 20 minutes.",
+        "instruction_en": "Knead flour with salt, 2 tbsp oil, and water into a smooth, pliable dough. Rest 20 minutes.",
+        "timerMinutes": 20
+      },
+      {
+        "step_number": 2,
+        "instruction": "Boil lentils with minimal water until soft and completely dry. Mash with sautéed onion, cumin, chili flakes, and salt.",
+        "instruction_en": "Boil lentils with minimal water until soft and completely dry. Mash with sautéed onion, cumin, chili flakes, and salt.",
+        "timerMinutes": 12
+      },
+      {
+        "step_number": 3,
+        "instruction": "Fill small dough balls with a spoonful of lentil mix, seal carefully, and roll gently into thin discs.",
+        "instruction_en": "Fill small dough balls with a spoonful of lentil mix, seal carefully, and roll gently into thin discs.",
+        "timerMinutes": 8
+      },
+      {
+        "step_number": 4,
+        "instruction": "Deep-fry one or two at a time in hot oil, pressing gently until puffed and crisp golden.",
+        "instruction_en": "Deep-fry one or two at a time in hot oil, pressing gently until puffed and crisp golden.",
+        "timerMinutes": 8
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Red lentils",
+        "substitute": "Spiced mashed potato",
+        "reason": "Turns this into classic Aloo Puri."
+      }
+    ]
   },
-
-  // 15. Dhakaiya Fuchka
   {
-    slug: "dhakaiya-fuchka",
-    title: bi("Dhakaiya Fuchka (Crispy Stuffed Street Shells)", "ঢাকাইয়া ঝাল ফুচকা"),
-    description: bi(
-      "Crisp hollow puri shells stuffed with tangy spiced chickpeas, mashed potato, grated boiled egg, red onion, and chilled tamarind-chili tok.",
-      "মচমচে ফুচকার খোলের ভেতর ঝাল-টক ডাবলি বুট, আলু, সিদ্ধ ডিম, পেঁয়াজ কুচি ও ঠান্ডা তেঁতুলের টক দিয়ে সাজানো ঢাকাইয়া ফুচকা।"
-    ),
-    imageQueries: ["pani puri golgappa plate", "crispy chaat street food", "indian street food puri"],
-    rejectTerms: ["pizza", "burger", "cake", "idli"],
-    cuisine: "Bangladeshi",
-    category: "Street Food & Snacks",
-    foodCategory: "Snack",
-    difficulty: "Easy",
-    prep_time: 20,
-    cook_time: 10,
-    servings: 4,
-    spiceLevel: bi("Hot & Tangy", "টক-ঝাল"),
-    macros: { calories: 270, protein: 9, carbs: 43, fats: 7 },
-    tags: ["Desi", "Street Food", "Classic", "Comfort"],
-    ingredients: [
-      ing("Boiled potatoes (mashed)", "সিদ্ধ আলু", "Potato", "আলু", 3, "medium", "টি", "vegetable", true),
-      ing("Boiled yellow peas / chickpeas", "সিদ্ধ ডাবলি বা ছোলা", "Chickpeas", "ছোলা", 1, "cup", "কাপ", "protein", true),
-      ing("Boiled egg (grated)", "সিদ্ধ ডিম (গ্রেট করা)", "Egg", "ডিম", 2, "large", "টি", "protein", false),
-      ing("Red onion & coriander", "পেঁয়াজ ও ধনেপাতা কুচি", "Onion", "পেঁয়াজ", 0.5, "cup", "কাপ", "vegetable", true),
-      ing("Green chili & chatpoti masala", "কাঁচা মরিচ ও চটপটি মসলা", "Chili", "মরিচ", 2, "tsp", "চা চামচ", "seasoning", true),
-      ing("Lemon & tamarind pulp", "তেঁতুল ও লেবুর রস", "Lemon", "লেবু", 0.5, "cup", "কাপ", "seasoning", true),
+    "slug": "dhakaiya-fuchka",
+    "title": "Dhakaiya Fuchka (Crispy Stuffed Street Shells)",
+    "description": "Crisp hollow puri shells stuffed with tangy spiced chickpeas, mashed potato, grated boiled egg, red onion, and chilled tamarind-chili tok.",
+    "imageQueries": [
+      "pani puri golgappa plate",
+      "crispy chaat street food",
+      "indian street food puri"
     ],
-    steps: [
-      st(1, "Prepare chilled tamarind tok by mixing soaked tamarind pulp with roasted cumin, black salt, chili flakes, lemon juice, and cold water.", "তেঁতুলের ক্বাথের সাথে ভাজা জিরা, বিট লবণ, মরিচ গুঁড়া, লেবুর রস ও ঠান্ডা পানি মিশিয়ে টক তৈরি করুন।", 5),
-      st(2, "Combine mashed potato, boiled chickpeas, chopped onion, green chili, coriander, and chatpoti masala.", "আলু, সিদ্ধ ডাবলি, পেঁয়াজ, কাঁচা মরিচ, ধনেপাতা ও চটপটি মসলা একসাথে মাখুন।", 5),
-      st(3, "Crack the top of each crisp puri shell, fill generously with stuffing, grate boiled egg over top, and serve alongside chilled tok.", "ফুচকার ওপর ভেঙে পুর ভরে ওপরে ডিম গ্রেট করে ঠান্ডা তেঁতুলের টকের সাথে পরিবেশন করুন।", 4),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "cake",
+      "idli"
     ],
-    substitutions: [sub("Boiled egg", "সিদ্ধ ডিম", "Omit for vegan", "বাদ দিন (নিরামিষ)", "Naturally vegetarian without egg.", "ডিম বাদ দিলেই পুরোপুরি নিরামিষ।")],
+    "cuisine": "Bangladeshi",
+    "category": "Street Food & Snacks",
+    "foodCategory": "Snack",
+    "difficulty": "Easy",
+    "prep_time": 20,
+    "cook_time": 10,
+    "servings": 4,
+    "spiceLevel": "Hot & Tangy",
+    "macros": {
+      "calories": 270,
+      "protein": 9,
+      "carbs": 43,
+      "fats": 7
+    },
+    "tags": [
+      "Desi",
+      "Street Food",
+      "Classic",
+      "Comfort"
+    ],
+    "ingredients": [
+      {
+        "name": "Boiled potatoes (mashed)",
+        "name_en": "Potato",
+        "quantity": 3,
+        "unit_en": "medium",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Boiled yellow peas / chickpeas",
+        "name_en": "Chickpeas",
+        "quantity": 1,
+        "unit_en": "cup",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Boiled egg (grated)",
+        "name_en": "Egg",
+        "quantity": 2,
+        "unit_en": "large",
+        "category": "protein",
+        "essential": false
+      },
+      {
+        "name": "Red onion & coriander",
+        "name_en": "Onion",
+        "quantity": 0.5,
+        "unit_en": "cup",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Green chili & chatpoti masala",
+        "name_en": "Chili",
+        "quantity": 2,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Lemon & tamarind pulp",
+        "name_en": "Lemon",
+        "quantity": 0.5,
+        "unit_en": "cup",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Prepare chilled tamarind tok by mixing soaked tamarind pulp with roasted cumin, black salt, chili flakes, lemon juice, and cold water.",
+        "instruction_en": "Prepare chilled tamarind tok by mixing soaked tamarind pulp with roasted cumin, black salt, chili flakes, lemon juice, and cold water.",
+        "timerMinutes": 5
+      },
+      {
+        "step_number": 2,
+        "instruction": "Combine mashed potato, boiled chickpeas, chopped onion, green chili, coriander, and chatpoti masala.",
+        "instruction_en": "Combine mashed potato, boiled chickpeas, chopped onion, green chili, coriander, and chatpoti masala.",
+        "timerMinutes": 5
+      },
+      {
+        "step_number": 3,
+        "instruction": "Crack the top of each crisp puri shell, fill generously with stuffing, grate boiled egg over top, and serve alongside chilled tok.",
+        "instruction_en": "Crack the top of each crisp puri shell, fill generously with stuffing, grate boiled egg over top, and serve alongside chilled tok.",
+        "timerMinutes": 4
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Boiled egg",
+        "substitute": "Omit for vegan",
+        "reason": "Naturally vegetarian without egg."
+      }
+    ]
   },
-
-  // 16. Chotpoti
   {
-    slug: "dhakaiya-chotpoti",
-    title: bi("Tangy Street-Style Chotpoti", "টক-ঝাল ঢাকাইয়া চটপটি"),
-    description: bi(
-      "Warm, comforting street bowl of tender yellow peas and diced potatoes tossed in roasted cumin-coriander spice, tamarind water, green chilies, and grated egg.",
-      "গরম ডাবলি বুট ও আলুর সাথে ভাজা জিরা-ধনে মসলা, তেঁতুলের টক, কাঁচা মরিচ ও ডিম কুচি দিয়ে সাজানো প্রিয় চটপটি।"
-    ),
-    imageQueries: ["indian chickpea chaat bowl", "chana chaat street food", "spiced yellow peas bowl"],
-    rejectTerms: ["pizza", "burger", "cake", "idli"],
-    cuisine: "Bangladeshi",
-    category: "Street Food & Snacks",
-    foodCategory: "Snack",
-    difficulty: "Easy",
-    prep_time: 10,
-    cook_time: 20,
-    servings: 4,
-    spiceLevel: bi("Medium-Hot", "টক-ঝাল"),
-    macros: { calories: 310, protein: 14, carbs: 46, fats: 8 },
-    tags: ["Desi", "Street Food", "Classic", "Comfort", "One-Pot"],
-    ingredients: [
-      ing("Yellow peas (dabli) / chickpeas", "ডাবলি বুট বা ছোলা", "Chickpeas", "ছোলা", 2, "cups", "কাপ", "protein", true),
-      ing("Potatoes (boiled & cubed)", "সিদ্ধ আলু", "Potato", "আলু", 2, "medium", "টি", "vegetable", true),
-      ing("Boiled eggs", "সিদ্ধ ডিম", "Egg", "ডিম", 2, "large", "টি", "protein", false),
-      ing("Onion (diced)", "পেঁয়াজ কুচি", "Onion", "পেঁয়াজ", 1, "medium", "টি", "vegetable", true),
-      ing("Roasted cumin & black salt", "ভাজা জিরা ও বিট লবণ", "Cumin", "জিরা", 2, "tsp", "চা চামচ", "seasoning", true),
-      ing("Green chili & tamarind", "কাঁচা মরিচ ও তেঁতুল", "Chili", "মরিচ", 4, "pieces", "টি", "seasoning", true),
+    "slug": "dhakaiya-chotpoti",
+    "title": "Tangy Street-Style Chotpoti",
+    "description": "Warm, comforting street bowl of tender yellow peas and diced potatoes tossed in roasted cumin-coriander spice, tamarind water, green chilies, and grated egg.",
+    "imageQueries": [
+      "indian chickpea chaat bowl",
+      "chana chaat street food",
+      "spiced yellow peas bowl"
     ],
-    steps: [
-      st(1, "Simmer soaked yellow peas with turmeric and salt until creamy-soft yet retaining slight bite.", "ভিজানো ডাবলি হলুদ ও লবণ দিয়ে নরম করে সিদ্ধ করে নিন।", 20),
-      st(2, "Fold in diced boiled potatoes, roasted cumin, black salt, chili flakes, and tamarind water.", "সিদ্ধ আলু, ভাজা জিরা, বিট লবণ, মরিচ ও তেঁতুলের পানি মিশিয়ে ৫ মিনিট রান্না করুন।", 5),
-      st(3, "Ladle hot into bowls and top with raw red onion, chopped green chilies, coriander, grated egg, and crushed crisp papri.", "গরম গরম বাটিতে বেড়ে পেঁয়াজ, মরিচ, ধনেপাতা, গ্রেট করা ডিম ও ভাঙা ফুচকা ছড়িয়ে পরিবেশন করুন।", 3),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "cake",
+      "idli"
     ],
-    substitutions: [sub("Dabli peas", "ডাবলি বুট", "Canned chickpeas", "ক্যানড ছোলা", "Cuts cooking time to under 10 minutes.", "১০ মিনিটেই তৈরি করা যায়।")],
+    "cuisine": "Bangladeshi",
+    "category": "Street Food & Snacks",
+    "foodCategory": "Snack",
+    "difficulty": "Easy",
+    "prep_time": 10,
+    "cook_time": 20,
+    "servings": 4,
+    "spiceLevel": "Medium-Hot",
+    "macros": {
+      "calories": 310,
+      "protein": 14,
+      "carbs": 46,
+      "fats": 8
+    },
+    "tags": [
+      "Desi",
+      "Street Food",
+      "Classic",
+      "Comfort",
+      "One-Pot"
+    ],
+    "ingredients": [
+      {
+        "name": "Yellow peas (dabli) / chickpeas",
+        "name_en": "Chickpeas",
+        "quantity": 2,
+        "unit_en": "cups",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Potatoes (boiled & cubed)",
+        "name_en": "Potato",
+        "quantity": 2,
+        "unit_en": "medium",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Boiled eggs",
+        "name_en": "Egg",
+        "quantity": 2,
+        "unit_en": "large",
+        "category": "protein",
+        "essential": false
+      },
+      {
+        "name": "Onion (diced)",
+        "name_en": "Onion",
+        "quantity": 1,
+        "unit_en": "medium",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Roasted cumin & black salt",
+        "name_en": "Cumin",
+        "quantity": 2,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Green chili & tamarind",
+        "name_en": "Chili",
+        "quantity": 4,
+        "unit_en": "pieces",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Simmer soaked yellow peas with turmeric and salt until creamy-soft yet retaining slight bite.",
+        "instruction_en": "Simmer soaked yellow peas with turmeric and salt until creamy-soft yet retaining slight bite.",
+        "timerMinutes": 20
+      },
+      {
+        "step_number": 2,
+        "instruction": "Fold in diced boiled potatoes, roasted cumin, black salt, chili flakes, and tamarind water.",
+        "instruction_en": "Fold in diced boiled potatoes, roasted cumin, black salt, chili flakes, and tamarind water.",
+        "timerMinutes": 5
+      },
+      {
+        "step_number": 3,
+        "instruction": "Ladle hot into bowls and top with raw red onion, chopped green chilies, coriander, grated egg, and crushed crisp papri.",
+        "instruction_en": "Ladle hot into bowls and top with raw red onion, chopped green chilies, coriander, grated egg, and crushed crisp papri.",
+        "timerMinutes": 3
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Dabli peas",
+        "substitute": "Canned chickpeas",
+        "reason": "Cuts cooking time to under 10 minutes."
+      }
+    ]
   },
-
-  // 17. Lau Chingri
   {
-    slug: "lau-chingri",
-    title: bi("Lau Chingri (Bottle Gourd with Shrimp)", "হালকা সুস্বাদু লাউ চিংড়ি"),
-    description: bi(
-      "Cooling, delicate bottle gourd ribbons gently stewed with sweet pan-seared shrimp, green chilies, turmeric, and fragrant fresh coriander.",
-      "নরম কচি লাউ, হালকা ভাজা চিংড়ি, কাঁচা মরিচ ও তাজা ধনেপাতায় রান্না করা হালকা ও অত্যন্ত পুষ্টিকর লাউ চিংড়ি।"
-    ),
-    imageQueries: ["shrimp vegetable curry green", "light prawn stew herbs", "bengali gourd prawn curry"],
-    rejectTerms: ["pizza", "burger", "cake", "idli"],
-    cuisine: "Bangladeshi",
-    category: "Bangladeshi Classics",
-    foodCategory: "Lunch",
-    difficulty: "Easy",
-    prep_time: 12,
-    cook_time: 18,
-    servings: 4,
-    spiceLevel: bi("Mild", "মৃদু ঝাল"),
-    macros: { calories: 195, protein: 20, carbs: 11, fats: 8 },
-    tags: ["Desi", "Classic", "Comfort", "High Protein", "Gluten-Free", "One-Pot"],
-    ingredients: [
-      ing("Bottle gourd (lau, julienned)", "কচি লাউ কুচি", "Bottle Gourd", "লাউ", 600, "g", "গ্রাম", "vegetable", true),
-      ing("Small shrimp (peeled)", "ছোট চিংড়ি", "Shrimp", "চিংড়ি", 250, "g", "গ্রাম", "protein", true),
-      ing("Onion (sliced)", "পেঁয়াজ কুচি", "Onion", "পেঁয়াজ", 1, "small", "টি", "vegetable", true),
-      ing("Garlic (minced)", "রসুন কুচি", "Garlic", "রসুন", 3, "cloves", "কোয়া", "vegetable", false),
-      ing("Green chilies (slit)", "কাঁচা মরিচ", "Chili", "মরিচ", 4, "pieces", "টি", "seasoning", true),
-      ing("Turmeric & cumin", "হলুদ ও জিরা গুঁড়া", "Turmeric", "হলুদ", 1, "tsp", "চা চামচ", "seasoning", true),
+    "slug": "lau-chingri",
+    "title": "Lau Chingri (Bottle Gourd with Shrimp)",
+    "description": "Cooling, delicate bottle gourd ribbons gently stewed with sweet pan-seared shrimp, green chilies, turmeric, and fragrant fresh coriander.",
+    "imageQueries": [
+      "shrimp vegetable curry green",
+      "light prawn stew herbs",
+      "bengali gourd prawn curry"
     ],
-    steps: [
-      st(1, "Rub shrimp with turmeric and salt, sear briefly for 2 minutes in oil, and set aside.", "চিংড়ি হলুদ ও লবণ মেখে ২ মিনিট হালকা ভেজে তুলে রাখুন।", 3),
-      st(2, "Sauté onion and garlic lightly, add bottle gourd strips, turmeric, salt, and slit green chilies. Cover and let gourd cook in its own juices for 10 minutes.", "পেঁয়াজ ও রসুন ভেজে লাউ, হলুদ, লবণ ও কাঁচা মরিচ দিয়ে ঢেকে ১০ মিনিট রান্না করুন।", 10),
-      st(3, "Add seared shrimp and roasted cumin; simmer uncovered 5 minutes until glossy and finish with plenty of fresh coriander.", "ভাজা চিংড়ি ও জিরা গুঁড়া দিয়ে ৫ মিনিট রান্না করে প্রচুর ধনেপাতা ছড়িয়ে নামান।", 5),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "cake",
+      "idli"
     ],
-    substitutions: [sub("Bottle gourd", "লাউ", "Zucchini or chayote", "জুকিনি বা স্কোয়াশ", "Similar tender watery texture.", "একই রকম হালকা ও নরম হয়।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bangladeshi Classics",
+    "foodCategory": "Lunch",
+    "difficulty": "Easy",
+    "prep_time": 12,
+    "cook_time": 18,
+    "servings": 4,
+    "spiceLevel": "Mild",
+    "macros": {
+      "calories": 195,
+      "protein": 20,
+      "carbs": 11,
+      "fats": 8
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Comfort",
+      "High Protein",
+      "Gluten-Free",
+      "One-Pot"
+    ],
+    "ingredients": [
+      {
+        "name": "Bottle gourd (lau, julienned)",
+        "name_en": "Bottle Gourd",
+        "quantity": 600,
+        "unit_en": "g",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Small shrimp (peeled)",
+        "name_en": "Shrimp",
+        "quantity": 250,
+        "unit_en": "g",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Onion (sliced)",
+        "name_en": "Onion",
+        "quantity": 1,
+        "unit_en": "small",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Garlic (minced)",
+        "name_en": "Garlic",
+        "quantity": 3,
+        "unit_en": "cloves",
+        "category": "vegetable",
+        "essential": false
+      },
+      {
+        "name": "Green chilies (slit)",
+        "name_en": "Chili",
+        "quantity": 4,
+        "unit_en": "pieces",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Turmeric & cumin",
+        "name_en": "Turmeric",
+        "quantity": 1,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Rub shrimp with turmeric and salt, sear briefly for 2 minutes in oil, and set aside.",
+        "instruction_en": "Rub shrimp with turmeric and salt, sear briefly for 2 minutes in oil, and set aside.",
+        "timerMinutes": 3
+      },
+      {
+        "step_number": 2,
+        "instruction": "Sauté onion and garlic lightly, add bottle gourd strips, turmeric, salt, and slit green chilies. Cover and let gourd cook in its own juices for 10 minutes.",
+        "instruction_en": "Sauté onion and garlic lightly, add bottle gourd strips, turmeric, salt, and slit green chilies. Cover and let gourd cook in its own juices for 10 minutes.",
+        "timerMinutes": 10
+      },
+      {
+        "step_number": 3,
+        "instruction": "Add seared shrimp and roasted cumin; simmer uncovered 5 minutes until glossy and finish with plenty of fresh coriander.",
+        "instruction_en": "Add seared shrimp and roasted cumin; simmer uncovered 5 minutes until glossy and finish with plenty of fresh coriander.",
+        "timerMinutes": 5
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Bottle gourd",
+        "substitute": "Zucchini or chayote",
+        "reason": "Similar tender watery texture."
+      }
+    ]
   },
-
-  // 18. Pabda Macher Jhol
   {
-    slug: "pabda-macher-jhol",
-    title: bi("Pabda Macher Tel Jhol (Delicate Fish Curry)", "পাবদা মাছের তেল ঝোল"),
-    description: bi(
-      "Buttery freshwater pabda fish simmered gently in a clean mustard-oil gravy tempered with kalojira, tomato, green chilies, and fresh coriander.",
-      "কালোজিরা ফোড়ন, পাকা টমেটো, কাঁচা মরিচ ও ধনেপাতায় রান্না করা নরম ও সুস্বাদু পাবদা মাছের তেল ঝোল।"
-    ),
-    imageQueries: ["whole fish curry tomato herbs", "freshwater fish gravy bowl", "bengali fish stew"],
-    rejectTerms: ["sushi", "burger", "pizza", "idli"],
-    cuisine: "Bangladeshi",
-    category: "Bangladeshi Classics",
-    foodCategory: "Lunch",
-    difficulty: "Easy",
-    prep_time: 10,
-    cook_time: 15,
-    servings: 3,
-    spiceLevel: bi("Medium", "মাঝারি ঝাল"),
-    macros: { calories: 280, protein: 24, carbs: 7, fats: 17 },
-    tags: ["Desi", "Classic", "High Protein", "Gluten-Free", "One-Pot"],
-    ingredients: [
-      ing("Pabda fish (cleaned whole)", "পাবদা মাছ", "Fish", "মাছ", 500, "g", "গ্রাম", "protein", true),
-      ing("Mustard oil", "সরিষার তেল", "Mustard Oil", "সরিষার তেল", 3, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Ripe tomato (pureed)", "টমেটো বাটা", "Tomato", "টমেটো", 2, "medium", "টি", "vegetable", true),
-      ing("Nigella seeds (kalojira)", "কালোজিরা", "Nigella Seeds", "কালোজিরা", 0.5, "tsp", "চা চামচ", "seasoning", true),
-      ing("Turmeric & chili powder", "হলুদ ও মরিচ গুঁড়া", "Turmeric", "হলুদ", 1, "tsp", "চা চামচ", "seasoning", true),
-      ing("Green chilies & coriander", "কাঁচা মরিচ ও ধনেপাতা", "Chili", "মরিচ", 4, "pieces", "টি", "seasoning", true),
+    "slug": "pabda-macher-jhol",
+    "title": "Pabda Macher Tel Jhol (Delicate Fish Curry)",
+    "description": "Buttery freshwater pabda fish simmered gently in a clean mustard-oil gravy tempered with kalojira, tomato, green chilies, and fresh coriander.",
+    "imageQueries": [
+      "whole fish curry tomato herbs",
+      "freshwater fish gravy bowl",
+      "bengali fish stew"
     ],
-    steps: [
-      st(1, "Rub fish gently with salt, turmeric, and a few drops of oil. Pan-fry lightly 2 minutes per side and set aside.", "মাছে লবণ, হলুদ ও সামান্য তেল মেখে প্রতি পাশ ২ মিনিট হালকা ভেজে তুলে নিন।", 4),
-      st(2, "Temper kalojira and slit green chilies in the remaining mustard oil. Stir in tomato puree, turmeric, chili powder, and salt until oil surfaces.", "তেলে কালোজিরা ও মরিচ ফোড়ন দিয়ে টমেটো বাটা, হলুদ, মরিচ ও লবণ তেল ছাড়া পর্যন্ত কষান।", 5),
-      st(3, "Pour 1 cup warm water, bring to a simmer, slide in pabda gently, and cook 5 minutes. Garnish generously with fresh coriander.", "১ কাপ গরম পানি ফুটিয়ে মাছ দিয়ে ৫ মিনিট রান্না করে ধনেপাতা ছড়িয়ে নামিয়ে নিন।", 5),
+    "rejectTerms": [
+      "sushi",
+      "burger",
+      "pizza",
+      "idli"
     ],
-    substitutions: [sub("Pabda fish", "পাবদা মাছ", "Tengra or small catfish", "টেংরা মাছ", "Equally delicate and buttery.", "একই স্বাদে রান্না করা যায়।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bangladeshi Classics",
+    "foodCategory": "Lunch",
+    "difficulty": "Easy",
+    "prep_time": 10,
+    "cook_time": 15,
+    "servings": 3,
+    "spiceLevel": "Medium",
+    "macros": {
+      "calories": 280,
+      "protein": 24,
+      "carbs": 7,
+      "fats": 17
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "High Protein",
+      "Gluten-Free",
+      "One-Pot"
+    ],
+    "ingredients": [
+      {
+        "name": "Pabda fish (cleaned whole)",
+        "name_en": "Fish",
+        "quantity": 500,
+        "unit_en": "g",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Mustard oil",
+        "name_en": "Mustard Oil",
+        "quantity": 3,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Ripe tomato (pureed)",
+        "name_en": "Tomato",
+        "quantity": 2,
+        "unit_en": "medium",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Nigella seeds (kalojira)",
+        "name_en": "Nigella Seeds",
+        "quantity": 0.5,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Turmeric & chili powder",
+        "name_en": "Turmeric",
+        "quantity": 1,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Green chilies & coriander",
+        "name_en": "Chili",
+        "quantity": 4,
+        "unit_en": "pieces",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Rub fish gently with salt, turmeric, and a few drops of oil. Pan-fry lightly 2 minutes per side and set aside.",
+        "instruction_en": "Rub fish gently with salt, turmeric, and a few drops of oil. Pan-fry lightly 2 minutes per side and set aside.",
+        "timerMinutes": 4
+      },
+      {
+        "step_number": 2,
+        "instruction": "Temper kalojira and slit green chilies in the remaining mustard oil. Stir in tomato puree, turmeric, chili powder, and salt until oil surfaces.",
+        "instruction_en": "Temper kalojira and slit green chilies in the remaining mustard oil. Stir in tomato puree, turmeric, chili powder, and salt until oil surfaces.",
+        "timerMinutes": 5
+      },
+      {
+        "step_number": 3,
+        "instruction": "Pour 1 cup warm water, bring to a simmer, slide in pabda gently, and cook 5 minutes. Garnish generously with fresh coriander.",
+        "instruction_en": "Pour 1 cup warm water, bring to a simmer, slide in pabda gently, and cook 5 minutes. Garnish generously with fresh coriander.",
+        "timerMinutes": 5
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Pabda fish",
+        "substitute": "Tengra or small catfish",
+        "reason": "Equally delicate and buttery."
+      }
+    ]
   },
-
-  // 19. Traditional Bengali Shukto
   {
-    slug: "traditional-bengali-shukto",
-    title: bi("Traditional Bengali Shukto", "ঐতিহ্যবাহী বাঙালি শুক্তো"),
-    description: bi(
-      "A refined mixed vegetable stew uniting bitter gourd, sweet potato, eggplant, and drumstick in a soothing milk-mustard broth finished with ghee and bori.",
-      "করলা, মিষ্টি আলু, বেগুন ও সজনে ডাঁটা — দুধ, সরিষা বাটা, রাঁধুনি ফোড়ন ও ঘি দিয়ে তৈরি ঐতিহ্যবাহী বাঙালি শুক্তো।"
-    ),
-    imageQueries: ["mixed vegetable stew creamy", "indian vegetable curry bowl", "creamy vegetable medley"],
-    rejectTerms: ["pizza", "burger", "cake", "idli"],
-    cuisine: "Bangladeshi",
-    category: "Bhorta & Bhaji",
-    foodCategory: "Lunch",
-    difficulty: "Medium",
-    prep_time: 20,
-    cook_time: 25,
-    servings: 4,
-    spiceLevel: bi("Mild", "মৃদু স্বাদ"),
-    macros: { calories: 220, protein: 6, carbs: 26, fats: 10 },
-    tags: ["Desi", "Classic", "Comfort", "Vegetarian", "Gluten-Free"],
-    ingredients: [
-      ing("Bitter gourd (sliced)", "করলা", "Bitter Gourd", "করলা", 1, "small", "টি", "vegetable", true),
-      ing("Potato & sweet potato", "আলু ও মিষ্টি আলু", "Potato", "আলু", 2, "medium", "টি", "vegetable", true),
-      ing("Eggplant (batons)", "বেগুন", "Eggplant", "বেগুন", 1, "small", "টি", "vegetable", true),
-      ing("Whole milk", "দুধ", "Milk", "দুধ", 1, "cup", "কাপ", "dairy", true),
-      ing("Mustard paste", "সরিষা বাটা", "Mustard", "সরিষা", 1, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Ginger paste & ghee", "আদা বাটা ও ঘি", "Ghee", "ঘি", 2, "tbsp", "টেবিল চামচ", "seasoning", true),
+    "slug": "traditional-bengali-shukto",
+    "title": "Traditional Bengali Shukto",
+    "description": "A refined mixed vegetable stew uniting bitter gourd, sweet potato, eggplant, and drumstick in a soothing milk-mustard broth finished with ghee and bori.",
+    "imageQueries": [
+      "mixed vegetable stew creamy",
+      "indian vegetable curry bowl",
+      "creamy vegetable medley"
     ],
-    steps: [
-      st(1, "Lightly pan-fry bitter gourd slices until crisp-golden and set aside. Fry eggplant batons briefly and remove.", "করলা ও বেগুন আলাদা করে হালকা সোনালী করে ভেজে তুলে রাখুন।", 6),
-      st(2, "Temper panch phoron in remaining oil, stir in potatoes and ginger paste, add 1.5 cups water and simmer until almost tender.", "পাঁচফোড়ন দিয়ে আলু ও আদা বাটা নেড়ে পানি দিয়ে নরম হওয়া পর্যন্ত সেদ্ধ করুন।", 10),
-      st(3, "Stir in milk, mustard paste, fried eggplant, bitter gourd, and salt. Simmer gently 6 minutes and finish with 1 tsp ghee.", "দুধ, সরিষা বাটা, ভাজা বেগুন ও করলা মিশিয়ে ৬ মিনিট রান্না করে ঘি ছড়িয়ে নামান।", 6),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "cake",
+      "idli"
     ],
-    substitutions: [sub("Whole milk", "দুধ", "Coconut milk", "নারকেল দুধ", "Keeps it dairy-free with gentle sweetness.", "দুধ ছাড়াই চমৎকার স্বাদ হয়।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bhorta & Bhaji",
+    "foodCategory": "Lunch",
+    "difficulty": "Medium",
+    "prep_time": 20,
+    "cook_time": 25,
+    "servings": 4,
+    "spiceLevel": "Mild",
+    "macros": {
+      "calories": 220,
+      "protein": 6,
+      "carbs": 26,
+      "fats": 10
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Comfort",
+      "Vegetarian",
+      "Gluten-Free"
+    ],
+    "ingredients": [
+      {
+        "name": "Bitter gourd (sliced)",
+        "name_en": "Bitter Gourd",
+        "quantity": 1,
+        "unit_en": "small",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Potato & sweet potato",
+        "name_en": "Potato",
+        "quantity": 2,
+        "unit_en": "medium",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Eggplant (batons)",
+        "name_en": "Eggplant",
+        "quantity": 1,
+        "unit_en": "small",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Whole milk",
+        "name_en": "Milk",
+        "quantity": 1,
+        "unit_en": "cup",
+        "category": "dairy",
+        "essential": true
+      },
+      {
+        "name": "Mustard paste",
+        "name_en": "Mustard",
+        "quantity": 1,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Ginger paste & ghee",
+        "name_en": "Ghee",
+        "quantity": 2,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Lightly pan-fry bitter gourd slices until crisp-golden and set aside. Fry eggplant batons briefly and remove.",
+        "instruction_en": "Lightly pan-fry bitter gourd slices until crisp-golden and set aside. Fry eggplant batons briefly and remove.",
+        "timerMinutes": 6
+      },
+      {
+        "step_number": 2,
+        "instruction": "Temper panch phoron in remaining oil, stir in potatoes and ginger paste, add 1.5 cups water and simmer until almost tender.",
+        "instruction_en": "Temper panch phoron in remaining oil, stir in potatoes and ginger paste, add 1.5 cups water and simmer until almost tender.",
+        "timerMinutes": 10
+      },
+      {
+        "step_number": 3,
+        "instruction": "Stir in milk, mustard paste, fried eggplant, bitter gourd, and salt. Simmer gently 6 minutes and finish with 1 tsp ghee.",
+        "instruction_en": "Stir in milk, mustard paste, fried eggplant, bitter gourd, and salt. Simmer gently 6 minutes and finish with 1 tsp ghee.",
+        "timerMinutes": 6
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Whole milk",
+        "substitute": "Coconut milk",
+        "reason": "Keeps it dairy-free with gentle sweetness."
+      }
+    ]
   },
-
-  // 20. Korola Aloo Bhaji
   {
-    slug: "korola-aloo-bhaji",
-    title: bi("Crispy Korola Aloo Bhaji", "মচমচে করলা আলু ভাজি"),
-    description: bi(
-      "Thinly shaved bitter gourd and potato tossed with golden caramelized onions, turmeric, and green chili until crisp at every edge.",
-      "পাতলা করে কাটা করলা ও আলু — পেঁয়াজ, হলুদ ও কাঁচা মরিচ দিয়ে মচমচে করে ভাজা ঘরোয়া করলা আলু ভাজি।"
-    ),
-    imageQueries: ["crispy stir fried vegetables pan", "indian dry vegetable fry", "golden fried potato onions"],
-    rejectTerms: ["pizza", "burger", "cake", "idli"],
-    cuisine: "Bangladeshi",
-    category: "Bhorta & Bhaji",
-    foodCategory: "Side Dish",
-    difficulty: "Easy",
-    prep_time: 10,
-    cook_time: 12,
-    servings: 3,
-    spiceLevel: bi("Mild-Medium", "হালকা ঝাল"),
-    macros: { calories: 165, protein: 3, carbs: 22, fats: 7 },
-    tags: ["Desi", "Classic", "Under 20 Min", "Vegetarian", "Gluten-Free", "One-Pot"],
-    ingredients: [
-      ing("Bitter gourd (thinly sliced)", "করলা কুচি", "Bitter Gourd", "করলা", 250, "g", "গ্রাম", "vegetable", true),
-      ing("Potatoes (matchsticks)", "আলু কুচি", "Potato", "আলু", 2, "small", "টি", "vegetable", true),
-      ing("Onion (thinly sliced)", "পেঁয়াজ কুচি", "Onion", "পেঁয়াজ", 1, "large", "টি", "vegetable", true),
-      ing("Turmeric powder", "হলুদ গুঁড়া", "Turmeric", "হলুদ", 0.5, "tsp", "চা চামচ", "seasoning", true),
-      ing("Green chilies", "কাঁচা মরিচ", "Chili", "মরিচ", 3, "pieces", "টি", "seasoning", false),
+    "slug": "korola-aloo-bhaji",
+    "title": "Crispy Korola Aloo Bhaji",
+    "description": "Thinly shaved bitter gourd and potato tossed with golden caramelized onions, turmeric, and green chili until crisp at every edge.",
+    "imageQueries": [
+      "crispy stir fried vegetables pan",
+      "indian dry vegetable fry",
+      "golden fried potato onions"
     ],
-    steps: [
-      st(1, "Rub sliced bitter gourd with a pinch of salt for 5 minutes, then squeeze lightly to reduce excess bitterness.", "করলা কুচি সামান্য লবণ মেখে ৫ মিনিট রেখে হালকা চিপে নিন।", 5),
-      st(2, "Sauté bitter gourd and potato matchsticks in warm oil with turmeric over medium heat for 6 minutes until turning crisp.", "তেলে হলুদ দিয়ে করলা ও আলু মাঝারি আঁচে ৬ মিনিট নাড়তে থাকুন।", 6),
-      st(3, "Toss in sliced onions and green chilies, fry uncovered 5 minutes more until edges caramelize golden brown.", "পেঁয়াজ ও কাঁচা মরিচ দিয়ে ঢাকনা খুলে আরও ৫ মিনিট মচমচে সোনালী করে ভাজুন।", 5),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "cake",
+      "idli"
     ],
-    substitutions: [sub("Bitter gourd", "করলা", "Okra (dherosh)", "ঢেঁড়স", "Great mild crispy bhaji option.", "কম তিতা পছন্দ হলে ঢেঁড়স ব্যবহার করুন।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bhorta & Bhaji",
+    "foodCategory": "Side Dish",
+    "difficulty": "Easy",
+    "prep_time": 10,
+    "cook_time": 12,
+    "servings": 3,
+    "spiceLevel": "Mild-Medium",
+    "macros": {
+      "calories": 165,
+      "protein": 3,
+      "carbs": 22,
+      "fats": 7
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Under 20 Min",
+      "Vegetarian",
+      "Gluten-Free",
+      "One-Pot"
+    ],
+    "ingredients": [
+      {
+        "name": "Bitter gourd (thinly sliced)",
+        "name_en": "Bitter Gourd",
+        "quantity": 250,
+        "unit_en": "g",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Potatoes (matchsticks)",
+        "name_en": "Potato",
+        "quantity": 2,
+        "unit_en": "small",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Onion (thinly sliced)",
+        "name_en": "Onion",
+        "quantity": 1,
+        "unit_en": "large",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Turmeric powder",
+        "name_en": "Turmeric",
+        "quantity": 0.5,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Green chilies",
+        "name_en": "Chili",
+        "quantity": 3,
+        "unit_en": "pieces",
+        "category": "seasoning",
+        "essential": false
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Rub sliced bitter gourd with a pinch of salt for 5 minutes, then squeeze lightly to reduce excess bitterness.",
+        "instruction_en": "Rub sliced bitter gourd with a pinch of salt for 5 minutes, then squeeze lightly to reduce excess bitterness.",
+        "timerMinutes": 5
+      },
+      {
+        "step_number": 2,
+        "instruction": "Sauté bitter gourd and potato matchsticks in warm oil with turmeric over medium heat for 6 minutes until turning crisp.",
+        "instruction_en": "Sauté bitter gourd and potato matchsticks in warm oil with turmeric over medium heat for 6 minutes until turning crisp.",
+        "timerMinutes": 6
+      },
+      {
+        "step_number": 3,
+        "instruction": "Toss in sliced onions and green chilies, fry uncovered 5 minutes more until edges caramelize golden brown.",
+        "instruction_en": "Toss in sliced onions and green chilies, fry uncovered 5 minutes more until edges caramelize golden brown.",
+        "timerMinutes": 5
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Bitter gourd",
+        "substitute": "Okra (dherosh)",
+        "reason": "Great mild crispy bhaji option."
+      }
+    ]
   },
-
-  // 21. Bogurar Mishti Doi
   {
-    slug: "bogurar-mishti-doi",
-    title: bi("Bogurar Shahi Mishti Doi (Caramelized Sweet Yogurt)", "বগুড়ার শাহী মিষ্টি দই"),
-    description: bi(
-      "Thick, velvety caramelized yogurt sweetened with date palm jaggery and slowly reduced full-cream milk, traditionally set in earthen pots.",
-      "ঘন করা দুধ ও ক্যারামেলাইজড গুড় দিয়ে মাটির হাঁড়িতে জমানো বগুড়ার বিখ্যাত ঘন ও ক্রিমি মিষ্টি দই।"
-    ),
-    imageQueries: ["creamy sweet yogurt clay pot", "caramel yogurt dessert bowl", "thick yogurt honey bowl"],
-    rejectTerms: ["pizza", "burger", "salad", "meat"],
-    cuisine: "Bangladeshi",
-    category: "Bangladeshi Sweets & Pitha",
-    foodCategory: "Dessert",
-    difficulty: "Medium",
-    prep_time: 15,
-    cook_time: 35,
-    servings: 6,
-    spiceLevel: bi("Sweet", "মিষ্টি"),
-    macros: { calories: 225, protein: 7, carbs: 30, fats: 9 },
-    tags: ["Desi", "Classic", "Dessert", "Vegetarian", "Gluten-Free"],
-    ingredients: [
-      ing("Full-cream milk", "ফুল ক্রিম দুধ", "Milk", "দুধ", 1, "liter", "লিটার", "dairy", true),
-      ing("Sugar or date jaggery", "চিনি বা খেজুরের গুড়", "Sugar", "চিনি", 0.75, "cup", "কাপ", "seasoning", true),
-      ing("Thick hung yogurt starter", "টক দইয়ের বীজ", "Yogurt", "টক দই", 3, "tbsp", "টেবিল চামচ", "dairy", true),
-      ing("Cardamom powder", "এলাচ গুঁড়া", "Cardamom", "এলাচ", 0.25, "tsp", "চা চামচ", "seasoning", false),
+    "slug": "bogurar-mishti-doi",
+    "title": "Bogurar Shahi Mishti Doi (Caramelized Sweet Yogurt)",
+    "description": "Thick, velvety caramelized yogurt sweetened with date palm jaggery and slowly reduced full-cream milk, traditionally set in earthen pots.",
+    "imageQueries": [
+      "creamy sweet yogurt clay pot",
+      "caramel yogurt dessert bowl",
+      "thick yogurt honey bowl"
     ],
-    steps: [
-      st(1, "Simmer full-cream milk in a wide heavy pan over medium-low heat, stirring regularly, until reduced by almost half.", "ভারী প্যানে দুধ মাঝারি-কম আঁচে নাড়তে নাড়তে প্রায় অর্ধেক করে ঘন করে নিন।", 25),
-      st(2, "Caramelize half the sugar in a small pan until amber, then whisk carefully into the warm reduced milk with remaining sugar.", "আলাদা প্যানে অর্ধেক চিনি ক্যারামেল করে সাবধানে গরম দুধে মিশিয়ে বাকি চিনি ও এলাচ দিন।", 6),
-      st(3, "Cool milk until comfortably lukewarm (body temperature). Whisk in hung yogurt starter smoothly, pour into bowls/clay pot, and wrap warmly for 7–8 hours.", "দুধ কুসুম গরম হলে টক দই ভালোভাবে ফেটিয়ে মাটির পাত্রে ঢেলে গরম জায়গায় ৭–৮ ঘণ্টা ঢেকে রাখুন।", 5),
-      st(4, "Chill thoroughly in the refrigerator for 3 hours before scooping silky slices.", "ফ্রিজে ৩ ঘণ্টা ঠান্ডা করে ঘন ও ক্রিমি অবস্থায় পরিবেশন করুন।", 5),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "salad",
+      "meat"
     ],
-    substitutions: [sub("Date jaggery", "খেজুরের গুড়", "Caramelized white sugar", "ক্যারামেল চিনি", "Creates the classic amber hue and deep flavor.", "ক্যারামেল চিনিতেও চমৎকার রং আসে।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bangladeshi Sweets & Pitha",
+    "foodCategory": "Dessert",
+    "difficulty": "Medium",
+    "prep_time": 15,
+    "cook_time": 35,
+    "servings": 6,
+    "spiceLevel": "Sweet",
+    "macros": {
+      "calories": 225,
+      "protein": 7,
+      "carbs": 30,
+      "fats": 9
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Dessert",
+      "Vegetarian",
+      "Gluten-Free"
+    ],
+    "ingredients": [
+      {
+        "name": "Full-cream milk",
+        "name_en": "Milk",
+        "quantity": 1,
+        "unit_en": "liter",
+        "category": "dairy",
+        "essential": true
+      },
+      {
+        "name": "Sugar or date jaggery",
+        "name_en": "Sugar",
+        "quantity": 0.75,
+        "unit_en": "cup",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Thick hung yogurt starter",
+        "name_en": "Yogurt",
+        "quantity": 3,
+        "unit_en": "tbsp",
+        "category": "dairy",
+        "essential": true
+      },
+      {
+        "name": "Cardamom powder",
+        "name_en": "Cardamom",
+        "quantity": 0.25,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": false
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Simmer full-cream milk in a wide heavy pan over medium-low heat, stirring regularly, until reduced by almost half.",
+        "instruction_en": "Simmer full-cream milk in a wide heavy pan over medium-low heat, stirring regularly, until reduced by almost half.",
+        "timerMinutes": 25
+      },
+      {
+        "step_number": 2,
+        "instruction": "Caramelize half the sugar in a small pan until amber, then whisk carefully into the warm reduced milk with remaining sugar.",
+        "instruction_en": "Caramelize half the sugar in a small pan until amber, then whisk carefully into the warm reduced milk with remaining sugar.",
+        "timerMinutes": 6
+      },
+      {
+        "step_number": 3,
+        "instruction": "Cool milk until comfortably lukewarm (body temperature). Whisk in hung yogurt starter smoothly, pour into bowls/clay pot, and wrap warmly for 7–8 hours.",
+        "instruction_en": "Cool milk until comfortably lukewarm (body temperature). Whisk in hung yogurt starter smoothly, pour into bowls/clay pot, and wrap warmly for 7–8 hours.",
+        "timerMinutes": 5
+      },
+      {
+        "step_number": 4,
+        "instruction": "Chill thoroughly in the refrigerator for 3 hours before scooping silky slices.",
+        "instruction_en": "Chill thoroughly in the refrigerator for 3 hours before scooping silky slices.",
+        "timerMinutes": 5
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Date jaggery",
+        "substitute": "Caramelized white sugar",
+        "reason": "Creates the classic amber hue and deep flavor."
+      }
+    ]
   },
-
-  // 22. Chaler Payesh
   {
-    slug: "chaler-payesh",
-    title: bi("Chaler Payesh (Bengali Aromatic Rice Pudding)", "সুগন্ধি চালের পায়েস"),
-    description: bi(
-      "Creamy festive dessert of Chinigura rice slowly simmered in sweetened cardamom milk with raisins, cashews, and a hint of bay leaf.",
-      "সুগন্ধি চিনিগুঁড়া চাল, ঘন দুধ, এলাচ, তেজপাতা, কিসমিস ও কাজুবাদাম দিয়ে ধীরে ধীরে জ্বাল দিয়ে তৈরি খাঁটি পায়েস।"
-    ),
-    imageQueries: ["indian kheer rice pudding bowl", "creamy rice pudding pistachios", "sweet rice dessert bowl"],
-    rejectTerms: ["pizza", "burger", "meat", "curry"],
-    cuisine: "Bangladeshi",
-    category: "Bangladeshi Sweets & Pitha",
-    foodCategory: "Dessert",
-    difficulty: "Easy",
-    prep_time: 10,
-    cook_time: 35,
-    servings: 5,
-    spiceLevel: bi("Sweet", "মিষ্টি"),
-    macros: { calories: 280, protein: 8, carbs: 42, fats: 9 },
-    tags: ["Desi", "Classic", "Dessert", "Comfort", "Vegetarian", "Gluten-Free"],
-    ingredients: [
-      ing("Full-cream milk", "ফুল ক্রিম দুধ", "Milk", "দুধ", 1, "liter", "লিটার", "dairy", true),
-      ing("Chinigura aromatic rice", "চিনিগুঁড়া চাল", "Rice", "চাল", 0.33, "cup", "কাপ", "staple", true),
-      ing("Sugar or date jaggery", "চিনি বা গুড়", "Sugar", "চিনি", 0.6, "cup", "কাপ", "seasoning", true),
-      ing("Pure ghee", "ঘি", "Ghee", "ঘি", 1, "tsp", "চা চামচ", "seasoning", false),
-      ing("Cardamom pods & bay leaf", "এলাচ ও তেজপাতা", "Cardamom", "এলাচ", 3, "pods", "টি", "seasoning", true),
+    "slug": "chaler-payesh",
+    "title": "Chaler Payesh (Bengali Aromatic Rice Pudding)",
+    "description": "Creamy festive dessert of Chinigura rice slowly simmered in sweetened cardamom milk with raisins, cashews, and a hint of bay leaf.",
+    "imageQueries": [
+      "indian kheer rice pudding bowl",
+      "creamy rice pudding pistachios",
+      "sweet rice dessert bowl"
     ],
-    steps: [
-      st(1, "Rinse rice gently, coat with 1 tsp ghee, and set aside. Boil milk in a heavy pan with crushed cardamom and bay leaf.", "চাল ধুয়ে ঘি মেখে রাখুন। হাঁড়িতে দুধ, এলাচ ও তেজপাতা দিয়ে ফুটিয়ে নিন।", 8),
-      st(2, "Add rice and simmer on low heat, stirring often so milk never sticks, for 25 minutes until grains burst and thicken the milk.", "চাল দিয়ে কম আঁচে ২৫ মিনিট ঘন ঘন নাড়তে থাকুন যতক্ষণ না চাল গলে দুধ ঘন হয়ে আসে।", 25),
-      st(3, "Stir in sugar (or cooled jaggery off heat), toasted cashews, and raisins. Cook 4 minutes more, then chill or serve warm.", "চিনি, কাজুবাদাম ও কিসমিস দিয়ে আরও ৪ মিনিট জ্বাল দিয়ে নামিয়ে নিন।", 4),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "meat",
+      "curry"
     ],
-    substitutions: [sub("Chinigura rice", "চিনিগুঁড়া চাল", "Gobindobhog or short-grain rice", "গোবিন্দভোগ চাল", "Same delicate floral perfume.", "সুগন্ধি যেকোনো ছোট চাল ভালো হয়।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bangladeshi Sweets & Pitha",
+    "foodCategory": "Dessert",
+    "difficulty": "Easy",
+    "prep_time": 10,
+    "cook_time": 35,
+    "servings": 5,
+    "spiceLevel": "Sweet",
+    "macros": {
+      "calories": 280,
+      "protein": 8,
+      "carbs": 42,
+      "fats": 9
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Dessert",
+      "Comfort",
+      "Vegetarian",
+      "Gluten-Free"
+    ],
+    "ingredients": [
+      {
+        "name": "Full-cream milk",
+        "name_en": "Milk",
+        "quantity": 1,
+        "unit_en": "liter",
+        "category": "dairy",
+        "essential": true
+      },
+      {
+        "name": "Chinigura aromatic rice",
+        "name_en": "Rice",
+        "quantity": 0.33,
+        "unit_en": "cup",
+        "category": "staple",
+        "essential": true
+      },
+      {
+        "name": "Sugar or date jaggery",
+        "name_en": "Sugar",
+        "quantity": 0.6,
+        "unit_en": "cup",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Pure ghee",
+        "name_en": "Ghee",
+        "quantity": 1,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": false
+      },
+      {
+        "name": "Cardamom pods & bay leaf",
+        "name_en": "Cardamom",
+        "quantity": 3,
+        "unit_en": "pods",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Rinse rice gently, coat with 1 tsp ghee, and set aside. Boil milk in a heavy pan with crushed cardamom and bay leaf.",
+        "instruction_en": "Rinse rice gently, coat with 1 tsp ghee, and set aside. Boil milk in a heavy pan with crushed cardamom and bay leaf.",
+        "timerMinutes": 8
+      },
+      {
+        "step_number": 2,
+        "instruction": "Add rice and simmer on low heat, stirring often so milk never sticks, for 25 minutes until grains burst and thicken the milk.",
+        "instruction_en": "Add rice and simmer on low heat, stirring often so milk never sticks, for 25 minutes until grains burst and thicken the milk.",
+        "timerMinutes": 25
+      },
+      {
+        "step_number": 3,
+        "instruction": "Stir in sugar (or cooled jaggery off heat), toasted cashews, and raisins. Cook 4 minutes more, then chill or serve warm.",
+        "instruction_en": "Stir in sugar (or cooled jaggery off heat), toasted cashews, and raisins. Cook 4 minutes more, then chill or serve warm.",
+        "timerMinutes": 4
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Chinigura rice",
+        "substitute": "Gobindobhog or short-grain rice",
+        "reason": "Same delicate floral perfume."
+      }
+    ]
   },
-
-  // 23. Patishapta Pitha
   {
-    slug: "patishapta-pitha",
-    title: bi("Patishapta Pitha (Sweet Stuffed Rice Crepes)", "শীতের ঐতিহ্যবাহী পাটিসাপটা পিঠা"),
-    description: bi(
-      "Silky, paper-thin winter crepes made from rice flour and semolina, rolled delicately around warm caramelized kheer (milk fudge) filling.",
-      "চালের গুঁড়া ও সুজির পাতলা পাটির ভেতর ক্ষীরসা ও গুড়ের সুস্বাদু পুর দিয়ে মোড়ানো শীতের সেরা পাটিসাপটা পিঠা।"
-    ),
-    imageQueries: ["rolled crepe dessert plate", "sweet stuffed crepes", "indian dessert pancake roll"],
-    rejectTerms: ["pizza", "burger", "meat", "salad"],
-    cuisine: "Bangladeshi",
-    category: "Bangladeshi Sweets & Pitha",
-    foodCategory: "Dessert",
-    difficulty: "Medium",
-    prep_time: 15,
-    cook_time: 25,
-    servings: 5,
-    spiceLevel: bi("Sweet", "মিষ্টি"),
-    macros: { calories: 265, protein: 6, carbs: 45, fats: 7 },
-    tags: ["Desi", "Classic", "Dessert", "Vegetarian"],
-    ingredients: [
-      ing("All-purpose flour & rice flour", "ময়দা ও চালের গুঁড়া", "Flour", "ময়দা", 1.5, "cups", "কাপ", "staple", true),
-      ing("Full-cream milk", "দুধ", "Milk", "দুধ", 2, "cups", "কাপ", "dairy", true),
-      ing("Date jaggery or sugar", "খেজুরের গুড় বা চিনি", "Sugar", "চিনি", 0.5, "cup", "কাপ", "seasoning", true),
-      ing("Ghee (for brushing)", "ঘি", "Ghee", "ঘি", 1, "tbsp", "টেবিল চামচ", "seasoning", true),
+    "slug": "patishapta-pitha",
+    "title": "Patishapta Pitha (Sweet Stuffed Rice Crepes)",
+    "description": "Silky, paper-thin winter crepes made from rice flour and semolina, rolled delicately around warm caramelized kheer (milk fudge) filling.",
+    "imageQueries": [
+      "rolled crepe dessert plate",
+      "sweet stuffed crepes",
+      "indian dessert pancake roll"
     ],
-    steps: [
-      st(1, "Whisk flour, rice flour, a pinch of salt, half the jaggery, and 1.25 cups milk into a smooth pouring batter. Rest 20 minutes.", "ময়দা, চালের গুঁড়া, সামান্য লবণ, গুড় ও দুধ দিয়ে পাতলা গোলা বানিয়ে ২০ মিনিট রাখুন।", 20),
-      st(2, "Simmer remaining milk with jaggery and a spoonful of semolina/rice flour until thick, fudgy khirsa forms. Cool slightly.", "বাকি দুধ ও গুড় জ্বাল দিয়ে ঘন ক্ষীরসার পুর তৈরি করে নিন।", 12),
-      st(3, "Brush a nonstick pan with ghee, swirl a thin crepe, place a line of khirsa along one edge, and roll gently while warm.", "তাওয়ায় ঘি ব্রাশ করে পাতলা রুটি ছড়িয়ে একপাশে ক্ষীরসা দিয়ে মুড়িয়ে সোনালী করে তুলে নিন।", 12),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "meat",
+      "salad"
     ],
-    substitutions: [sub("Khirsa filling", "ক্ষীরসা", "Sweet grated coconut & jaggery", "নারকেল ও গুড়ের পুর", "Classic coastal variation.", "নারকেল-গুড়েও দারুণ পাটিসাপটা হয়।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bangladeshi Sweets & Pitha",
+    "foodCategory": "Dessert",
+    "difficulty": "Medium",
+    "prep_time": 15,
+    "cook_time": 25,
+    "servings": 5,
+    "spiceLevel": "Sweet",
+    "macros": {
+      "calories": 265,
+      "protein": 6,
+      "carbs": 45,
+      "fats": 7
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Dessert",
+      "Vegetarian"
+    ],
+    "ingredients": [
+      {
+        "name": "All-purpose flour & rice flour",
+        "name_en": "Flour",
+        "quantity": 1.5,
+        "unit_en": "cups",
+        "category": "staple",
+        "essential": true
+      },
+      {
+        "name": "Full-cream milk",
+        "name_en": "Milk",
+        "quantity": 2,
+        "unit_en": "cups",
+        "category": "dairy",
+        "essential": true
+      },
+      {
+        "name": "Date jaggery or sugar",
+        "name_en": "Sugar",
+        "quantity": 0.5,
+        "unit_en": "cup",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Ghee (for brushing)",
+        "name_en": "Ghee",
+        "quantity": 1,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Whisk flour, rice flour, a pinch of salt, half the jaggery, and 1.25 cups milk into a smooth pouring batter. Rest 20 minutes.",
+        "instruction_en": "Whisk flour, rice flour, a pinch of salt, half the jaggery, and 1.25 cups milk into a smooth pouring batter. Rest 20 minutes.",
+        "timerMinutes": 20
+      },
+      {
+        "step_number": 2,
+        "instruction": "Simmer remaining milk with jaggery and a spoonful of semolina/rice flour until thick, fudgy khirsa forms. Cool slightly.",
+        "instruction_en": "Simmer remaining milk with jaggery and a spoonful of semolina/rice flour until thick, fudgy khirsa forms. Cool slightly.",
+        "timerMinutes": 12
+      },
+      {
+        "step_number": 3,
+        "instruction": "Brush a nonstick pan with ghee, swirl a thin crepe, place a line of khirsa along one edge, and roll gently while warm.",
+        "instruction_en": "Brush a nonstick pan with ghee, swirl a thin crepe, place a line of khirsa along one edge, and roll gently while warm.",
+        "timerMinutes": 12
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Khirsa filling",
+        "substitute": "Sweet grated coconut & jaggery",
+        "reason": "Classic coastal variation."
+      }
+    ]
   },
-
-  // 24. Shahi Mutton Rezala
   {
-    slug: "shahi-mutton-rezala",
-    title: bi("Shahi Mutton Rezala (White Yogurt Curry)", "শাহী খাসির রেজালা"),
-    description: bi(
-      "Royal Nawabi-Bengali curry with fall-off-the-bone mutton gently braised in a silken pale gravy of yogurt, cashew paste, white pepper, and kewra.",
-      "টক দই, কাজু ও পোস্ত বাটা, সাদা গোলমরিচ এবং কেওড়া জলের মৃদু রাজকীয় গ্রেভিতে রান্না করা শাহী খাসির রেজালা।"
-    ),
-    imageQueries: ["white korma curry bowl", "creamy mutton korma dish", "rich indian curry bowl"],
-    rejectTerms: ["pizza", "burger", "cake", "idli"],
-    cuisine: "Bangladeshi",
-    category: "Bangladeshi Classics",
-    foodCategory: "Dinner",
-    difficulty: "Hard",
-    prep_time: 25,
-    cook_time: 60,
-    servings: 5,
-    spiceLevel: bi("Mild", "মৃদু ঝাল"),
-    macros: { calories: 510, protein: 32, carbs: 10, fats: 38 },
-    tags: ["Desi", "Classic", "Comfort", "High Protein", "Gluten-Free", "Festive"],
-    ingredients: [
-      ing("Mutton (bone-in)", "খাসির মাংস", "Mutton", "খাসির মাংস", 800, "g", "গ্রাম", "protein", true),
-      ing("Plain yogurt (whisked)", "ফেটানো টক দই", "Yogurt", "টক দই", 1, "cup", "কাপ", "dairy", true),
-      ing("Onion paste", "পেঁয়াজ বাটা", "Onion", "পেঁয়াজ", 1, "cup", "কাপ", "vegetable", true),
-      ing("Garlic & ginger paste", "রসুন ও আদা বাটা", "Garlic", "রসুন", 2.5, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Pure ghee", "খাঁটি ঘি", "Ghee", "ঘি", 4, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Dried red chilies (whole)", "আস্ত শুকনো মরিচ", "Chili", "মরিচ", 4, "pieces", "টি", "seasoning", true),
+    "slug": "shahi-mutton-rezala",
+    "title": "Shahi Mutton Rezala (White Yogurt Curry)",
+    "description": "Royal Nawabi-Bengali curry with fall-off-the-bone mutton gently braised in a silken pale gravy of yogurt, cashew paste, white pepper, and kewra.",
+    "imageQueries": [
+      "white korma curry bowl",
+      "creamy mutton korma dish",
+      "rich indian curry bowl"
     ],
-    steps: [
-      st(1, "Marinate mutton with yogurt, ginger-garlic paste, onion paste, and salt for 30 minutes.", "খাসির মাংস টক দই, আদা-রসুন, পেঁয়াজ বাটা ও লবণ দিয়ে ৩০ মিনিট মেরিনেট করুন।", 30),
-      st(2, "Heat ghee, temper whole spices and whole dry red chilies (without breaking so color stays white). Add mutton and braise covered on low for 45 minutes.", "ঘিয়ে আস্ত গরম মসলা ও শুকনো মরিচ ফোড়ন দিয়ে মাংস কম আঁচে ৪৫ মিনিট ঢেকে রান্না করুন।", 45),
-      st(3, "Stir in cashew paste, white pepper, and kewra water; simmer 10 minutes until gravy clings silky and pale.", "কাজু বাটা, সাদা গোলমরিচ ও কেওড়া জল মিশিয়ে আরও ১০ মিনিট রান্না করে নামান।", 10),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "cake",
+      "idli"
     ],
-    substitutions: [sub("Mutton", "খাসির মাংস", "Chicken legs/thighs", "মুরগির মাংস", "Reduces cooking time to 25 minutes.", "মুরগি দিয়েও দারুণ রেজালা হয়।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bangladeshi Classics",
+    "foodCategory": "Dinner",
+    "difficulty": "Hard",
+    "prep_time": 25,
+    "cook_time": 60,
+    "servings": 5,
+    "spiceLevel": "Mild",
+    "macros": {
+      "calories": 510,
+      "protein": 32,
+      "carbs": 10,
+      "fats": 38
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Comfort",
+      "High Protein",
+      "Gluten-Free",
+      "Festive"
+    ],
+    "ingredients": [
+      {
+        "name": "Mutton (bone-in)",
+        "name_en": "Mutton",
+        "quantity": 800,
+        "unit_en": "g",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Plain yogurt (whisked)",
+        "name_en": "Yogurt",
+        "quantity": 1,
+        "unit_en": "cup",
+        "category": "dairy",
+        "essential": true
+      },
+      {
+        "name": "Onion paste",
+        "name_en": "Onion",
+        "quantity": 1,
+        "unit_en": "cup",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Garlic & ginger paste",
+        "name_en": "Garlic",
+        "quantity": 2.5,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Pure ghee",
+        "name_en": "Ghee",
+        "quantity": 4,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Dried red chilies (whole)",
+        "name_en": "Chili",
+        "quantity": 4,
+        "unit_en": "pieces",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Marinate mutton with yogurt, ginger-garlic paste, onion paste, and salt for 30 minutes.",
+        "instruction_en": "Marinate mutton with yogurt, ginger-garlic paste, onion paste, and salt for 30 minutes.",
+        "timerMinutes": 30
+      },
+      {
+        "step_number": 2,
+        "instruction": "Heat ghee, temper whole spices and whole dry red chilies (without breaking so color stays white). Add mutton and braise covered on low for 45 minutes.",
+        "instruction_en": "Heat ghee, temper whole spices and whole dry red chilies (without breaking so color stays white). Add mutton and braise covered on low for 45 minutes.",
+        "timerMinutes": 45
+      },
+      {
+        "step_number": 3,
+        "instruction": "Stir in cashew paste, white pepper, and kewra water; simmer 10 minutes until gravy clings silky and pale.",
+        "instruction_en": "Stir in cashew paste, white pepper, and kewra water; simmer 10 minutes until gravy clings silky and pale.",
+        "timerMinutes": 10
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Mutton",
+        "substitute": "Chicken legs/thighs",
+        "reason": "Reduces cooking time to 25 minutes."
+      }
+    ]
   },
-
-  // 25. Biye Barir Chicken Roast
   {
-    slug: "biye-barir-chicken-roast",
-    title: bi("Biye Barir Chicken Roast", "বিয়ে বাড়ির শাহী চিকেন রোস্ট"),
-    description: bi(
-      "Bangladeshi wedding-feast centerpiece: golden seared chicken quarters simmered in fragrant spiced yogurt, ghee, nutty almond gravy, and birista.",
-      "টক দই, বাদাম বাটা, বেরেস্তা, ঘি ও কেওড়ার সুবাসে রান্না করা বাংলাদেশের বিয়ে বাড়ির ঐতিহ্যবাহী শাহী চিকেন রোস্ট।"
-    ),
-    imageQueries: ["indian chicken roast gravy", "tandoori chicken masala bowl", "spiced roasted chicken legs"],
-    rejectTerms: ["pizza", "burger", "salad", "idli"],
-    cuisine: "Bangladeshi",
-    category: "Bangladeshi Classics",
-    foodCategory: "Dinner",
-    difficulty: "Medium",
-    prep_time: 25,
-    cook_time: 35,
-    servings: 4,
-    spiceLevel: bi("Mild-Medium", "মৃদু ঝাল"),
-    macros: { calories: 470, protein: 35, carbs: 14, fats: 30 },
-    tags: ["Desi", "Classic", "Comfort", "High Protein", "Festive"],
-    ingredients: [
-      ing("Chicken leg quarters", "মুরগির রানের পিস", "Chicken", "চিকেন", 4, "pieces", "টুকরো", "protein", true),
-      ing("Yogurt", "টক দই", "Yogurt", "টক দই", 0.75, "cup", "কাপ", "dairy", true),
-      ing("Fried & raw onions", "বেরেস্তা ও পেঁয়াজ বাটা", "Onion", "পেঁয়াজ", 1, "cup", "কাপ", "vegetable", true),
-      ing("Ginger & garlic paste", "আদা-রসুন বাটা", "Garlic", "রসুন", 2, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Pure ghee", "খাঁটি ঘি", "Ghee", "ঘি", 3, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Green chilies", "কাঁচা মরিচ", "Chili", "মরিচ", 4, "pieces", "টি", "seasoning", false),
+    "slug": "biye-barir-chicken-roast",
+    "title": "Biye Barir Chicken Roast",
+    "description": "Bangladeshi wedding-feast centerpiece: golden seared chicken quarters simmered in fragrant spiced yogurt, ghee, nutty almond gravy, and birista.",
+    "imageQueries": [
+      "indian chicken roast gravy",
+      "tandoori chicken masala bowl",
+      "spiced roasted chicken legs"
     ],
-    steps: [
-      st(1, "Rub chicken quarters lightly with salt and fry in oil/ghee until golden outside. Drain and set aside.", "মুরগিতে সামান্য লবণ মেখে ঘি-তেলে সোনালী করে ভেজে তুলে রাখুন।", 8),
-      st(2, "Sauté onion paste, ginger-garlic paste, roast masala, and crushed birista in ghee until oil separates.", "ঘিয়ে পেঁয়াজ বাটা, আদা-রসুন, রোস্ট মসলা ও ভাঙা বেরেস্তা তেল ওঠা পর্যন্ত কষান।", 8),
-      st(3, "Whisk in yogurt and ½ cup warm milk, add chicken pieces and green chilies, cover and simmer 20 minutes until glossy and tender.", "টক দই ও দুধ দিয়ে মুরগি ও কাঁচা মরিচ বসিয়ে ঢেকে ২০ মিনিট রান্না করে নামান।", 20),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "salad",
+      "idli"
     ],
-    substitutions: [sub("Almond paste", "বাদাম বাটা", "Cashew or peanut paste", "কাজু বা চিনা বাদাম", "Same rich wedding-style thickness.", "গ্রেভিতে একই ঘনত্ব আনে।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bangladeshi Classics",
+    "foodCategory": "Dinner",
+    "difficulty": "Medium",
+    "prep_time": 25,
+    "cook_time": 35,
+    "servings": 4,
+    "spiceLevel": "Mild-Medium",
+    "macros": {
+      "calories": 470,
+      "protein": 35,
+      "carbs": 14,
+      "fats": 30
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Comfort",
+      "High Protein",
+      "Festive"
+    ],
+    "ingredients": [
+      {
+        "name": "Chicken leg quarters",
+        "name_en": "Chicken",
+        "quantity": 4,
+        "unit_en": "pieces",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Yogurt",
+        "name_en": "Yogurt",
+        "quantity": 0.75,
+        "unit_en": "cup",
+        "category": "dairy",
+        "essential": true
+      },
+      {
+        "name": "Fried & raw onions",
+        "name_en": "Onion",
+        "quantity": 1,
+        "unit_en": "cup",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Ginger & garlic paste",
+        "name_en": "Garlic",
+        "quantity": 2,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Pure ghee",
+        "name_en": "Ghee",
+        "quantity": 3,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Green chilies",
+        "name_en": "Chili",
+        "quantity": 4,
+        "unit_en": "pieces",
+        "category": "seasoning",
+        "essential": false
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Rub chicken quarters lightly with salt and fry in oil/ghee until golden outside. Drain and set aside.",
+        "instruction_en": "Rub chicken quarters lightly with salt and fry in oil/ghee until golden outside. Drain and set aside.",
+        "timerMinutes": 8
+      },
+      {
+        "step_number": 2,
+        "instruction": "Sauté onion paste, ginger-garlic paste, roast masala, and crushed birista in ghee until oil separates.",
+        "instruction_en": "Sauté onion paste, ginger-garlic paste, roast masala, and crushed birista in ghee until oil separates.",
+        "timerMinutes": 8
+      },
+      {
+        "step_number": 3,
+        "instruction": "Whisk in yogurt and ½ cup warm milk, add chicken pieces and green chilies, cover and simmer 20 minutes until glossy and tender.",
+        "instruction_en": "Whisk in yogurt and ½ cup warm milk, add chicken pieces and green chilies, cover and simmer 20 minutes until glossy and tender.",
+        "timerMinutes": 20
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Almond paste",
+        "substitute": "Cashew or peanut paste",
+        "reason": "Same rich wedding-style thickness."
+      }
+    ]
   },
-
-  // 26. Dal Tadka
   {
-    slug: "dal-tadka",
-    title: bi("Smoky Garlic Dal Tadka", "ধোঁয়াটে রসুনি ডাল তড়কা"),
-    description: bi(
-      "Creamy turmeric-simmered yellow lentils finished with a sizzling ghee tempering of toasted cumin, sliced garlic, dried red chilies, and fresh cilantro.",
-      "হলুদ ও টমেটো দিয়ে সিদ্ধ করা ঘন ডালের ওপর ঘিতে ভাজা রসুন, গোটা জিরা ও শুকনো মরিচের সুগন্ধি বাগার।"
-    ),
-    imageQueries: ["dal tadka yellow lentil bowl", "indian lentil curry garnish", "spiced yellow dal ghee"],
-    rejectTerms: ["pizza", "burger", "cake", "idli"],
-    cuisine: "Indian",
-    category: "South Asian Curries",
-    foodCategory: "Comfort Food",
-    difficulty: "Easy",
-    prep_time: 10,
-    cook_time: 22,
-    servings: 4,
-    spiceLevel: bi("Medium", "মাঝারি ঝাল"),
-    macros: { calories: 260, protein: 14, carbs: 35, fats: 8 },
-    tags: ["Desi", "Classic", "Comfort", "One-Pot", "Vegetarian", "Gluten-Free"],
-    ingredients: [
-      ing("Red or yellow lentils", "মসুর বা মুগ ডাল", "Lentils", "ডাল", 1, "cup", "কাপ", "protein", true),
-      ing("Garlic cloves (sliced)", "রসুন কুচি", "Garlic", "রসুন", 6, "cloves", "কোয়া", "vegetable", true),
-      ing("Ripe tomato (diced)", "টমেটো কুচি", "Tomato", "টমেটো", 1, "medium", "টি", "vegetable", true),
-      ing("Onion (finely chopped)", "পেঁয়াজ কুচি", "Onion", "পেঁয়াজ", 1, "medium", "টি", "vegetable", true),
-      ing("Pure ghee", "খাঁটি ঘি", "Ghee", "ঘি", 2, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Cumin seeds", "গোটা জিরা", "Cumin", "জিরা", 1, "tsp", "চা চামচ", "seasoning", true),
-      ing("Dried red chilies", "শুকনো মরিচ", "Chili", "মরিচ", 2, "pieces", "টি", "seasoning", true),
+    "slug": "dal-tadka",
+    "title": "Smoky Garlic Dal Tadka",
+    "description": "Creamy turmeric-simmered yellow lentils finished with a sizzling ghee tempering of toasted cumin, sliced garlic, dried red chilies, and fresh cilantro.",
+    "imageQueries": [
+      "dal tadka yellow lentil bowl",
+      "indian lentil curry garnish",
+      "spiced yellow dal ghee"
     ],
-    steps: [
-      st(1, "Boil rinsed lentils with 3 cups water, turmeric, and salt for 18 minutes until soft and creamy; whisk gently.", "ডাল ধুয়ে হলুদ ও লবণ দিয়ে ১৮ মিনিট নরম করে সিদ্ধ করে ঘুঁটে নিন।", 18),
-      st(2, "Add sautéed onion and tomato into the simmering dal and cook 4 minutes.", "ডালে পেঁয়াজ ও টমেটো দিয়ে আরও ৪ মিনিট ফোটান।", 4),
-      st(3, "In a small skillet, sizzle cumin seeds, sliced garlic, and red chilies in hot ghee until fragrant. Pour directly over dal and cover immediately.", "ছোট প্যানে ঘি গরম করে জিরা, রসুন কুচি ও শুকনো মরিচ ভেজে ডালের ওপর ঢেলে ঢেকে দিন।", 3),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "cake",
+      "idli"
     ],
-    substitutions: [sub("Ghee", "ঘি", "Mustard oil or olive oil", "সরিষা বা অলিভ অয়েল", "Vegan-friendly tempering option.", "উদ্ভিজ্জ তেলেও সুগন্ধি হয়।")],
+    "cuisine": "Indian",
+    "category": "South Asian Curries",
+    "foodCategory": "Comfort Food",
+    "difficulty": "Easy",
+    "prep_time": 10,
+    "cook_time": 22,
+    "servings": 4,
+    "spiceLevel": "Medium",
+    "macros": {
+      "calories": 260,
+      "protein": 14,
+      "carbs": 35,
+      "fats": 8
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Comfort",
+      "One-Pot",
+      "Vegetarian",
+      "Gluten-Free"
+    ],
+    "ingredients": [
+      {
+        "name": "Red or yellow lentils",
+        "name_en": "Lentils",
+        "quantity": 1,
+        "unit_en": "cup",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Garlic cloves (sliced)",
+        "name_en": "Garlic",
+        "quantity": 6,
+        "unit_en": "cloves",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Ripe tomato (diced)",
+        "name_en": "Tomato",
+        "quantity": 1,
+        "unit_en": "medium",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Onion (finely chopped)",
+        "name_en": "Onion",
+        "quantity": 1,
+        "unit_en": "medium",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Pure ghee",
+        "name_en": "Ghee",
+        "quantity": 2,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Cumin seeds",
+        "name_en": "Cumin",
+        "quantity": 1,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Dried red chilies",
+        "name_en": "Chili",
+        "quantity": 2,
+        "unit_en": "pieces",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Boil rinsed lentils with 3 cups water, turmeric, and salt for 18 minutes until soft and creamy; whisk gently.",
+        "instruction_en": "Boil rinsed lentils with 3 cups water, turmeric, and salt for 18 minutes until soft and creamy; whisk gently.",
+        "timerMinutes": 18
+      },
+      {
+        "step_number": 2,
+        "instruction": "Add sautéed onion and tomato into the simmering dal and cook 4 minutes.",
+        "instruction_en": "Add sautéed onion and tomato into the simmering dal and cook 4 minutes.",
+        "timerMinutes": 4
+      },
+      {
+        "step_number": 3,
+        "instruction": "In a small skillet, sizzle cumin seeds, sliced garlic, and red chilies in hot ghee until fragrant. Pour directly over dal and cover immediately.",
+        "instruction_en": "In a small skillet, sizzle cumin seeds, sliced garlic, and red chilies in hot ghee until fragrant. Pour directly over dal and cover immediately.",
+        "timerMinutes": 3
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Ghee",
+        "substitute": "Mustard oil or olive oil",
+        "reason": "Vegan-friendly tempering option."
+      }
+    ]
   },
-
-  // 27. Palak Paneer
   {
-    slug: "palak-paneer",
-    title: bi("Creamy Restaurant Palak Paneer", "ক্রেমি পালং পনির"),
-    description: bi(
-      "Vibrant blanched spinach blended silky with ginger, garlic, and green chilies, cradling golden pan-seared cubes of soft cottage cheese.",
-      "সবুজ পালং শাকের মসৃণ পেস্ট, আদা-রসুন, কাঁচা মরিচ ও জিরার সুগন্ধে হালকা ভাজা নরম পনিরের জনপ্রিয় পালং পনির।"
-    ),
-    imageQueries: ["palak paneer spinach curry bowl", "saag paneer indian food", "green spinach paneer"],
-    rejectTerms: ["pizza", "burger", "cake", "idli"],
-    cuisine: "Indian",
-    category: "South Asian Curries",
-    foodCategory: "Dinner",
-    difficulty: "Easy",
-    prep_time: 12,
-    cook_time: 18,
-    servings: 3,
-    spiceLevel: bi("Mild-Medium", "মাঝারি ঝাল"),
-    macros: { calories: 340, protein: 20, carbs: 14, fats: 23 },
-    tags: ["Desi", "Classic", "High Protein", "Vegetarian", "Gluten-Free", "One-Pot"],
-    ingredients: [
-      ing("Fresh spinach leaves", "পালং শাক", "Spinach", "পালং শাক", 400, "g", "গ্রাম", "vegetable", true),
-      ing("Paneer (cubed)", "পনির", "Paneer", "পনির", 250, "g", "গ্রাম", "protein", true),
-      ing("Garlic (minced)", "রসুন কুচি", "Garlic", "রসুন", 4, "cloves", "কোয়া", "vegetable", true),
-      ing("Onion (finely diced)", "পেঁয়াজ কুচি", "Onion", "পেঁয়াজ", 1, "medium", "টি", "vegetable", true),
-      ing("Tomato (chopped)", "টমেটো", "Tomato", "টমেটো", 1, "small", "টি", "vegetable", true),
-      ing("Cumin & ghee", "জিরা ও ঘি", "Cumin", "জিরা", 1, "tsp", "চা চামচ", "seasoning", true),
+    "slug": "palak-paneer",
+    "title": "Creamy Restaurant Palak Paneer",
+    "description": "Vibrant blanched spinach blended silky with ginger, garlic, and green chilies, cradling golden pan-seared cubes of soft cottage cheese.",
+    "imageQueries": [
+      "palak paneer spinach curry bowl",
+      "saag paneer indian food",
+      "green spinach paneer"
     ],
-    steps: [
-      st(1, "Blanch spinach 2 minutes in boiling water, plunge into cold water to lock bright green color, then blend with green chili.", "পালং শাক ২ মিনিট ভাপিয়ে ঠান্ডা পানিতে ধুয়ে কাঁচা মরিচসহ মসৃণ করে ব্লেন্ড করুন।", 5),
-      st(2, "Sear paneer cubes lightly in ghee until pale gold on edges and soak briefly in warm water so they stay soft.", "পনিরের টুকরোগুলো ঘিয়ে হালকা ভেজে গরম পানিতে ভিজিয়ে রাখুন যেন নরম থাকে।", 4),
-      st(3, "Temper cumin in ghee, sauté onion, garlic, and tomato until soft, pour in spinach puree and simmer 6 minutes with paneer.", "ঘিয়ে জিরা ফোড়ন দিয়ে পেঁয়াজ, রসুন ও টমেটো কষিয়ে পালং বাটা ও পনির দিয়ে ৬ মিনিট রান্না করুন।", 8),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "cake",
+      "idli"
     ],
-    substitutions: [sub("Paneer", "পনির", "Firm tofu cubes", "টোফু", "Dairy-free high-protein alternative.", "দুগ্ধমুক্ত প্রোটিন বিকল্প।")],
+    "cuisine": "Indian",
+    "category": "South Asian Curries",
+    "foodCategory": "Dinner",
+    "difficulty": "Easy",
+    "prep_time": 12,
+    "cook_time": 18,
+    "servings": 3,
+    "spiceLevel": "Mild-Medium",
+    "macros": {
+      "calories": 340,
+      "protein": 20,
+      "carbs": 14,
+      "fats": 23
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "High Protein",
+      "Vegetarian",
+      "Gluten-Free",
+      "One-Pot"
+    ],
+    "ingredients": [
+      {
+        "name": "Fresh spinach leaves",
+        "name_en": "Spinach",
+        "quantity": 400,
+        "unit_en": "g",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Paneer (cubed)",
+        "name_en": "Paneer",
+        "quantity": 250,
+        "unit_en": "g",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Garlic (minced)",
+        "name_en": "Garlic",
+        "quantity": 4,
+        "unit_en": "cloves",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Onion (finely diced)",
+        "name_en": "Onion",
+        "quantity": 1,
+        "unit_en": "medium",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Tomato (chopped)",
+        "name_en": "Tomato",
+        "quantity": 1,
+        "unit_en": "small",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Cumin & ghee",
+        "name_en": "Cumin",
+        "quantity": 1,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Blanch spinach 2 minutes in boiling water, plunge into cold water to lock bright green color, then blend with green chili.",
+        "instruction_en": "Blanch spinach 2 minutes in boiling water, plunge into cold water to lock bright green color, then blend with green chili.",
+        "timerMinutes": 5
+      },
+      {
+        "step_number": 2,
+        "instruction": "Sear paneer cubes lightly in ghee until pale gold on edges and soak briefly in warm water so they stay soft.",
+        "instruction_en": "Sear paneer cubes lightly in ghee until pale gold on edges and soak briefly in warm water so they stay soft.",
+        "timerMinutes": 4
+      },
+      {
+        "step_number": 3,
+        "instruction": "Temper cumin in ghee, sauté onion, garlic, and tomato until soft, pour in spinach puree and simmer 6 minutes with paneer.",
+        "instruction_en": "Temper cumin in ghee, sauté onion, garlic, and tomato until soft, pour in spinach puree and simmer 6 minutes with paneer.",
+        "timerMinutes": 8
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Paneer",
+        "substitute": "Firm tofu cubes",
+        "reason": "Dairy-free high-protein alternative."
+      }
+    ]
   },
-
-  // 28. Butter Chicken
   {
-    slug: "butter-chicken-murgh-makhani",
-    title: bi("Classic Butter Chicken (Murgh Makhani)", "ক্লাসিক বাটার চিকেন"),
-    description: bi(
-      "Smoky charred chicken thighs gently folded into a lush, velvety tomato-butter sauce perfumed with kasuri methi, ginger, and toasted cumin.",
-      "মাখন, টমেটো পিউরি, কাজু ও কসুরি মেথির ঘন মসৃণ সসে মেরিনেট করে ভাজা চিকেনের বিশ্বখ্যাত বাটার চিকেন।"
-    ),
-    imageQueries: ["butter chicken curry naan", "murgh makhani creamy orange bowl", "indian chicken makhani"],
-    rejectTerms: ["pizza", "burger", "cake", "idli"],
-    cuisine: "Indian",
-    category: "South Asian Curries",
-    foodCategory: "Dinner",
-    difficulty: "Medium",
-    prep_time: 20,
-    cook_time: 25,
-    servings: 4,
-    spiceLevel: bi("Mild-Medium", "মৃদু ঝাল"),
-    macros: { calories: 455, protein: 32, carbs: 16, fats: 29 },
-    tags: ["Desi", "Classic", "Comfort", "High Protein", "Gluten-Free"],
-    ingredients: [
-      ing("Chicken thighs (boneless)", "মুরগির মাংস", "Chicken", "চিকেন", 600, "g", "গ্রাম", "protein", true),
-      ing("Ripe tomatoes (pureed)", "টমেটো পিউরি", "Tomato", "টমেটো", 4, "medium", "টি", "vegetable", true),
-      ing("Butter / ghee", "মাখন বা ঘি", "Ghee", "ঘি", 3, "tbsp", "টেবিল চামচ", "dairy", true),
-      ing("Plain yogurt", "টক দই", "Yogurt", "টক দই", 0.5, "cup", "কাপ", "dairy", true),
-      ing("Garlic & ginger paste", "রসুন ও আদা বাটা", "Garlic", "রসুন", 2, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Kashmiri chili & cumin", "মরিচ ও জিরা গুঁড়া", "Chili", "মরিচ", 1.5, "tsp", "চা চামচ", "seasoning", true),
+    "slug": "butter-chicken-murgh-makhani",
+    "title": "Classic Butter Chicken (Murgh Makhani)",
+    "description": "Smoky charred chicken thighs gently folded into a lush, velvety tomato-butter sauce perfumed with kasuri methi, ginger, and toasted cumin.",
+    "imageQueries": [
+      "butter chicken curry naan",
+      "murgh makhani creamy orange bowl",
+      "indian chicken makhani"
     ],
-    steps: [
-      st(1, "Marinate chicken cubes with yogurt, half the ginger-garlic paste, chili powder, and salt for 20 minutes. Pan-sear until lightly charred.", "চিকেন টক দই, আদা-রসুন, মরিচ ও লবণ দিয়ে ২০ মিনিট মেরিনেট করে প্যানে পোড়া-পোড়া করে ভেজে নিন।", 20),
-      st(2, "Melt butter in a pot, cook remaining ginger-garlic paste, tomato puree, cumin, and chili until rich and thickened.", "প্যানে মাখন গলিয়ে আদা-রসুন, টমেটো পিউরি, জিরা ও মরিচ ঘন হওয়া পর্যন্ত কষিয়ে নিন।", 10),
-      st(3, "Blend sauce silky if desired, return seared chicken with a splash of cream and crushed kasuri methi, and simmer 8 minutes.", "সস মসৃণ করে চিকেন, সামান্য ক্রিম ও কসুরি মেথি দিয়ে ৮ মিনিট রান্না করে পরিবেশন করুন।", 8),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "cake",
+      "idli"
     ],
-    substitutions: [sub("Heavy cream", "ফ্রেশ ক্রিম", "Coconut cream or whisked yogurt", "নারকেল ক্রিম", "Delivers silky finish without dairy cream.", "একই রকম ক্রিমি স্বাদ আনে।")],
+    "cuisine": "Indian",
+    "category": "South Asian Curries",
+    "foodCategory": "Dinner",
+    "difficulty": "Medium",
+    "prep_time": 20,
+    "cook_time": 25,
+    "servings": 4,
+    "spiceLevel": "Mild-Medium",
+    "macros": {
+      "calories": 455,
+      "protein": 32,
+      "carbs": 16,
+      "fats": 29
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Comfort",
+      "High Protein",
+      "Gluten-Free"
+    ],
+    "ingredients": [
+      {
+        "name": "Chicken thighs (boneless)",
+        "name_en": "Chicken",
+        "quantity": 600,
+        "unit_en": "g",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Ripe tomatoes (pureed)",
+        "name_en": "Tomato",
+        "quantity": 4,
+        "unit_en": "medium",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Butter / ghee",
+        "name_en": "Ghee",
+        "quantity": 3,
+        "unit_en": "tbsp",
+        "category": "dairy",
+        "essential": true
+      },
+      {
+        "name": "Plain yogurt",
+        "name_en": "Yogurt",
+        "quantity": 0.5,
+        "unit_en": "cup",
+        "category": "dairy",
+        "essential": true
+      },
+      {
+        "name": "Garlic & ginger paste",
+        "name_en": "Garlic",
+        "quantity": 2,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Kashmiri chili & cumin",
+        "name_en": "Chili",
+        "quantity": 1.5,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Marinate chicken cubes with yogurt, half the ginger-garlic paste, chili powder, and salt for 20 minutes. Pan-sear until lightly charred.",
+        "instruction_en": "Marinate chicken cubes with yogurt, half the ginger-garlic paste, chili powder, and salt for 20 minutes. Pan-sear until lightly charred.",
+        "timerMinutes": 20
+      },
+      {
+        "step_number": 2,
+        "instruction": "Melt butter in a pot, cook remaining ginger-garlic paste, tomato puree, cumin, and chili until rich and thickened.",
+        "instruction_en": "Melt butter in a pot, cook remaining ginger-garlic paste, tomato puree, cumin, and chili until rich and thickened.",
+        "timerMinutes": 10
+      },
+      {
+        "step_number": 3,
+        "instruction": "Blend sauce silky if desired, return seared chicken with a splash of cream and crushed kasuri methi, and simmer 8 minutes.",
+        "instruction_en": "Blend sauce silky if desired, return seared chicken with a splash of cream and crushed kasuri methi, and simmer 8 minutes.",
+        "timerMinutes": 8
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Heavy cream",
+        "substitute": "Coconut cream or whisked yogurt",
+        "reason": "Delivers silky finish without dairy cream."
+      }
+    ]
   },
-
-  // 29. Masoor Dal Bhuna
   {
-    slug: "masoor-dal-bhuna",
-    title: bi("Bengali Masoor Dal Bhuna (Thick Red Lentils)", "বাঙালি মসুর ডাল ভুনা"),
-    description: bi(
-      "Silky thick red lentils braised with sautéed shallots, crushed garlic, ripe tomato, and green chilies — a hearty weeknight companion to hot rice or ruti.",
-      "পেঁয়াজ, রসুন, টমেটো ও কাঁচা মরিচের ঝাঁঝে মাখা-মাখা করে রান্না করা সুস্বাদু মসুর ডাল ভুনা।"
-    ),
-    imageQueries: ["red lentil curry thick bowl", "masoor dal tomato herbs", "thick lentil stew"],
-    rejectTerms: ["pizza", "burger", "cake", "idli"],
-    cuisine: "Bangladeshi",
-    category: "Bangladeshi Classics",
-    foodCategory: "Lunch",
-    difficulty: "Easy",
-    prep_time: 8,
-    cook_time: 18,
-    servings: 4,
-    spiceLevel: bi("Medium", "মাঝারি ঝাল"),
-    macros: { calories: 230, protein: 14, carbs: 32, fats: 5 },
-    tags: ["Desi", "Classic", "Comfort", "One-Pot", "Vegetarian", "Gluten-Free"],
-    ingredients: [
-      ing("Red lentils (masoor dal)", "মসুর ডাল", "Lentils", "ডাল", 1, "cup", "কাপ", "protein", true),
-      ing("Onion (sliced)", "পেঁয়াজ কুচি", "Onion", "পেঁয়াজ", 1, "large", "টি", "vegetable", true),
-      ing("Garlic cloves (minced)", "রসুন কুচি", "Garlic", "রসুন", 4, "cloves", "কোয়া", "vegetable", true),
-      ing("Tomato (diced)", "টমেটো কুচি", "Tomato", "টমেটো", 1, "medium", "টি", "vegetable", true),
-      ing("Turmeric & cumin", "হলুদ ও জিরা গুঁড়া", "Turmeric", "হলুদ", 1, "tsp", "চা চামচ", "seasoning", true),
-      ing("Green chilies", "কাঁচা মরিচ", "Chili", "মরিচ", 4, "pieces", "টি", "seasoning", false),
+    "slug": "masoor-dal-bhuna",
+    "title": "Bengali Masoor Dal Bhuna (Thick Red Lentils)",
+    "description": "Silky thick red lentils braised with sautéed shallots, crushed garlic, ripe tomato, and green chilies — a hearty weeknight companion to hot rice or ruti.",
+    "imageQueries": [
+      "red lentil curry thick bowl",
+      "masoor dal tomato herbs",
+      "thick lentil stew"
     ],
-    steps: [
-      st(1, "Rinse red lentils well and soak 10 minutes. Sauté onion and garlic in oil until fragrant and soft.", "মসুর ডাল ধুয়ে ১০ মিনিট ভিজিয়ে রাখুন। তেলে পেঁয়াজ ও রসুন হালকা সোনালী করে ভাজুন।", 6),
-      st(2, "Add tomato, turmeric, cumin, chili, and salt. Stir until tomato melts.", "টমেটো, হলুদ, জিরা, মরিচ ও লবণ দিয়ে কষিয়ে নিন।", 4),
-      st(3, "Stir in drained lentils with 1.5 cups hot water, cover and simmer 12 minutes until thick and creamy. Finish with coriander and green chilies.", "ডাল ও দেড় কাপ গরম পানি দিয়ে ঢেকে ১২ মিনিট মাখা-মাখা করে রান্না করে ধনেপাতা ছড়িয়ে নামান।", 12),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "cake",
+      "idli"
     ],
-    substitutions: [sub("Red lentils", "মসুর ডাল", "Split moong dal", "মুগ ডাল", "Lighter nutty flavor.", "ভিন্ন সুস্বাদু ফ্লেভার আনে।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bangladeshi Classics",
+    "foodCategory": "Lunch",
+    "difficulty": "Easy",
+    "prep_time": 8,
+    "cook_time": 18,
+    "servings": 4,
+    "spiceLevel": "Medium",
+    "macros": {
+      "calories": 230,
+      "protein": 14,
+      "carbs": 32,
+      "fats": 5
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Comfort",
+      "One-Pot",
+      "Vegetarian",
+      "Gluten-Free"
+    ],
+    "ingredients": [
+      {
+        "name": "Red lentils (masoor dal)",
+        "name_en": "Lentils",
+        "quantity": 1,
+        "unit_en": "cup",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Onion (sliced)",
+        "name_en": "Onion",
+        "quantity": 1,
+        "unit_en": "large",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Garlic cloves (minced)",
+        "name_en": "Garlic",
+        "quantity": 4,
+        "unit_en": "cloves",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Tomato (diced)",
+        "name_en": "Tomato",
+        "quantity": 1,
+        "unit_en": "medium",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Turmeric & cumin",
+        "name_en": "Turmeric",
+        "quantity": 1,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Green chilies",
+        "name_en": "Chili",
+        "quantity": 4,
+        "unit_en": "pieces",
+        "category": "seasoning",
+        "essential": false
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Rinse red lentils well and soak 10 minutes. Sauté onion and garlic in oil until fragrant and soft.",
+        "instruction_en": "Rinse red lentils well and soak 10 minutes. Sauté onion and garlic in oil until fragrant and soft.",
+        "timerMinutes": 6
+      },
+      {
+        "step_number": 2,
+        "instruction": "Add tomato, turmeric, cumin, chili, and salt. Stir until tomato melts.",
+        "instruction_en": "Add tomato, turmeric, cumin, chili, and salt. Stir until tomato melts.",
+        "timerMinutes": 4
+      },
+      {
+        "step_number": 3,
+        "instruction": "Stir in drained lentils with 1.5 cups hot water, cover and simmer 12 minutes until thick and creamy. Finish with coriander and green chilies.",
+        "instruction_en": "Stir in drained lentils with 1.5 cups hot water, cover and simmer 12 minutes until thick and creamy. Finish with coriander and green chilies.",
+        "timerMinutes": 12
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Red lentils",
+        "substitute": "Split moong dal",
+        "reason": "Lighter nutty flavor."
+      }
+    ]
   },
-
-  // 30. Shutki Bhorta
   {
-    slug: "shutki-bhorta",
-    title: bi("Spicy Loitta Shutki Bhorta", "ঝাল লইট্টা শুঁটকি ভর্তা"),
-    description: bi(
-      "Authentic bold Bangladeshi delicacy: toasted Bombay duck dried fish mashed fiercely with roasted garlic, plenty of shallots, dried chilies, and pure mustard oil.",
-      "তাওয়ায় ভাজা লইট্টা শুঁটকি — রসুন, পেঁয়াজ, লাল মরিচ ও খাঁটি সরিষার তেলে ঝাল করে তৈরি চিরায়ত শুঁটকি ভর্তা।"
-    ),
-    imageQueries: ["spicy red chili chutney bowl", "roasted garlic chili paste", "indian red garlic chutney"],
-    rejectTerms: ["pizza", "burger", "cake", "idli"],
-    cuisine: "Bangladeshi",
-    category: "Bhorta & Bhaji",
-    foodCategory: "Side Dish",
-    difficulty: "Easy",
-    prep_time: 10,
-    cook_time: 12,
-    servings: 3,
-    spiceLevel: bi("Very Hot", "খুব ঝাল"),
-    macros: { calories: 165, protein: 16, carbs: 8, fats: 8 },
-    tags: ["Desi", "Classic", "Under 20 Min", "Gluten-Free"],
-    ingredients: [
-      ing("Dried loitta fish (shutki)", "লইট্টা শুঁটকি", "Fish", "মাছ", 100, "g", "গ্রাম", "protein", true),
-      ing("Whole garlic cloves", "রসুন কোয়া", "Garlic", "রসুন", 12, "cloves", "কোয়া", "vegetable", true),
-      ing("Red onions (sliced)", "পেঁয়াজ কুচি", "Onion", "পেঁয়াজ", 1, "large", "টি", "vegetable", true),
-      ing("Dried red chilies", "শুকনো লাল মরিচ", "Chili", "মরিচ", 8, "pieces", "টি", "seasoning", true),
-      ing("Pure mustard oil", "সরিষার তেল", "Mustard Oil", "সরিষার তেল", 2, "tbsp", "টেবিল চামচ", "seasoning", true),
+    "slug": "shutki-bhorta",
+    "title": "Spicy Loitta Shutki Bhorta",
+    "description": "Authentic bold Bangladeshi delicacy: toasted Bombay duck dried fish mashed fiercely with roasted garlic, plenty of shallots, dried chilies, and pure mustard oil.",
+    "imageQueries": [
+      "spicy red chili chutney bowl",
+      "roasted garlic chili paste",
+      "indian red garlic chutney"
     ],
-    steps: [
-      st(1, "Dry-roast cleaned shutki pieces on a skillet until fragrant and crisp, then rinse in warm water and drain well.", "শুঁটকি শুকনো তাওয়ায় ভেজে গরম পানিতে ধুয়ে পানি ঝরিয়ে নিন।", 5),
-      st(2, "Sauté garlic cloves, dried red chilies, and onions in mustard oil until softened and lightly caramelized.", "সরিষার তেলে রসুন, শুকনো মরিচ ও পেঁয়াজ নরম করে ভেজে নিন।", 5),
-      st(3, "Grind shutki together with roasted garlic, chilies, onions, and salt into a coarse fiery paste. Drizzle raw mustard oil before serving.", "সব উপকরণ লবণ দিয়ে শিল-পাটা বা ব্লেন্ডারে বেটে ওপরে কাঁচা সরিষার তেল দিয়ে পরিবেশন করুন।", 3),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "cake",
+      "idli"
     ],
-    substitutions: [sub("Loitta shutki", "লইট্টা শুঁটকি", "Chepa or chingri shutki", "চ্যাপা বা চিংড়ি শুঁটকি", "Same authentic bold technique.", "একই পদ্ধতিতে তৈরি করা যায়।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bhorta & Bhaji",
+    "foodCategory": "Side Dish",
+    "difficulty": "Easy",
+    "prep_time": 10,
+    "cook_time": 12,
+    "servings": 3,
+    "spiceLevel": "Very Hot",
+    "macros": {
+      "calories": 165,
+      "protein": 16,
+      "carbs": 8,
+      "fats": 8
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Under 20 Min",
+      "Gluten-Free"
+    ],
+    "ingredients": [
+      {
+        "name": "Dried loitta fish (shutki)",
+        "name_en": "Fish",
+        "quantity": 100,
+        "unit_en": "g",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Whole garlic cloves",
+        "name_en": "Garlic",
+        "quantity": 12,
+        "unit_en": "cloves",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Red onions (sliced)",
+        "name_en": "Onion",
+        "quantity": 1,
+        "unit_en": "large",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Dried red chilies",
+        "name_en": "Chili",
+        "quantity": 8,
+        "unit_en": "pieces",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Pure mustard oil",
+        "name_en": "Mustard Oil",
+        "quantity": 2,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Dry-roast cleaned shutki pieces on a skillet until fragrant and crisp, then rinse in warm water and drain well.",
+        "instruction_en": "Dry-roast cleaned shutki pieces on a skillet until fragrant and crisp, then rinse in warm water and drain well.",
+        "timerMinutes": 5
+      },
+      {
+        "step_number": 2,
+        "instruction": "Sauté garlic cloves, dried red chilies, and onions in mustard oil until softened and lightly caramelized.",
+        "instruction_en": "Sauté garlic cloves, dried red chilies, and onions in mustard oil until softened and lightly caramelized.",
+        "timerMinutes": 5
+      },
+      {
+        "step_number": 3,
+        "instruction": "Grind shutki together with roasted garlic, chilies, onions, and salt into a coarse fiery paste. Drizzle raw mustard oil before serving.",
+        "instruction_en": "Grind shutki together with roasted garlic, chilies, onions, and salt into a coarse fiery paste. Drizzle raw mustard oil before serving.",
+        "timerMinutes": 3
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Loitta shutki",
+        "substitute": "Chepa or chingri shutki",
+        "reason": "Same authentic bold technique."
+      }
+    ]
   },
-
-  // 31. Ilish Polao
   {
-    slug: "ilish-polao",
-    title: bi("Fragrant Bengali Ilish Polao", "সুগন্ধি ইলিশ পোলাও"),
-    description: bi(
-      "Fragrant Chinigura rice steamed with yogurt-spiced hilsa gravy and crowned with delicate golden hilsa steaks, green chilies, and birista.",
-      "দই ও পেঁয়াজ বাটার ঝোলে রান্না করা ইলিশ মাছের সাথে সুগন্ধি চিনিগুঁড়া চালে দমে তৈরি রাজকীয় ইলিশ পোলাও।"
-    ),
-    imageQueries: ["fish biryani rice saffron", "spiced rice with grilled fish", "indian fish pulao"],
-    rejectTerms: ["sushi", "burger", "pizza", "idli"],
-    cuisine: "Bangladeshi",
-    category: "Biriyani & Rice",
-    foodCategory: "Lunch",
-    difficulty: "Medium",
-    prep_time: 20,
-    cook_time: 35,
-    servings: 4,
-    spiceLevel: bi("Mild-Medium", "মৃদু ঝাল"),
-    macros: { calories: 540, protein: 26, carbs: 58, fats: 22 },
-    tags: ["Desi", "Classic", "Comfort", "High Protein", "Festive"],
-    ingredients: [
-      ing("Hilsa steaks", "ইলিশ মাছের টুকরো", "Fish", "মাছ", 5, "pieces", "টুকরো", "protein", true),
-      ing("Chinigura polao rice", "চিনিগুঁড়া চাল", "Rice", "চাল", 2, "cups", "কাপ", "staple", true),
-      ing("Plain yogurt", "টক দই", "Yogurt", "টক দই", 0.5, "cup", "কাপ", "dairy", true),
-      ing("Onions (paste & birista)", "পেঁয়াজ ও বেরেস্তা", "Onion", "পেঁয়াজ", 1, "cup", "কাপ", "vegetable", true),
-      ing("Green chilies", "কাঁচা মরিচ", "Chili", "মরিচ", 6, "pieces", "টি", "seasoning", true),
-      ing("Mustard oil & ghee", "সরিষার তেল ও ঘি", "Ghee", "ঘি", 3, "tbsp", "টেবিল চামচ", "seasoning", true),
+    "slug": "ilish-polao",
+    "title": "Fragrant Bengali Ilish Polao",
+    "description": "Fragrant Chinigura rice steamed with yogurt-spiced hilsa gravy and crowned with delicate golden hilsa steaks, green chilies, and birista.",
+    "imageQueries": [
+      "fish biryani rice saffron",
+      "spiced rice with grilled fish",
+      "indian fish pulao"
     ],
-    steps: [
-      st(1, "Marinate hilsa lightly with yogurt, ginger paste, onion paste, and salt. Simmer covered in oil for 10 minutes; carefully lift fish steaks out.", "ইলিশ দই, আদা-পেঁয়াজ বাটা ও লবণে মেখে ১০ মিনিট রান্না করে মাছ আলতো করে তুলে রাখুন।", 12),
-      st(2, "Toast washed rice in the fragrant hilsa gravy, add 3.5 cups hot water and whole green chilies; cook until water absorbs.", "ঐ মসলাতেই চাল ভেজে গরম পানি ও কাঁচা মরিচ দিয়ে ভাত রান্না করুন।", 15),
-      st(3, "Nestle cooked hilsa gently atop the rice with birista and ghee, seal lid, and steam on lowest heat for 8 minutes.", "ভাতের ওপর মাছ, বেরেস্তা ও ঘি ছড়িয়ে ৮ মিনিট দমে রেখে পরিবেশন করুন।", 8),
+    "rejectTerms": [
+      "sushi",
+      "burger",
+      "pizza",
+      "idli"
     ],
-    substitutions: [sub("Hilsa", "ইলিশ মাছ", "Kingfish or salmon steaks", "স্যামন মাছ", "Holds well in aromatic dum rice.", "তেলাযুক্ত মাছ পোলাওয়ে দারুণ হয়।")],
+    "cuisine": "Bangladeshi",
+    "category": "Biriyani & Rice",
+    "foodCategory": "Lunch",
+    "difficulty": "Medium",
+    "prep_time": 20,
+    "cook_time": 35,
+    "servings": 4,
+    "spiceLevel": "Mild-Medium",
+    "macros": {
+      "calories": 540,
+      "protein": 26,
+      "carbs": 58,
+      "fats": 22
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Comfort",
+      "High Protein",
+      "Festive"
+    ],
+    "ingredients": [
+      {
+        "name": "Hilsa steaks",
+        "name_en": "Fish",
+        "quantity": 5,
+        "unit_en": "pieces",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Chinigura polao rice",
+        "name_en": "Rice",
+        "quantity": 2,
+        "unit_en": "cups",
+        "category": "staple",
+        "essential": true
+      },
+      {
+        "name": "Plain yogurt",
+        "name_en": "Yogurt",
+        "quantity": 0.5,
+        "unit_en": "cup",
+        "category": "dairy",
+        "essential": true
+      },
+      {
+        "name": "Onions (paste & birista)",
+        "name_en": "Onion",
+        "quantity": 1,
+        "unit_en": "cup",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Green chilies",
+        "name_en": "Chili",
+        "quantity": 6,
+        "unit_en": "pieces",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Mustard oil & ghee",
+        "name_en": "Ghee",
+        "quantity": 3,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Marinate hilsa lightly with yogurt, ginger paste, onion paste, and salt. Simmer covered in oil for 10 minutes; carefully lift fish steaks out.",
+        "instruction_en": "Marinate hilsa lightly with yogurt, ginger paste, onion paste, and salt. Simmer covered in oil for 10 minutes; carefully lift fish steaks out.",
+        "timerMinutes": 12
+      },
+      {
+        "step_number": 2,
+        "instruction": "Toast washed rice in the fragrant hilsa gravy, add 3.5 cups hot water and whole green chilies; cook until water absorbs.",
+        "instruction_en": "Toast washed rice in the fragrant hilsa gravy, add 3.5 cups hot water and whole green chilies; cook until water absorbs.",
+        "timerMinutes": 15
+      },
+      {
+        "step_number": 3,
+        "instruction": "Nestle cooked hilsa gently atop the rice with birista and ghee, seal lid, and steam on lowest heat for 8 minutes.",
+        "instruction_en": "Nestle cooked hilsa gently atop the rice with birista and ghee, seal lid, and steam on lowest heat for 8 minutes.",
+        "timerMinutes": 8
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Hilsa",
+        "substitute": "Kingfish or salmon steaks",
+        "reason": "Holds well in aromatic dum rice."
+      }
+    ]
   },
-
-  // 32. Beef Bhuna
   {
-    slug: "bengali-beef-bhuna",
-    title: bi("Homestyle Bengali Beef Bhuna", "ঘরোয়া গরুর মাংস ভুনা"),
-    description: bi(
-      "Classic Sunday family curry: tender beef chunks slow-cooked down with sliced onions, whole cardamom, roasted cumin, and velvety spiced oil gravy.",
-      "পেঁয়াজ, আদা-রসুন, এলাচ-দারুচিনি ও ভাজা জিরার সুগন্ধে ঘন তেল-মসলায় কষানো ঘরোয়া গরুর মাংস ভুনা।"
-    ),
-    imageQueries: ["indian beef curry gravy", "spicy beef masala bowl", "beef stew red curry"],
-    rejectTerms: ["burger", "steak raw", "pizza", "idli"],
-    cuisine: "Bangladeshi",
-    category: "Bangladeshi Classics",
-    foodCategory: "Dinner",
-    difficulty: "Medium",
-    prep_time: 15,
-    cook_time: 65,
-    servings: 5,
-    spiceLevel: bi("Medium-Hot", "মাঝারি-ঝাল"),
-    macros: { calories: 420, protein: 34, carbs: 8, fats: 27 },
-    tags: ["Desi", "Classic", "Comfort", "High Protein", "Gluten-Free", "One-Pot"],
-    ingredients: [
-      ing("Beef chunks (bone-in)", "গরুর মাংস", "Beef", "গরুর মাংস", 800, "g", "গ্রাম", "protein", true),
-      ing("Onions (sliced)", "পেঁয়াজ কুচি", "Onion", "পেঁয়াজ", 2, "cups", "কাপ", "vegetable", true),
-      ing("Garlic & ginger paste", "রসুন ও আদা বাটা", "Garlic", "রসুন", 3, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Cumin & coriander powder", "জিরা ও ধনে গুঁড়া", "Cumin", "জিরা", 2, "tsp", "চা চামচ", "seasoning", true),
-      ing("Red chili & turmeric", "মরিচ ও হলুদ গুঁড়া", "Chili", "মরিচ", 2, "tsp", "চা চামচ", "seasoning", true),
-      ing("Mustard or soy oil", "সরিষার তেল", "Mustard Oil", "সরিষার তেল", 4, "tbsp", "টেবিল চামচ", "seasoning", true),
+    "slug": "bengali-beef-bhuna",
+    "title": "Homestyle Bengali Beef Bhuna",
+    "description": "Classic Sunday family curry: tender beef chunks slow-cooked down with sliced onions, whole cardamom, roasted cumin, and velvety spiced oil gravy.",
+    "imageQueries": [
+      "indian beef curry gravy",
+      "spicy beef masala bowl",
+      "beef stew red curry"
     ],
-    steps: [
-      st(1, "Mix beef with all spices, sliced onions, ginger-garlic paste, salt, and oil directly in a heavy pot.", "হাঁড়িতে গরুর মাংসের সাথে সব মসলা, পেঁয়াজ, আদা-রসুন, লবণ ও তেল ভালোভাবে মেখে নিন।", 6),
-      st(2, "Cover and simmer over medium-low heat for 35 minutes until meat softens in its own juices.", "ঢেকে মাঝারি-কম আঁচে ৩৫ মিনিট নিজের পানিতেই কষিয়ে রান্না করুন।", 35),
-      st(3, "Add 1 cup warm water, cook until fork-tender and oil floats glossy on top; finish with roasted cumin powder.", "১ কাপ গরম পানি দিয়ে মাংস পুরোপুরি নরম ও ঝোল ঘন করে শেষে ভাজা জিরা গুঁড়া ছড়িয়ে নামান।", 22),
+    "rejectTerms": [
+      "burger",
+      "steak raw",
+      "pizza",
+      "idli"
     ],
-    substitutions: [sub("Beef", "গরুর মাংস", "Lamb shoulder chunks", "খাসির মাংস", "Same classic bhuna spice profile.", "একই মসলায় খাসিও চমৎকার লাগে।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bangladeshi Classics",
+    "foodCategory": "Dinner",
+    "difficulty": "Medium",
+    "prep_time": 15,
+    "cook_time": 65,
+    "servings": 5,
+    "spiceLevel": "Medium-Hot",
+    "macros": {
+      "calories": 420,
+      "protein": 34,
+      "carbs": 8,
+      "fats": 27
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Comfort",
+      "High Protein",
+      "Gluten-Free",
+      "One-Pot"
+    ],
+    "ingredients": [
+      {
+        "name": "Beef chunks (bone-in)",
+        "name_en": "Beef",
+        "quantity": 800,
+        "unit_en": "g",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Onions (sliced)",
+        "name_en": "Onion",
+        "quantity": 2,
+        "unit_en": "cups",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Garlic & ginger paste",
+        "name_en": "Garlic",
+        "quantity": 3,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Cumin & coriander powder",
+        "name_en": "Cumin",
+        "quantity": 2,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Red chili & turmeric",
+        "name_en": "Chili",
+        "quantity": 2,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Mustard or soy oil",
+        "name_en": "Mustard Oil",
+        "quantity": 4,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Mix beef with all spices, sliced onions, ginger-garlic paste, salt, and oil directly in a heavy pot.",
+        "instruction_en": "Mix beef with all spices, sliced onions, ginger-garlic paste, salt, and oil directly in a heavy pot.",
+        "timerMinutes": 6
+      },
+      {
+        "step_number": 2,
+        "instruction": "Cover and simmer over medium-low heat for 35 minutes until meat softens in its own juices.",
+        "instruction_en": "Cover and simmer over medium-low heat for 35 minutes until meat softens in its own juices.",
+        "timerMinutes": 35
+      },
+      {
+        "step_number": 3,
+        "instruction": "Add 1 cup warm water, cook until fork-tender and oil floats glossy on top; finish with roasted cumin powder.",
+        "instruction_en": "Add 1 cup warm water, cook until fork-tender and oil floats glossy on top; finish with roasted cumin powder.",
+        "timerMinutes": 22
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Beef",
+        "substitute": "Lamb shoulder chunks",
+        "reason": "Same classic bhuna spice profile."
+      }
+    ]
   },
-
-  // 33. Chicken Korma
   {
-    slug: "bengali-chicken-korma",
-    title: bi("Creamy Bengali Chicken Korma", "শাহী চিকেন কোরমা"),
-    description: bi(
-      "Mild, aromatic white chicken curry simmered gently in whisked yogurt, caramelized onion paste, ghee, cardamom, and warm milk.",
-      "টক দই, পেঁয়াজ বাটা, ঘি, দুধ ও গরম মসলার মৃদু মিষ্টি-সুগন্ধি গ্রেভিতে রান্না করা শাহী চিকেন কোরমা।"
-    ),
-    imageQueries: ["white chicken korma bowl", "creamy chicken curry almonds", "mild chicken curry rice"],
-    rejectTerms: ["pizza", "burger", "salad", "idli"],
-    cuisine: "Bangladeshi",
-    category: "Bangladeshi Classics",
-    foodCategory: "Dinner",
-    difficulty: "Easy",
-    prep_time: 15,
-    cook_time: 30,
-    servings: 4,
-    spiceLevel: bi("Mild", "মৃদু স্বাদ"),
-    macros: { calories: 425, protein: 34, carbs: 10, fats: 27 },
-    tags: ["Desi", "Classic", "Comfort", "High Protein", "Gluten-Free", "One-Pot"],
-    ingredients: [
-      ing("Chicken (bone-in pieces)", "মুরগির মাংস", "Chicken", "চিকেন", 800, "g", "গ্রাম", "protein", true),
-      ing("Plain yogurt", "টক দই", "Yogurt", "টক দই", 0.75, "cup", "কাপ", "dairy", true),
-      ing("Onion paste", "পেঁয়াজ বাটা", "Onion", "পেঁয়াজ", 0.75, "cup", "কাপ", "vegetable", true),
-      ing("Ginger & garlic paste", "আদা-রসুন বাটা", "Garlic", "রসুন", 2, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Pure ghee", "ঘি", "Ghee", "ঘি", 3, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Warm milk", "দুধ", "Milk", "দুধ", 0.5, "cup", "কাপ", "dairy", false),
+    "slug": "bengali-chicken-korma",
+    "title": "Creamy Bengali Chicken Korma",
+    "description": "Mild, aromatic white chicken curry simmered gently in whisked yogurt, caramelized onion paste, ghee, cardamom, and warm milk.",
+    "imageQueries": [
+      "white chicken korma bowl",
+      "creamy chicken curry almonds",
+      "mild chicken curry rice"
     ],
-    steps: [
-      st(1, "Temper cardamom, cinnamon, and bay leaf in melted ghee. Sauté onion paste and ginger-garlic paste gently without browning deeply.", "ঘিয়ে গরম মসলা ফোড়ন দিয়ে পেঁয়াজ ও আদা-রসুন বাটা হালকা সোনালী করে কষান।", 6),
-      st(2, "Add chicken pieces, whisked yogurt, salt, and white pepper; stir well and simmer covered for 20 minutes.", "মুরগি, ফেটানো দই, লবণ ও গোলমরিচ দিয়ে ঢেকে ২০ মিনিট রান্না করুন।", 20),
-      st(3, "Pour warm milk, green chilies, and birista; simmer gently 5 minutes and serve with polao.", "গরম দুধ, কাঁচা মরিচ ও বেরেস্তা দিয়ে ৫ মিনিট ফুটিয়ে পোলাওয়ের সাথে পরিবেশন করুন।", 5),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "salad",
+      "idli"
     ],
-    substitutions: [sub("Warm milk", "দুধ", "Coconut milk", "নারকেল দুধ", "Delicate silky dairy-free swap.", "দারুণ স্বাদ আসে।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bangladeshi Classics",
+    "foodCategory": "Dinner",
+    "difficulty": "Easy",
+    "prep_time": 15,
+    "cook_time": 30,
+    "servings": 4,
+    "spiceLevel": "Mild",
+    "macros": {
+      "calories": 425,
+      "protein": 34,
+      "carbs": 10,
+      "fats": 27
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Comfort",
+      "High Protein",
+      "Gluten-Free",
+      "One-Pot"
+    ],
+    "ingredients": [
+      {
+        "name": "Chicken (bone-in pieces)",
+        "name_en": "Chicken",
+        "quantity": 800,
+        "unit_en": "g",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Plain yogurt",
+        "name_en": "Yogurt",
+        "quantity": 0.75,
+        "unit_en": "cup",
+        "category": "dairy",
+        "essential": true
+      },
+      {
+        "name": "Onion paste",
+        "name_en": "Onion",
+        "quantity": 0.75,
+        "unit_en": "cup",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Ginger & garlic paste",
+        "name_en": "Garlic",
+        "quantity": 2,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Pure ghee",
+        "name_en": "Ghee",
+        "quantity": 3,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Warm milk",
+        "name_en": "Milk",
+        "quantity": 0.5,
+        "unit_en": "cup",
+        "category": "dairy",
+        "essential": false
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Temper cardamom, cinnamon, and bay leaf in melted ghee. Sauté onion paste and ginger-garlic paste gently without browning deeply.",
+        "instruction_en": "Temper cardamom, cinnamon, and bay leaf in melted ghee. Sauté onion paste and ginger-garlic paste gently without browning deeply.",
+        "timerMinutes": 6
+      },
+      {
+        "step_number": 2,
+        "instruction": "Add chicken pieces, whisked yogurt, salt, and white pepper; stir well and simmer covered for 20 minutes.",
+        "instruction_en": "Add chicken pieces, whisked yogurt, salt, and white pepper; stir well and simmer covered for 20 minutes.",
+        "timerMinutes": 20
+      },
+      {
+        "step_number": 3,
+        "instruction": "Pour warm milk, green chilies, and birista; simmer gently 5 minutes and serve with polao.",
+        "instruction_en": "Pour warm milk, green chilies, and birista; simmer gently 5 minutes and serve with polao.",
+        "timerMinutes": 5
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Warm milk",
+        "substitute": "Coconut milk",
+        "reason": "Delicate silky dairy-free swap."
+      }
+    ]
   },
-
-  // 34. Koi Macher Tel Jhol
   {
-    slug: "koi-macher-tel-jhol",
-    title: bi("Tel Koi (Spiced Climbing Perch in Mustard Oil)", "ঐতিহ্যবাহী তেল কই"),
-    description: bi(
-      "Classic Bengali delicacy: crisp fried koi fish simmered in an intoxicatingly rich cumin, ginger, red chili, and pure mustard-oil gravy.",
-      "সরিষার তেল, আদা বাটা, জিরা ও লাল মরিচের ঘন তেল-ঝোলে রান্না করা বাঙালির চিরায়ত তেল কই।"
-    ),
-    imageQueries: ["red spicy fish curry pan", "fried fish masala curry", "indian fish oil curry"],
-    rejectTerms: ["sushi", "burger", "pizza", "idli"],
-    cuisine: "Bangladeshi",
-    category: "Bangladeshi Classics",
-    foodCategory: "Lunch",
-    difficulty: "Easy",
-    prep_time: 10,
-    cook_time: 20,
-    servings: 3,
-    spiceLevel: bi("Medium-Hot", "মাঝারি-ঝাল"),
-    macros: { calories: 340, protein: 25, carbs: 5, fats: 24 },
-    tags: ["Desi", "Classic", "High Protein", "Gluten-Free", "One-Pot"],
-    ingredients: [
-      ing("Whole koi fish (cleaned)", "কই মাছ", "Fish", "মাছ", 4, "pieces", "টি", "protein", true),
-      ing("Mustard oil", "খাঁটি সরিষার তেল", "Mustard Oil", "সরিষার তেল", 4, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Ginger paste", "আদা বাটা", "Ginger", "আদা", 1, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Cumin & chili powder", "জিরা ও মরিচ গুঁড়া", "Cumin", "জিরা", 1.5, "tsp", "চা চামচ", "seasoning", true),
-      ing("Turmeric powder", "হলুদ গুঁড়া", "Turmeric", "হলুদ", 1, "tsp", "চা চামচ", "seasoning", true),
+    "slug": "koi-macher-tel-jhol",
+    "title": "Tel Koi (Spiced Climbing Perch in Mustard Oil)",
+    "description": "Classic Bengali delicacy: crisp fried koi fish simmered in an intoxicatingly rich cumin, ginger, red chili, and pure mustard-oil gravy.",
+    "imageQueries": [
+      "red spicy fish curry pan",
+      "fried fish masala curry",
+      "indian fish oil curry"
     ],
-    steps: [
-      st(1, "Score koi fish lightly, coat with turmeric and salt, and fry in mustard oil until crisp golden.", "কই মাছ চিরে হলুদ-লবণ মেখে সরিষার তেলে সোনালী করে ভেজে তুলুন।", 6),
-      st(2, "Temper kalojira in the remaining oil. Sauté ginger paste, turmeric, cumin, chili powder, and salt until deep red oil rises.", "বাকি তেলে কালোজিরা ফোড়ন দিয়ে আদা, হলুদ, জিরা ও মরিচ তেল ওঠা পর্যন্ত কষান।", 5),
-      st(3, "Add ¾ cup hot water and fish; simmer gently 7 minutes until thick glossy oil coats every fish.", "পানি ও মাছ দিয়ে ৭ মিনিট রান্না করে তেল উপরে উঠলে নামিয়ে নিন।", 7),
+    "rejectTerms": [
+      "sushi",
+      "burger",
+      "pizza",
+      "idli"
     ],
-    substitutions: [sub("Koi fish", "কই মাছ", "Small mackerel or pomfret", "রূপচাঁদা বা ম্যাকেরেল", "Rich texture pairs perfectly with mustard oil.", "তেলাযুক্ত মাছে ভালো মানায়।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bangladeshi Classics",
+    "foodCategory": "Lunch",
+    "difficulty": "Easy",
+    "prep_time": 10,
+    "cook_time": 20,
+    "servings": 3,
+    "spiceLevel": "Medium-Hot",
+    "macros": {
+      "calories": 340,
+      "protein": 25,
+      "carbs": 5,
+      "fats": 24
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "High Protein",
+      "Gluten-Free",
+      "One-Pot"
+    ],
+    "ingredients": [
+      {
+        "name": "Whole koi fish (cleaned)",
+        "name_en": "Fish",
+        "quantity": 4,
+        "unit_en": "pieces",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Mustard oil",
+        "name_en": "Mustard Oil",
+        "quantity": 4,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Ginger paste",
+        "name_en": "Ginger",
+        "quantity": 1,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Cumin & chili powder",
+        "name_en": "Cumin",
+        "quantity": 1.5,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Turmeric powder",
+        "name_en": "Turmeric",
+        "quantity": 1,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Score koi fish lightly, coat with turmeric and salt, and fry in mustard oil until crisp golden.",
+        "instruction_en": "Score koi fish lightly, coat with turmeric and salt, and fry in mustard oil until crisp golden.",
+        "timerMinutes": 6
+      },
+      {
+        "step_number": 2,
+        "instruction": "Temper kalojira in the remaining oil. Sauté ginger paste, turmeric, cumin, chili powder, and salt until deep red oil rises.",
+        "instruction_en": "Temper kalojira in the remaining oil. Sauté ginger paste, turmeric, cumin, chili powder, and salt until deep red oil rises.",
+        "timerMinutes": 5
+      },
+      {
+        "step_number": 3,
+        "instruction": "Add ¾ cup hot water and fish; simmer gently 7 minutes until thick glossy oil coats every fish.",
+        "instruction_en": "Add ¾ cup hot water and fish; simmer gently 7 minutes until thick glossy oil coats every fish.",
+        "timerMinutes": 7
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Koi fish",
+        "substitute": "Small mackerel or pomfret",
+        "reason": "Rich texture pairs perfectly with mustard oil."
+      }
+    ]
   },
-
-  // 35. Chitol Macher Muitha
   {
-    slug: "chitol-macher-muitha",
-    title: bi("Chitol Macher Muitha (Spiced Fish Dumplings)", "ঐতিহ্যবাহী চিতল মাছের মুইঠ্যা"),
-    description: bi(
-      "Silky minced fish dumplings spiced with ginger and roasted garam masala, poached and simmered in a rich tomato-potato-ghee curry.",
-      "আদা ও গরম মসলায় তৈরি নরম চিতল মাছের মুইঠ্যা — আলু, টমেটো ও ঘি দিয়ে ঘন সুস্বাদু ঝোলে রান্না করা উৎসবের পদ।"
-    ),
-    imageQueries: ["kofta curry balls gravy bowl", "fish dumpling curry sauce", "indian kofta masala"],
-    rejectTerms: ["pizza", "burger", "cake", "idli"],
-    cuisine: "Bangladeshi",
-    category: "Bangladeshi Classics",
-    foodCategory: "Dinner",
-    difficulty: "Hard",
-    prep_time: 30,
-    cook_time: 30,
-    servings: 4,
-    spiceLevel: bi("Medium", "মাঝারি ঝাল"),
-    macros: { calories: 380, protein: 28, carbs: 19, fats: 21 },
-    tags: ["Desi", "Classic", "Comfort", "High Protein"],
-    ingredients: [
-      ing("Minced white fish fillet", "মাছের কিমা (চিতল/বোয়াল)", "Fish", "মাছ", 500, "g", "গ্রাম", "protein", true),
-      ing("Boiled mashed potato", "সিদ্ধ আলু", "Potato", "আলু", 1, "medium", "টি", "vegetable", true),
-      ing("Tomato puree", "টমেটো বাটা", "Tomato", "টমেটো", 0.5, "cup", "কাপ", "vegetable", true),
-      ing("Onion & ginger paste", "পেঁয়াজ ও আদা বাটা", "Onion", "পেঁয়াজ", 3, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Ghee & mustard oil", "ঘি ও সরিষার তেল", "Ghee", "ঘি", 3, "tbsp", "টেবিল চামচ", "seasoning", true),
+    "slug": "chitol-macher-muitha",
+    "title": "Chitol Macher Muitha (Spiced Fish Dumplings)",
+    "description": "Silky minced fish dumplings spiced with ginger and roasted garam masala, poached and simmered in a rich tomato-potato-ghee curry.",
+    "imageQueries": [
+      "kofta curry balls gravy bowl",
+      "fish dumpling curry sauce",
+      "indian kofta masala"
     ],
-    steps: [
-      st(1, "Mix minced fish with boiled potato, ginger, cumin, garam masala, and salt. Shape into oval dumplings and poach 4 minutes in salted boiling water.", "মাছের কিমায় সিদ্ধ আলু ও মসলা মেখে মুইঠ্যা গড়ে ফুটন্ত পানিতে ৪ মিনিট ভাপিয়ে তুলে নিন।", 10),
-      st(2, "Lightly pan-fry poached dumplings in oil until golden outside.", "ভাপানো মুইঠ্যাগুলো হালকা সোনালী করে ভেজে রাখুন।", 5),
-      st(3, "Cook onion paste, tomato puree, cumin, turmeric, and chili in mustard oil. Add water and simmer dumplings 10 minutes, finishing with ghee.", "মসলা কষিয়ে ঝোল ফুটিয়ে মুইঠ্যা দিয়ে ১০ মিনিট রান্না করে শেষে ঘি ছড়িয়ে নামান।", 12),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "cake",
+      "idli"
     ],
-    substitutions: [sub("Chitol fish", "চিতল মাছ", "Rui or basa fillet", "রুই বা বাসা ফিলে", "Clean firm white flesh works smoothly.", "কাঁটা ছাড়া সাদা মাছে সহজে তৈরি হয়।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bangladeshi Classics",
+    "foodCategory": "Dinner",
+    "difficulty": "Hard",
+    "prep_time": 30,
+    "cook_time": 30,
+    "servings": 4,
+    "spiceLevel": "Medium",
+    "macros": {
+      "calories": 380,
+      "protein": 28,
+      "carbs": 19,
+      "fats": 21
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Comfort",
+      "High Protein"
+    ],
+    "ingredients": [
+      {
+        "name": "Minced white fish fillet",
+        "name_en": "Fish",
+        "quantity": 500,
+        "unit_en": "g",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Boiled mashed potato",
+        "name_en": "Potato",
+        "quantity": 1,
+        "unit_en": "medium",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Tomato puree",
+        "name_en": "Tomato",
+        "quantity": 0.5,
+        "unit_en": "cup",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Onion & ginger paste",
+        "name_en": "Onion",
+        "quantity": 3,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Ghee & mustard oil",
+        "name_en": "Ghee",
+        "quantity": 3,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Mix minced fish with boiled potato, ginger, cumin, garam masala, and salt. Shape into oval dumplings and poach 4 minutes in salted boiling water.",
+        "instruction_en": "Mix minced fish with boiled potato, ginger, cumin, garam masala, and salt. Shape into oval dumplings and poach 4 minutes in salted boiling water.",
+        "timerMinutes": 10
+      },
+      {
+        "step_number": 2,
+        "instruction": "Lightly pan-fry poached dumplings in oil until golden outside.",
+        "instruction_en": "Lightly pan-fry poached dumplings in oil until golden outside.",
+        "timerMinutes": 5
+      },
+      {
+        "step_number": 3,
+        "instruction": "Cook onion paste, tomato puree, cumin, turmeric, and chili in mustard oil. Add water and simmer dumplings 10 minutes, finishing with ghee.",
+        "instruction_en": "Cook onion paste, tomato puree, cumin, turmeric, and chili in mustard oil. Add water and simmer dumplings 10 minutes, finishing with ghee.",
+        "timerMinutes": 12
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Chitol fish",
+        "substitute": "Rui or basa fillet",
+        "reason": "Clean firm white flesh works smoothly."
+      }
+    ]
   },
-
-  // 36. Muger Dal Diye Macher Matha
   {
-    slug: "muri-ghonto-dal",
-    title: bi("Muri Ghonto (Moong Dal with Fish Head)", "মুগ ডাল দিয়ে মাছের মাথা (মুড়িঘণ্ট)"),
-    description: bi(
-      "Festive Bengali wedding dish where crispy fried rohu fish head is crumbled into toasted golden moong dal, warming spices, and ghee.",
-      "সোনালী ভাজা মুগ ডাল ও মচমচে রুই মাছের মাথা — ঘি, তেজপাতা ও গরম মসলায় রান্না করা বাঙালির প্রিয় মুড়িঘণ্ট।"
-    ),
-    imageQueries: ["spiced yellow lentil stew", "dal fry toasted spices bowl", "yellow moong dal tadka"],
-    rejectTerms: ["pizza", "burger", "cake", "idli"],
-    cuisine: "Bangladeshi",
-    category: "Bangladeshi Classics",
-    foodCategory: "Lunch",
-    difficulty: "Medium",
-    prep_time: 15,
-    cook_time: 30,
-    servings: 4,
-    spiceLevel: bi("Medium", "মাঝারি ঝাল"),
-    macros: { calories: 350, protein: 24, carbs: 32, fats: 14 },
-    tags: ["Desi", "Classic", "Comfort", "High Protein", "Gluten-Free"],
-    ingredients: [
-      ing("Yellow moong dal", "মুগ ডাল", "Lentils", "ডাল", 1, "cup", "কাপ", "protein", true),
-      ing("Rui fish head (halved)", "রুই মাছের মাথা", "Fish", "মাছ", 1, "large", "টি", "protein", true),
-      ing("Potato (small cubes)", "আলু", "Potato", "আলু", 1, "medium", "টি", "vegetable", false),
-      ing("Onion & ginger paste", "পেঁয়াজ ও আদা বাটা", "Onion", "পেঁয়াজ", 1, "medium", "টি", "vegetable", true),
-      ing("Ghee & mustard oil", "ঘি ও সরিষার তেল", "Ghee", "ঘি", 3, "tbsp", "টেবিল চামচ", "seasoning", true),
+    "slug": "muri-ghonto-dal",
+    "title": "Muri Ghonto (Moong Dal with Fish Head)",
+    "description": "Festive Bengali wedding dish where crispy fried rohu fish head is crumbled into toasted golden moong dal, warming spices, and ghee.",
+    "imageQueries": [
+      "spiced yellow lentil stew",
+      "dal fry toasted spices bowl",
+      "yellow moong dal tadka"
     ],
-    steps: [
-      st(1, "Dry-roast moong dal until golden and aromatic; rinse and boil until tender yet intact.", "মুগ ডাল শুকনো তাওয়ায় সোনালী করে ভেজে ধুয়ে নরম করে সেদ্ধ করুন।", 15),
-      st(2, "Fry turmeric-rubbed fish head in mustard oil until crisp; break into coarse pieces.", "মাছের মাথা হলুদ-লবণ মেখে মচমচে করে ভেজে ভেঙে নিন।", 6),
-      st(3, "Sauté onion, ginger, cumin, and bay leaf; fold in fish head and moong dal, simmering 8 minutes with a final spoon of ghee.", "পেঁয়াজ, আদা ও জিরা কষিয়ে মাছের মাথা ও ডাল মিশিয়ে ৮ মিনিট রান্না করে ঘি ছড়িয়ে নামান।", 8),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "cake",
+      "idli"
     ],
-    substitutions: [sub("Fish head", "মাছের মাথা", "Crispy fish chunks", "ভাজা মাছের টুকরো", "Easier weeknight option without bones.", "কাঁটা ছাড়া সহজ বিকল্প।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bangladeshi Classics",
+    "foodCategory": "Lunch",
+    "difficulty": "Medium",
+    "prep_time": 15,
+    "cook_time": 30,
+    "servings": 4,
+    "spiceLevel": "Medium",
+    "macros": {
+      "calories": 350,
+      "protein": 24,
+      "carbs": 32,
+      "fats": 14
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Comfort",
+      "High Protein",
+      "Gluten-Free"
+    ],
+    "ingredients": [
+      {
+        "name": "Yellow moong dal",
+        "name_en": "Lentils",
+        "quantity": 1,
+        "unit_en": "cup",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Rui fish head (halved)",
+        "name_en": "Fish",
+        "quantity": 1,
+        "unit_en": "large",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Potato (small cubes)",
+        "name_en": "Potato",
+        "quantity": 1,
+        "unit_en": "medium",
+        "category": "vegetable",
+        "essential": false
+      },
+      {
+        "name": "Onion & ginger paste",
+        "name_en": "Onion",
+        "quantity": 1,
+        "unit_en": "medium",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Ghee & mustard oil",
+        "name_en": "Ghee",
+        "quantity": 3,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Dry-roast moong dal until golden and aromatic; rinse and boil until tender yet intact.",
+        "instruction_en": "Dry-roast moong dal until golden and aromatic; rinse and boil until tender yet intact.",
+        "timerMinutes": 15
+      },
+      {
+        "step_number": 2,
+        "instruction": "Fry turmeric-rubbed fish head in mustard oil until crisp; break into coarse pieces.",
+        "instruction_en": "Fry turmeric-rubbed fish head in mustard oil until crisp; break into coarse pieces.",
+        "timerMinutes": 6
+      },
+      {
+        "step_number": 3,
+        "instruction": "Sauté onion, ginger, cumin, and bay leaf; fold in fish head and moong dal, simmering 8 minutes with a final spoon of ghee.",
+        "instruction_en": "Sauté onion, ginger, cumin, and bay leaf; fold in fish head and moong dal, simmering 8 minutes with a final spoon of ghee.",
+        "timerMinutes": 8
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Fish head",
+        "substitute": "Crispy fish chunks",
+        "reason": "Easier weeknight option without bones."
+      }
+    ]
   },
-
-  // 37. Lal Shak Bhaji
   {
-    slug: "lal-shak-bhaji",
-    title: bi("Garlic Lal Shak Bhaji (Red Amaranth Greens)", "রসুন ফোড়নে লাল শাক ভাজি"),
-    description: bi(
-      "Ruby-red amaranth leaves quickly wilted over high heat with generous crushed garlic, crisp red chilies, and a touch of mustard oil.",
-      "বেশি করে রসুন কুচি, শুকনো মরিচ ও সরিষার তেলে দ্রুত ভাজা পুষ্টিকর ও রঙিন লাল শাক ভাজি।"
-    ),
-    imageQueries: ["sauteed red spinach greens garlic", "stir fried leafy greens skillet", "garlic wilted greens bowl"],
-    rejectTerms: ["pizza", "burger", "cake", "idli"],
-    cuisine: "Bangladeshi",
-    category: "Bhorta & Bhaji",
-    foodCategory: "Side Dish",
-    difficulty: "Easy",
-    prep_time: 8,
-    cook_time: 8,
-    servings: 3,
-    spiceLevel: bi("Mild-Medium", "হালকা ঝাল"),
-    macros: { calories: 95, protein: 3, carbs: 8, fats: 6 },
-    tags: ["Desi", "Classic", "Under 20 Min", "Vegetarian", "Gluten-Free", "One-Pot"],
-    ingredients: [
-      ing("Red amaranth (lal shak)", "লাল শাক", "Spinach", "পালং শাক", 400, "g", "গ্রাম", "vegetable", true),
-      ing("Garlic cloves (smashed)", "রসুন কুচি", "Garlic", "রসুন", 6, "cloves", "কোয়া", "vegetable", true),
-      ing("Dried red chilies", "শুকনো মরিচ", "Chili", "মরিচ", 2, "pieces", "টি", "seasoning", true),
-      ing("Mustard oil", "সরিষার তেল", "Mustard Oil", "সরিষার তেল", 1.5, "tbsp", "টেবিল চামচ", "seasoning", true),
+    "slug": "lal-shak-bhaji",
+    "title": "Garlic Lal Shak Bhaji (Red Amaranth Greens)",
+    "description": "Ruby-red amaranth leaves quickly wilted over high heat with generous crushed garlic, crisp red chilies, and a touch of mustard oil.",
+    "imageQueries": [
+      "sauteed red spinach greens garlic",
+      "stir fried leafy greens skillet",
+      "garlic wilted greens bowl"
     ],
-    steps: [
-      st(1, "Wash lal shak thoroughly, trim tough stems, and chop roughly.", "লাল শাক ভালোভাবে ধুয়ে কেটে পানি ঝরিয়ে নিন।", 4),
-      st(2, "Sizzle smashed garlic and broken dried red chilies in hot mustard oil until fragrant and lightly golden.", "সরিষার তেলে রসুন ও শুকনো মরিচ সুগন্ধি হওয়া পর্যন্ত ভাজুন।", 2),
-      st(3, "Toss in chopped greens and salt; stir briskly over high heat for 5 minutes until tender and dry.", "শাক ও লবণ দিয়ে উচ্চ আঁচে ৫ মিনিট নেড়েচেড়ে পানি শুকিয়ে নামিয়ে নিন।", 5),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "cake",
+      "idli"
     ],
-    substitutions: [sub("Lal shak", "লাল শাক", "Fresh spinach or Swiss chard", "পালং শাক", "Identical fast garlic stir-fry method.", "পালং শাকেও একইভাবে রান্না করা যায়।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bhorta & Bhaji",
+    "foodCategory": "Side Dish",
+    "difficulty": "Easy",
+    "prep_time": 8,
+    "cook_time": 8,
+    "servings": 3,
+    "spiceLevel": "Mild-Medium",
+    "macros": {
+      "calories": 95,
+      "protein": 3,
+      "carbs": 8,
+      "fats": 6
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Under 20 Min",
+      "Vegetarian",
+      "Gluten-Free",
+      "One-Pot"
+    ],
+    "ingredients": [
+      {
+        "name": "Red amaranth (lal shak)",
+        "name_en": "Spinach",
+        "quantity": 400,
+        "unit_en": "g",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Garlic cloves (smashed)",
+        "name_en": "Garlic",
+        "quantity": 6,
+        "unit_en": "cloves",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Dried red chilies",
+        "name_en": "Chili",
+        "quantity": 2,
+        "unit_en": "pieces",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Mustard oil",
+        "name_en": "Mustard Oil",
+        "quantity": 1.5,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Wash lal shak thoroughly, trim tough stems, and chop roughly.",
+        "instruction_en": "Wash lal shak thoroughly, trim tough stems, and chop roughly.",
+        "timerMinutes": 4
+      },
+      {
+        "step_number": 2,
+        "instruction": "Sizzle smashed garlic and broken dried red chilies in hot mustard oil until fragrant and lightly golden.",
+        "instruction_en": "Sizzle smashed garlic and broken dried red chilies in hot mustard oil until fragrant and lightly golden.",
+        "timerMinutes": 2
+      },
+      {
+        "step_number": 3,
+        "instruction": "Toss in chopped greens and salt; stir briskly over high heat for 5 minutes until tender and dry.",
+        "instruction_en": "Toss in chopped greens and salt; stir briskly over high heat for 5 minutes until tender and dry.",
+        "timerMinutes": 5
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Lal shak",
+        "substitute": "Fresh spinach or Swiss chard",
+        "reason": "Identical fast garlic stir-fry method."
+      }
+    ]
   },
-
-  // 38. Dim Aloo Curry
   {
-    slug: "dim-aloo-curry",
-    title: bi("Homestyle Dim Aloo Jhol (Egg & Potato Curry)", "ঘরোয়া ডিম আলুর পাতলা ঝোল"),
-    description: bi(
-      "Budget-friendly Bengali staple: seared boiled eggs and soft potato halves simmered in a light cumin-tomato broth perfect over warm rice.",
-      "কম সময়ে তৈরি প্রতিদিনের খাবার — ভাজা সিদ্ধ ডিম ও নরম আলু দিয়ে হালকা জিরা-টমেটোর ঝোলে রান্না করা ডিম আলুর তরকারি।"
-    ),
-    imageQueries: ["egg potato curry bowl", "spicy boiled egg gravy", "home style egg curry rice"],
-    rejectTerms: ["idli", "dosa", "vada", "pancake", "pizza", "cake"],
-    cuisine: "Bangladeshi",
-    category: "Bangladeshi Classics",
-    foodCategory: "Lunch",
-    difficulty: "Easy",
-    prep_time: 10,
-    cook_time: 20,
-    servings: 4,
-    spiceLevel: bi("Medium", "মাঝারি ঝাল"),
-    macros: { calories: 310, protein: 13, carbs: 28, fats: 16 },
-    tags: ["Desi", "Classic", "Comfort", "One-Pot", "Vegetarian", "Gluten-Free"],
-    ingredients: [
-      ing("Boiled eggs", "সিদ্ধ ডিম", "Egg", "ডিম", 4, "large", "টি", "protein", true),
-      ing("Potatoes (halved)", "আলু", "Potato", "আলু", 3, "medium", "টি", "vegetable", true),
-      ing("Onion (sliced)", "পেঁয়াজ কুচি", "Onion", "পেঁয়াজ", 1, "large", "টি", "vegetable", true),
-      ing("Tomato (chopped)", "টমেটো", "Tomato", "টমেটো", 1, "medium", "টি", "vegetable", true),
-      ing("Cumin & turmeric", "জিরা ও হলুদ গুঁড়া", "Cumin", "জিরা", 1.5, "tsp", "চা চামচ", "seasoning", true),
+    "slug": "dim-aloo-curry",
+    "title": "Homestyle Dim Aloo Jhol (Egg & Potato Curry)",
+    "description": "Budget-friendly Bengali staple: seared boiled eggs and soft potato halves simmered in a light cumin-tomato broth perfect over warm rice.",
+    "imageQueries": [
+      "egg potato curry bowl",
+      "spicy boiled egg gravy",
+      "home style egg curry rice"
     ],
-    steps: [
-      st(1, "Pan-fry turmeric-rubbed eggs and halved potatoes separately until lightly golden.", "হলুদ ও লবণ মেখে ডিম ও আলু হালকা সোনালী করে ভেজে নিন।", 6),
-      st(2, "Sauté sliced onion, ginger-garlic paste, tomato, cumin, chili, and turmeric until fragrant oil separates.", "পেঁয়াজ, আদা-রসুন, টমেটো ও গুঁড়া মসলা ভালোভাবে কষিয়ে নিন।", 6),
-      st(3, "Pour 2 cups hot water, add potatoes and cook 7 minutes, then add eggs and simmer 4 minutes more.", "২ কাপ গরম পানি দিয়ে আলু ৭ মিনিট সেদ্ধ করে ডিম মিশিয়ে আরও ৪ মিনিট রান্না করুন।", 10),
+    "rejectTerms": [
+      "idli",
+      "dosa",
+      "vada",
+      "pancake",
+      "pizza",
+      "cake"
     ],
-    substitutions: [sub("Boiled eggs", "সিদ্ধ ডিম", "Crispy tofu cubes", "ভাজা টোফু", "Hearty plant-based alternative.", "নিরামিষ প্রোটিন বিকল্প।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bangladeshi Classics",
+    "foodCategory": "Lunch",
+    "difficulty": "Easy",
+    "prep_time": 10,
+    "cook_time": 20,
+    "servings": 4,
+    "spiceLevel": "Medium",
+    "macros": {
+      "calories": 310,
+      "protein": 13,
+      "carbs": 28,
+      "fats": 16
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Comfort",
+      "One-Pot",
+      "Vegetarian",
+      "Gluten-Free"
+    ],
+    "ingredients": [
+      {
+        "name": "Boiled eggs",
+        "name_en": "Egg",
+        "quantity": 4,
+        "unit_en": "large",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Potatoes (halved)",
+        "name_en": "Potato",
+        "quantity": 3,
+        "unit_en": "medium",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Onion (sliced)",
+        "name_en": "Onion",
+        "quantity": 1,
+        "unit_en": "large",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Tomato (chopped)",
+        "name_en": "Tomato",
+        "quantity": 1,
+        "unit_en": "medium",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Cumin & turmeric",
+        "name_en": "Cumin",
+        "quantity": 1.5,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Pan-fry turmeric-rubbed eggs and halved potatoes separately until lightly golden.",
+        "instruction_en": "Pan-fry turmeric-rubbed eggs and halved potatoes separately until lightly golden.",
+        "timerMinutes": 6
+      },
+      {
+        "step_number": 2,
+        "instruction": "Sauté sliced onion, ginger-garlic paste, tomato, cumin, chili, and turmeric until fragrant oil separates.",
+        "instruction_en": "Sauté sliced onion, ginger-garlic paste, tomato, cumin, chili, and turmeric until fragrant oil separates.",
+        "timerMinutes": 6
+      },
+      {
+        "step_number": 3,
+        "instruction": "Pour 2 cups hot water, add potatoes and cook 7 minutes, then add eggs and simmer 4 minutes more.",
+        "instruction_en": "Pour 2 cups hot water, add potatoes and cook 7 minutes, then add eggs and simmer 4 minutes more.",
+        "timerMinutes": 10
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Boiled eggs",
+        "substitute": "Crispy tofu cubes",
+        "reason": "Hearty plant-based alternative."
+      }
+    ]
   },
-
-  // 39. Panta Ilish Platter
   {
-    slug: "panta-ilish-platter",
-    title: bi("Pohela Boishakh Panta Ilish Platter", "পহেলা বৈশাখের পান্তা ইলিশ"),
-    description: bi(
-      "Traditional Bengali New Year breakfast: cooling soaked fermented rice paired with crispy turmeric-fried hilsa, red chilies, shallots, and raw mustard oil.",
-      "সারা রাত ভিজিয়ে রাখা ঠান্ডা পান্তা ভাতের সাথে মচমচে ভাজা ইলিশ, কাঁচা পেঁয়াজ, পোড়া শুকনো মরিচ ও সরিষার তেল।"
-    ),
-    imageQueries: ["fried fish rice platter", "crispy pan fried fish steak", "golden fried fish herbs"],
-    rejectTerms: ["sushi", "burger", "pizza", "idli"],
-    cuisine: "Bangladeshi",
-    category: "Bangladeshi Classics",
-    foodCategory: "Breakfast",
-    difficulty: "Easy",
-    prep_time: 10,
-    cook_time: 12,
-    servings: 2,
-    spiceLevel: bi("Medium-Hot", "মাঝারি-ঝাল"),
-    macros: { calories: 470, protein: 25, carbs: 46, fats: 20 },
-    tags: ["Desi", "Classic", "Festive", "High Protein", "Gluten-Free"],
-    ingredients: [
-      ing("Cooked rice (soaked overnight)", "পান্তা ভাত", "Rice", "চাল", 2, "cups", "কাপ", "staple", true),
-      ing("Hilsa steaks", "ইলিশ মাছ", "Fish", "মাছ", 2, "pieces", "টুকরো", "protein", true),
-      ing("Mustard oil", "সরিষার তেল", "Mustard Oil", "সরিষার তেল", 3, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Red onion & green chili", "পেঁয়াজ ও কাঁচা মরিচ", "Onion", "পেঁয়াজ", 1, "small", "টি", "vegetable", true),
-      ing("Turmeric & salt", "হলুদ ও লবণ", "Turmeric", "হলুদ", 0.75, "tsp", "চা চামচ", "seasoning", true),
+    "slug": "panta-ilish-platter",
+    "title": "Pohela Boishakh Panta Ilish Platter",
+    "description": "Traditional Bengali New Year breakfast: cooling soaked fermented rice paired with crispy turmeric-fried hilsa, red chilies, shallots, and raw mustard oil.",
+    "imageQueries": [
+      "fried fish rice platter",
+      "crispy pan fried fish steak",
+      "golden fried fish herbs"
     ],
-    steps: [
-      st(1, "Keep cooked rice covered in cool filtered water overnight in a clean bowl.", "আগের রাতে রান্না করা ভাত পরিষ্কার ঠান্ডা পানিতে ভিজিয়ে রাখুন।", 2),
-      st(2, "Rub hilsa steaks with turmeric, red chili, and salt. Pan-fry in hot mustard oil 4 minutes each side until crisp and sizzling.", "ইলিশ মাছে হলুদ, মরিচ ও লবণ মেখে গরম সরিষার তেলে প্রতি পাশ ৪ মিনিট মচমচে করে ভাজুন।", 8),
-      st(3, "Serve chilled panta rice with crispy hilsa, pan-fried red chilies, sliced onions, flaky salt, and a spoonful of warm fish-frying mustard oil.", "পান্তা ভাত, ভাজা ইলিশ, মরিচ ভাজা, পেঁয়াজ ও মাছ ভাজা তেলসহ পরিবেশন করুন।", 2),
+    "rejectTerms": [
+      "sushi",
+      "burger",
+      "pizza",
+      "idli"
     ],
-    substitutions: [sub("Hilsa", "ইলিশ মাছ", "Fried rui or mackerel", "ভাজা রুই মাছ", "Any crisp mustard-fried fish works nicely.", "যেকোনো ভাজা মাছেও ভালো লাগে।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bangladeshi Classics",
+    "foodCategory": "Breakfast",
+    "difficulty": "Easy",
+    "prep_time": 10,
+    "cook_time": 12,
+    "servings": 2,
+    "spiceLevel": "Medium-Hot",
+    "macros": {
+      "calories": 470,
+      "protein": 25,
+      "carbs": 46,
+      "fats": 20
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Festive",
+      "High Protein",
+      "Gluten-Free"
+    ],
+    "ingredients": [
+      {
+        "name": "Cooked rice (soaked overnight)",
+        "name_en": "Rice",
+        "quantity": 2,
+        "unit_en": "cups",
+        "category": "staple",
+        "essential": true
+      },
+      {
+        "name": "Hilsa steaks",
+        "name_en": "Fish",
+        "quantity": 2,
+        "unit_en": "pieces",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Mustard oil",
+        "name_en": "Mustard Oil",
+        "quantity": 3,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Red onion & green chili",
+        "name_en": "Onion",
+        "quantity": 1,
+        "unit_en": "small",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Turmeric & salt",
+        "name_en": "Turmeric",
+        "quantity": 0.75,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Keep cooked rice covered in cool filtered water overnight in a clean bowl.",
+        "instruction_en": "Keep cooked rice covered in cool filtered water overnight in a clean bowl.",
+        "timerMinutes": 2
+      },
+      {
+        "step_number": 2,
+        "instruction": "Rub hilsa steaks with turmeric, red chili, and salt. Pan-fry in hot mustard oil 4 minutes each side until crisp and sizzling.",
+        "instruction_en": "Rub hilsa steaks with turmeric, red chili, and salt. Pan-fry in hot mustard oil 4 minutes each side until crisp and sizzling.",
+        "timerMinutes": 8
+      },
+      {
+        "step_number": 3,
+        "instruction": "Serve chilled panta rice with crispy hilsa, pan-fried red chilies, sliced onions, flaky salt, and a spoonful of warm fish-frying mustard oil.",
+        "instruction_en": "Serve chilled panta rice with crispy hilsa, pan-fried red chilies, sliced onions, flaky salt, and a spoonful of warm fish-frying mustard oil.",
+        "timerMinutes": 2
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Hilsa",
+        "substitute": "Fried rui or mackerel",
+        "reason": "Any crisp mustard-fried fish works nicely."
+      }
+    ]
   },
-
-  // 40. Beef Jali Kabab
   {
-    slug: "beef-jali-kabab",
-    title: bi("Biye Barir Beef Jali Kabab", "বিয়ে বাড়ির গরুর জালি কাবাব"),
-    description: bi(
-      "Tender spiced minced beef patties dipped in airy beaten egg net and shallow-fried until lacy, crisp, and aromatic with warm garam masala.",
-      "গরম মসলা মাখা গরুর কিমা ও পাউরুটির প্যাটি — ফেটানো ডিমের জালি দিয়ে মচমচে করে ভাজা বিয়ে বাড়ির জালি কাবাব।"
-    ),
-    imageQueries: ["spiced meat kebab patties", "fried beef cutlets herbs", "indian shami kebab plate"],
-    rejectTerms: ["pizza", "burger", "cake", "idli"],
-    cuisine: "Bangladeshi",
-    category: "Street Food & Snacks",
-    foodCategory: "Snack",
-    difficulty: "Medium",
-    prep_time: 20,
-    cook_time: 18,
-    servings: 4,
-    spiceLevel: bi("Medium-Hot", "মাঝারি-ঝাল"),
-    macros: { calories: 335, protein: 26, carbs: 11, fats: 21 },
-    tags: ["Desi", "Classic", "High Protein", "Festive"],
-    ingredients: [
-      ing("Minced beef", "গরুর মাংসের কিমা", "Beef", "গরুর মাংস", 500, "g", "গ্রাম", "protein", true),
-      ing("Eggs (beaten for lacy coat)", "ডিম", "Egg", "ডিম", 2, "large", "টি", "protein", true),
-      ing("Onion (finely diced)", "পেঁয়াজ কুচি", "Onion", "পেঁয়াজ", 1, "medium", "টি", "vegetable", true),
-      ing("Garlic & ginger paste", "আদা-রসুন বাটা", "Garlic", "রসুন", 1.5, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Roasted cumin & garam masala", "জিরা ও গরম মসলা", "Cumin", "জিরা", 1.5, "tsp", "চা চামচ", "seasoning", true),
+    "slug": "beef-jali-kabab",
+    "title": "Biye Barir Beef Jali Kabab",
+    "description": "Tender spiced minced beef patties dipped in airy beaten egg net and shallow-fried until lacy, crisp, and aromatic with warm garam masala.",
+    "imageQueries": [
+      "spiced meat kebab patties",
+      "fried beef cutlets herbs",
+      "indian shami kebab plate"
     ],
-    steps: [
-      st(1, "Mix minced beef thoroughly with soaked breadcrumbs, onion, ginger-garlic paste, chopped green chili, cumin, garam masala, and salt.", "কিমা, ভেজানো পাউরুটি, পেঁয়াজ, আদা-রসুন, কাঁচা মরিচ, জিরা, গরম মসলা ও লবণ ভালোভাবে মাখুন।", 8),
-      st(2, "Shape into 8 flat oval patties and chill 15 minutes to firm.", "৮টি চ্যাপ্টা কাবাব গড়ে ১৫ মিনিট ফ্রিজে রাখুন।", 5),
-      st(3, "Dip each patty in beaten egg and shallow-fry over medium heat, drizzling extra beaten egg threads across the top to form the lacy jali crust.", "ডিম ফেটিয়ে কাবাব চুবিয়ে ভাজুন এবং ওপর থেকে আঙুলে ডিম ছিটিয়ে জালি তৈরি করুন।", 10),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "cake",
+      "idli"
     ],
-    substitutions: [sub("Minced beef", "গরুর কিমা", "Minced chicken or mutton", "চিকেন বা খাসির কিমা", "Same lacy crust technique.", "চিকেন কিমাতেও দ্রুত তৈরি হয়।")],
+    "cuisine": "Bangladeshi",
+    "category": "Street Food & Snacks",
+    "foodCategory": "Snack",
+    "difficulty": "Medium",
+    "prep_time": 20,
+    "cook_time": 18,
+    "servings": 4,
+    "spiceLevel": "Medium-Hot",
+    "macros": {
+      "calories": 335,
+      "protein": 26,
+      "carbs": 11,
+      "fats": 21
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "High Protein",
+      "Festive"
+    ],
+    "ingredients": [
+      {
+        "name": "Minced beef",
+        "name_en": "Beef",
+        "quantity": 500,
+        "unit_en": "g",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Eggs (beaten for lacy coat)",
+        "name_en": "Egg",
+        "quantity": 2,
+        "unit_en": "large",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Onion (finely diced)",
+        "name_en": "Onion",
+        "quantity": 1,
+        "unit_en": "medium",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Garlic & ginger paste",
+        "name_en": "Garlic",
+        "quantity": 1.5,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Roasted cumin & garam masala",
+        "name_en": "Cumin",
+        "quantity": 1.5,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Mix minced beef thoroughly with soaked breadcrumbs, onion, ginger-garlic paste, chopped green chili, cumin, garam masala, and salt.",
+        "instruction_en": "Mix minced beef thoroughly with soaked breadcrumbs, onion, ginger-garlic paste, chopped green chili, cumin, garam masala, and salt.",
+        "timerMinutes": 8
+      },
+      {
+        "step_number": 2,
+        "instruction": "Shape into 8 flat oval patties and chill 15 minutes to firm.",
+        "instruction_en": "Shape into 8 flat oval patties and chill 15 minutes to firm.",
+        "timerMinutes": 5
+      },
+      {
+        "step_number": 3,
+        "instruction": "Dip each patty in beaten egg and shallow-fry over medium heat, drizzling extra beaten egg threads across the top to form the lacy jali crust.",
+        "instruction_en": "Dip each patty in beaten egg and shallow-fry over medium heat, drizzling extra beaten egg threads across the top to form the lacy jali crust.",
+        "timerMinutes": 10
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Minced beef",
+        "substitute": "Minced chicken or mutton",
+        "reason": "Same lacy crust technique."
+      }
+    ]
   },
-
-  // 41. Mughlai Paratha
   {
-    slug: "mughlai-paratha",
-    title: bi("Old Dhaka Egg Mughlai Paratha", "পুরান ঢাকার ডিম মোগলাই পরোটা"),
-    description: bi(
-      "Crisp, golden pan-fried flaky pastry parcel folded around a savory egg, red onion, green chili, cilantro, and black pepper custard filling.",
-      "পাতলা ময়দার পরোটার ভেতর ফেটানো ডিম, পেঁয়াজ, কাঁচা মরিচ ও ধনেপাতার পুর ভরে সোনালী করে ভাজা পুরান ঢাকার মোগলাই পরোটা।"
-    ),
-    imageQueries: ["stuffed paratha flatbread egg", "crispy pan fried paratha cut", "indian flaky paratha"],
-    rejectTerms: ["pizza", "burger", "cake", "idli"],
-    cuisine: "Bangladeshi",
-    category: "Street Food & Snacks",
-    foodCategory: "Snack",
-    difficulty: "Medium",
-    prep_time: 15,
-    cook_time: 12,
-    servings: 2,
-    spiceLevel: bi("Medium", "মাঝারি ঝাল"),
-    macros: { calories: 420, protein: 16, carbs: 42, fats: 21 },
-    tags: ["Desi", "Street Food", "Classic", "Comfort"],
-    ingredients: [
-      ing("All-purpose flour", "ময়দা", "Flour", "ময়দা", 1.5, "cups", "কাপ", "staple", true),
-      ing("Eggs", "ডিম", "Egg", "ডিম", 3, "large", "টি", "protein", true),
-      ing("Onion (finely chopped)", "পেঁয়াজ কুচি", "Onion", "পেঁয়াজ", 1, "medium", "টি", "vegetable", true),
-      ing("Green chilies & coriander", "কাঁচা মরিচ ও ধনেপাতা", "Chili", "মরিচ", 3, "pieces", "টি", "seasoning", true),
-      ing("Oil or ghee", "তেল বা ঘি", "Ghee", "ঘি", 3, "tbsp", "টেবিল চামচ", "seasoning", true),
+    "slug": "mughlai-paratha",
+    "title": "Old Dhaka Egg Mughlai Paratha",
+    "description": "Crisp, golden pan-fried flaky pastry parcel folded around a savory egg, red onion, green chili, cilantro, and black pepper custard filling.",
+    "imageQueries": [
+      "stuffed paratha flatbread egg",
+      "crispy pan fried paratha cut",
+      "indian flaky paratha"
     ],
-    steps: [
-      st(1, "Knead flour with salt, 1 tbsp oil, and water into a soft elastic dough. Rest 15 minutes.", "ময়দা, লবণ, তেল ও পানি দিয়ে নরম ডো মেখে ১৫ মিনিট রাখুন।", 15),
-      st(2, "Whisk eggs with diced onion, chopped green chilies, coriander, salt, and black pepper.", "ডিম, পেঁয়াজ, কাঁচা মরিচ, ধনেপাতা, লবণ ও গোলমরিচ ভালোভাবে ফেটিয়ে নিন।", 3),
-      st(3, "Roll dough very thin into a rectangle, spoon egg mix in the center, fold all four sides into a sealed square parcel.", "পাতলা রুটি বেলে মাঝে ডিমের মিশ্রণ দিয়ে চারপাশ ভাঁজ করে চৌকো পার্সেল বানান।", 4),
-      st(4, "Pan-fry on medium-low oil until deeply golden, crisp outside, and fully cooked inside. Slice diagonally.", "মাঝারি-কম আঁচে দুই পাশ মচমচে সোনালী করে ভেজে কোনাকুনি কেটে পরিবেশন করুন।", 8),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "cake",
+      "idli"
     ],
-    substitutions: [sub("Egg filling", "ডিমের পুর", "Add spiced minced chicken", "মসলাদার চিকেন কিমা", "Turns into hearty Chicken Mughlai.", "চিকেন কিমায় আরও সমৃদ্ধ হয়।")],
+    "cuisine": "Bangladeshi",
+    "category": "Street Food & Snacks",
+    "foodCategory": "Snack",
+    "difficulty": "Medium",
+    "prep_time": 15,
+    "cook_time": 12,
+    "servings": 2,
+    "spiceLevel": "Medium",
+    "macros": {
+      "calories": 420,
+      "protein": 16,
+      "carbs": 42,
+      "fats": 21
+    },
+    "tags": [
+      "Desi",
+      "Street Food",
+      "Classic",
+      "Comfort"
+    ],
+    "ingredients": [
+      {
+        "name": "All-purpose flour",
+        "name_en": "Flour",
+        "quantity": 1.5,
+        "unit_en": "cups",
+        "category": "staple",
+        "essential": true
+      },
+      {
+        "name": "Eggs",
+        "name_en": "Egg",
+        "quantity": 3,
+        "unit_en": "large",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Onion (finely chopped)",
+        "name_en": "Onion",
+        "quantity": 1,
+        "unit_en": "medium",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Green chilies & coriander",
+        "name_en": "Chili",
+        "quantity": 3,
+        "unit_en": "pieces",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Oil or ghee",
+        "name_en": "Ghee",
+        "quantity": 3,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Knead flour with salt, 1 tbsp oil, and water into a soft elastic dough. Rest 15 minutes.",
+        "instruction_en": "Knead flour with salt, 1 tbsp oil, and water into a soft elastic dough. Rest 15 minutes.",
+        "timerMinutes": 15
+      },
+      {
+        "step_number": 2,
+        "instruction": "Whisk eggs with diced onion, chopped green chilies, coriander, salt, and black pepper.",
+        "instruction_en": "Whisk eggs with diced onion, chopped green chilies, coriander, salt, and black pepper.",
+        "timerMinutes": 3
+      },
+      {
+        "step_number": 3,
+        "instruction": "Roll dough very thin into a rectangle, spoon egg mix in the center, fold all four sides into a sealed square parcel.",
+        "instruction_en": "Roll dough very thin into a rectangle, spoon egg mix in the center, fold all four sides into a sealed square parcel.",
+        "timerMinutes": 4
+      },
+      {
+        "step_number": 4,
+        "instruction": "Pan-fry on medium-low oil until deeply golden, crisp outside, and fully cooked inside. Slice diagonally.",
+        "instruction_en": "Pan-fry on medium-low oil until deeply golden, crisp outside, and fully cooked inside. Slice diagonally.",
+        "timerMinutes": 8
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Egg filling",
+        "substitute": "Add spiced minced chicken",
+        "reason": "Turns into hearty Chicken Mughlai."
+      }
+    ]
   },
-
-  // 42. Bhapa Pitha
   {
-    slug: "bhapa-pitha",
-    title: bi("Winter Bhapa Pitha (Steamed Rice & Jaggery Cake)", "শীতের ভাপা পিঠা"),
-    description: bi(
-      "Warm, cloud-soft steamed winter rice cake layered with melted date palm jaggery and freshly grated coconut.",
-      "চালের গুঁড়া, গলানো খেজুরের গুড় ও কোড়ানো নারকেল দিয়ে ভাপে তৈরি শীতের সকালের নরম ও সুগন্ধি ভাপা পিঠা।"
-    ),
-    imageQueries: ["steamed coconut rice cake", "white steamed cake dessert", "traditional rice cake coconut"],
-    rejectTerms: ["pizza", "burger", "meat", "curry"],
-    cuisine: "Bangladeshi",
-    category: "Bangladeshi Sweets & Pitha",
-    foodCategory: "Breakfast",
-    difficulty: "Easy",
-    prep_time: 15,
-    cook_time: 15,
-    servings: 4,
-    spiceLevel: bi("Sweet", "মিষ্টি"),
-    macros: { calories: 250, protein: 3, carbs: 49, fats: 5 },
-    tags: ["Desi", "Classic", "Dessert", "Vegetarian", "Gluten-Free"],
-    ingredients: [
-      ing("Fine rice flour", "চালের গুঁড়া", "Flour", "ময়দা", 2, "cups", "কাপ", "staple", true),
-      ing("Date palm jaggery (grated)", "খেজুরের গুড়", "Sugar", "চিনি", 0.5, "cup", "কাপ", "seasoning", true),
-      ing("Fresh grated coconut", "কোড়ানো নারকেল", "Coconut", "নারকেল", 0.75, "cup", "কাপ", "vegetable", true),
-      ing("Pinch of salt", "লবণ", "Salt", "লবণ", 0.25, "tsp", "চা চামচ", "seasoning", true),
+    "slug": "bhapa-pitha",
+    "title": "Winter Bhapa Pitha (Steamed Rice & Jaggery Cake)",
+    "description": "Warm, cloud-soft steamed winter rice cake layered with melted date palm jaggery and freshly grated coconut.",
+    "imageQueries": [
+      "steamed coconut rice cake",
+      "white steamed cake dessert",
+      "traditional rice cake coconut"
     ],
-    steps: [
-      st(1, "Moisten rice flour gently with salted water until it holds when squeezed yet crumbles softly; sieve through a coarse strainer.", "চালের গুঁড়ায় সামান্য লবণ পানি ছিটিয়ে ঝুরঝুরে করে চেলে নিন।", 8),
-      st(2, "Layer half the flour in a small bowl, add grated jaggery and coconut, then top lightly with remaining flour.", "ছোট বাটিতে চালের গুঁড়া, গুড় ও নারকেল স্তর করে সাজিয়ে ওপর থেকে ঢেকে দিন।", 3),
-      st(3, "Invert wrapped in damp muslin over boiling water steamer and steam 4–5 minutes until tender and fragrant.", "ভেজা সুতি কাপড়ে মুড়িয়ে ভাপে ৪–৫ মিনিট রান্না করে গরম গরম পরিবেশন করুন।", 5),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "meat",
+      "curry"
     ],
-    substitutions: [sub("Date jaggery", "খেজুরের গুড়", "Brown sugar", "ব্রাউন সুগার", "Offers warm molasses sweetness.", "নরম ক্যারামেল স্বাদ দেয়।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bangladeshi Sweets & Pitha",
+    "foodCategory": "Breakfast",
+    "difficulty": "Easy",
+    "prep_time": 15,
+    "cook_time": 15,
+    "servings": 4,
+    "spiceLevel": "Sweet",
+    "macros": {
+      "calories": 250,
+      "protein": 3,
+      "carbs": 49,
+      "fats": 5
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Dessert",
+      "Vegetarian",
+      "Gluten-Free"
+    ],
+    "ingredients": [
+      {
+        "name": "Fine rice flour",
+        "name_en": "Flour",
+        "quantity": 2,
+        "unit_en": "cups",
+        "category": "staple",
+        "essential": true
+      },
+      {
+        "name": "Date palm jaggery (grated)",
+        "name_en": "Sugar",
+        "quantity": 0.5,
+        "unit_en": "cup",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Fresh grated coconut",
+        "name_en": "Coconut",
+        "quantity": 0.75,
+        "unit_en": "cup",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Pinch of salt",
+        "name_en": "Salt",
+        "quantity": 0.25,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Moisten rice flour gently with salted water until it holds when squeezed yet crumbles softly; sieve through a coarse strainer.",
+        "instruction_en": "Moisten rice flour gently with salted water until it holds when squeezed yet crumbles softly; sieve through a coarse strainer.",
+        "timerMinutes": 8
+      },
+      {
+        "step_number": 2,
+        "instruction": "Layer half the flour in a small bowl, add grated jaggery and coconut, then top lightly with remaining flour.",
+        "instruction_en": "Layer half the flour in a small bowl, add grated jaggery and coconut, then top lightly with remaining flour.",
+        "timerMinutes": 3
+      },
+      {
+        "step_number": 3,
+        "instruction": "Invert wrapped in damp muslin over boiling water steamer and steam 4–5 minutes until tender and fragrant.",
+        "instruction_en": "Invert wrapped in damp muslin over boiling water steamer and steam 4–5 minutes until tender and fragrant.",
+        "timerMinutes": 5
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Date jaggery",
+        "substitute": "Brown sugar",
+        "reason": "Offers warm molasses sweetness."
+      }
+    ]
   },
-
-  // 43. Shahi Firni
   {
-    slug: "shahi-firni",
-    title: bi("Shahi Firni (Saffron Ground-Rice Custard)", "শাহী জাফরানি ফিরনি"),
-    description: bi(
-      "Silky Eid classic crafted from coarsely ground Chinigura rice cooked in saffron-infused full-cream milk, scented with rose water and topped with pistachios.",
-      "আধভাঙা চিনিগুঁড়া চাল, জাফরান দুধ, গোলাপ জল ও পেস্তা বাদামে তৈরি ঈদ ও উৎসবের ঐতিহ্যবাহী শাহী ফিরনি।"
-    ),
-    imageQueries: ["saffron rice custard pistachio", "indian firni dessert bowl", "creamy pudding nuts"],
-    rejectTerms: ["pizza", "burger", "meat", "curry"],
-    cuisine: "Bangladeshi",
-    category: "Bangladeshi Sweets & Pitha",
-    foodCategory: "Dessert",
-    difficulty: "Easy",
-    prep_time: 10,
-    cook_time: 25,
-    servings: 5,
-    spiceLevel: bi("Sweet", "মিষ্টি"),
-    macros: { calories: 270, protein: 7, carbs: 39, fats: 9 },
-    tags: ["Desi", "Classic", "Dessert", "Festive", "Vegetarian", "Gluten-Free"],
-    ingredients: [
-      ing("Full-cream milk", "ফুল ক্রিম দুধ", "Milk", "দুধ", 1, "liter", "লিটার", "dairy", true),
-      ing("Coarsely ground rice", "আধভাঙা চিনিগুঁড়া চাল", "Rice", "চাল", 0.33, "cup", "কাপ", "staple", true),
-      ing("Sugar", "চিনি", "Sugar", "চিনি", 0.6, "cup", "কাপ", "seasoning", true),
-      ing("Cardamom & saffron", "এলাচ ও জাফরান", "Cardamom", "এলাচ", 3, "pods", "টি", "seasoning", true),
+    "slug": "shahi-firni",
+    "title": "Shahi Firni (Saffron Ground-Rice Custard)",
+    "description": "Silky Eid classic crafted from coarsely ground Chinigura rice cooked in saffron-infused full-cream milk, scented with rose water and topped with pistachios.",
+    "imageQueries": [
+      "saffron rice custard pistachio",
+      "indian firni dessert bowl",
+      "creamy pudding nuts"
     ],
-    steps: [
-      st(1, "Soak Chinigura rice 20 minutes, drain, and pulse coarsely into tiny semolina-like granules.", "চিনিগুঁড়া চাল ভিজিয়ে আধভাঙা করে নিন।", 5),
-      st(2, "Boil milk with cardamom and saffron; whisk in ground rice slowly so no lumps form.", "দুধে এলাচ ও জাফরান দিয়ে ফুটিয়ে আধভাঙা চাল ধীরে ধীরে নেড়ে দিন।", 10),
-      st(3, "Simmer gently 12 minutes until glossy and thick, sweeten with sugar, add a few drops rose water, and chill in earthen bowls.", "১২ মিনিট ঘন করে চিনি ও গোলাপ জল মিশিয়ে ঠান্ডা করে বাদাম কুচি ছড়িয়ে পরিবেশন করুন।", 12),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "meat",
+      "curry"
     ],
-    substitutions: [sub("Rose water", "গোলাপ জল", "Kewra water", "কেওড়া জল", "Classic Bangladeshi wedding perfume.", "চমৎকার শাহী সুবাস আসে।")],
+    "cuisine": "Bangladeshi",
+    "category": "Bangladeshi Sweets & Pitha",
+    "foodCategory": "Dessert",
+    "difficulty": "Easy",
+    "prep_time": 10,
+    "cook_time": 25,
+    "servings": 5,
+    "spiceLevel": "Sweet",
+    "macros": {
+      "calories": 270,
+      "protein": 7,
+      "carbs": 39,
+      "fats": 9
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Dessert",
+      "Festive",
+      "Vegetarian",
+      "Gluten-Free"
+    ],
+    "ingredients": [
+      {
+        "name": "Full-cream milk",
+        "name_en": "Milk",
+        "quantity": 1,
+        "unit_en": "liter",
+        "category": "dairy",
+        "essential": true
+      },
+      {
+        "name": "Coarsely ground rice",
+        "name_en": "Rice",
+        "quantity": 0.33,
+        "unit_en": "cup",
+        "category": "staple",
+        "essential": true
+      },
+      {
+        "name": "Sugar",
+        "name_en": "Sugar",
+        "quantity": 0.6,
+        "unit_en": "cup",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Cardamom & saffron",
+        "name_en": "Cardamom",
+        "quantity": 3,
+        "unit_en": "pods",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Soak Chinigura rice 20 minutes, drain, and pulse coarsely into tiny semolina-like granules.",
+        "instruction_en": "Soak Chinigura rice 20 minutes, drain, and pulse coarsely into tiny semolina-like granules.",
+        "timerMinutes": 5
+      },
+      {
+        "step_number": 2,
+        "instruction": "Boil milk with cardamom and saffron; whisk in ground rice slowly so no lumps form.",
+        "instruction_en": "Boil milk with cardamom and saffron; whisk in ground rice slowly so no lumps form.",
+        "timerMinutes": 10
+      },
+      {
+        "step_number": 3,
+        "instruction": "Simmer gently 12 minutes until glossy and thick, sweeten with sugar, add a few drops rose water, and chill in earthen bowls.",
+        "instruction_en": "Simmer gently 12 minutes until glossy and thick, sweeten with sugar, add a few drops rose water, and chill in earthen bowls.",
+        "timerMinutes": 12
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Rose water",
+        "substitute": "Kewra water",
+        "reason": "Classic Bangladeshi wedding perfume."
+      }
+    ]
   },
-
-  // 44. Chana Masala
   {
-    slug: "chana-masala",
-    title: bi("Punjabi Chana Masala (Spiced Chickpeas)", "মসলাদার চানা মাসালা"),
-    description: bi(
-      "Protein-packed chickpeas simmered in a bold, tangy onion-tomato-ginger gravy brightened with roasted cumin, coriander, and fresh lime.",
-      "পেঁয়াজ, টমেটো, আদা ও ভাজা জিরার ঘন টক-ঝাল গ্রেভিতে রান্না করা উচ্চ প্রোটিনসমৃদ্ধ চানা মাসালা।"
-    ),
-    imageQueries: ["chana masala chickpea curry bowl", "indian chickpea stew rice", "spicy chole masala"],
-    rejectTerms: ["pizza", "burger", "cake", "idli"],
-    cuisine: "Indian",
-    category: "South Asian Curries",
-    foodCategory: "Lunch",
-    difficulty: "Easy",
-    prep_time: 10,
-    cook_time: 22,
-    servings: 4,
-    spiceLevel: bi("Medium", "মাঝারি ঝাল"),
-    macros: { calories: 310, protein: 13, carbs: 46, fats: 9 },
-    tags: ["Desi", "Classic", "Comfort", "One-Pot", "Vegetarian", "Gluten-Free"],
-    ingredients: [
-      ing("Cooked chickpeas", "সিদ্ধ ছোলা", "Chickpeas", "ছোলা", 2.5, "cups", "কাপ", "protein", true),
-      ing("Onions (finely chopped)", "পেঁয়াজ কুচি", "Onion", "পেঁয়াজ", 1, "large", "টি", "vegetable", true),
-      ing("Ripe tomatoes (pureed)", "টমেটো বাটা", "Tomato", "টমেটো", 2, "medium", "টি", "vegetable", true),
-      ing("Garlic & ginger paste", "রসুন ও আদা বাটা", "Garlic", "রসুন", 1.5, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Cumin & chili powder", "জিরা ও মরিচ গুঁড়া", "Cumin", "জিরা", 1.5, "tsp", "চা চামচ", "seasoning", true),
-      ing("Lemon juice", "লেবুর রস", "Lemon", "লেবু", 1, "tbsp", "টেবিল চামচ", "seasoning", true),
+    "slug": "chana-masala",
+    "title": "Punjabi Chana Masala (Spiced Chickpeas)",
+    "description": "Protein-packed chickpeas simmered in a bold, tangy onion-tomato-ginger gravy brightened with roasted cumin, coriander, and fresh lime.",
+    "imageQueries": [
+      "chana masala chickpea curry bowl",
+      "indian chickpea stew rice",
+      "spicy chole masala"
     ],
-    steps: [
-      st(1, "Temper cumin seeds in warm oil; sauté diced onions until deeply golden brown.", "তেলে জিরা ফোড়ন দিয়ে পেঁয়াজ গাঢ় সোনালী করে ভাজুন।", 6),
-      st(2, "Add ginger-garlic paste, tomato puree, turmeric, chili, and coriander; cook until oil separates.", "আদা-রসুন, টমেটো ও গুঁড়া মসলা তেল ছাড়া পর্যন্ত কষান।", 6),
-      st(3, "Stir in chickpeas and ¾ cup water. Simmer 12 minutes, mashing a few peas to thicken naturally, then finish with lime juice.", "ছোলা ও পানি দিয়ে ১২ মিনিট ফুটিয়ে শেষে লেবুর রস ছড়িয়ে নামান।", 12),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "cake",
+      "idli"
     ],
-    substitutions: [sub("Canned chickpeas", "ক্যানড ছোলা", "Overnight soaked dried chola", "ভিজানো দেশি ছোলা", "Even richer traditional bite.", "দেশি ছোলায়ও দারুণ হয়।")],
+    "cuisine": "Indian",
+    "category": "South Asian Curries",
+    "foodCategory": "Lunch",
+    "difficulty": "Easy",
+    "prep_time": 10,
+    "cook_time": 22,
+    "servings": 4,
+    "spiceLevel": "Medium",
+    "macros": {
+      "calories": 310,
+      "protein": 13,
+      "carbs": 46,
+      "fats": 9
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Comfort",
+      "One-Pot",
+      "Vegetarian",
+      "Gluten-Free"
+    ],
+    "ingredients": [
+      {
+        "name": "Cooked chickpeas",
+        "name_en": "Chickpeas",
+        "quantity": 2.5,
+        "unit_en": "cups",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Onions (finely chopped)",
+        "name_en": "Onion",
+        "quantity": 1,
+        "unit_en": "large",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Ripe tomatoes (pureed)",
+        "name_en": "Tomato",
+        "quantity": 2,
+        "unit_en": "medium",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Garlic & ginger paste",
+        "name_en": "Garlic",
+        "quantity": 1.5,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Cumin & chili powder",
+        "name_en": "Cumin",
+        "quantity": 1.5,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Lemon juice",
+        "name_en": "Lemon",
+        "quantity": 1,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Temper cumin seeds in warm oil; sauté diced onions until deeply golden brown.",
+        "instruction_en": "Temper cumin seeds in warm oil; sauté diced onions until deeply golden brown.",
+        "timerMinutes": 6
+      },
+      {
+        "step_number": 2,
+        "instruction": "Add ginger-garlic paste, tomato puree, turmeric, chili, and coriander; cook until oil separates.",
+        "instruction_en": "Add ginger-garlic paste, tomato puree, turmeric, chili, and coriander; cook until oil separates.",
+        "timerMinutes": 6
+      },
+      {
+        "step_number": 3,
+        "instruction": "Stir in chickpeas and ¾ cup water. Simmer 12 minutes, mashing a few peas to thicken naturally, then finish with lime juice.",
+        "instruction_en": "Stir in chickpeas and ¾ cup water. Simmer 12 minutes, mashing a few peas to thicken naturally, then finish with lime juice.",
+        "timerMinutes": 12
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Canned chickpeas",
+        "substitute": "Overnight soaked dried chola",
+        "reason": "Even richer traditional bite."
+      }
+    ]
   },
-
-  // 45. Aloo Gobi Masala
   {
-    slug: "aloo-gobi-masala",
-    title: bi("Spiced Aloo Gobi Masala", "মসলাদার আলু ফুলকপি ভুনা"),
-    description: bi(
-      "Golden roasted cauliflower florets and tender potato cubes tumbled with caramelized onions, turmeric, roasted cumin, tomato, and fresh cilantro.",
-      "সোনালী ভাজা ফুলকপি ও আলু — পেঁয়াজ, টমেটো, হলুদ ও ভাজা জিরার সুগন্ধে রান্না করা দারুণ আলু ফুলকপি ভুনা।"
-    ),
-    imageQueries: ["aloo gobi cauliflower potato curry", "roasted cauliflower spiced skillet", "indian cauliflower curry"],
-    rejectTerms: ["pizza", "burger", "cake", "idli"],
-    cuisine: "Indian",
-    category: "South Asian Curries",
-    foodCategory: "Lunch",
-    difficulty: "Easy",
-    prep_time: 12,
-    cook_time: 20,
-    servings: 4,
-    spiceLevel: bi("Medium", "মাঝারি ঝাল"),
-    macros: { calories: 225, protein: 6, carbs: 32, fats: 9 },
-    tags: ["Desi", "Classic", "Comfort", "One-Pot", "Vegetarian", "Gluten-Free"],
-    ingredients: [
-      ing("Cauliflower florets", "ফুলকপি", "Cauliflower", "ফুলকপি", 400, "g", "গ্রাম", "vegetable", true),
-      ing("Potatoes (cubed)", "আলু", "Potato", "আলু", 2, "medium", "টি", "vegetable", true),
-      ing("Onion (diced)", "পেঁয়াজ কুচি", "Onion", "পেঁয়াজ", 1, "large", "টি", "vegetable", true),
-      ing("Tomato (chopped)", "টমেটো", "Tomato", "টমেটো", 1, "medium", "টি", "vegetable", true),
-      ing("Ginger, cumin & turmeric", "আদা, জিরা ও হলুদ", "Cumin", "জিরা", 1.5, "tsp", "চা চামচ", "seasoning", true),
+    "slug": "aloo-gobi-masala",
+    "title": "Spiced Aloo Gobi Masala",
+    "description": "Golden roasted cauliflower florets and tender potato cubes tumbled with caramelized onions, turmeric, roasted cumin, tomato, and fresh cilantro.",
+    "imageQueries": [
+      "aloo gobi cauliflower potato curry",
+      "roasted cauliflower spiced skillet",
+      "indian cauliflower curry"
     ],
-    steps: [
-      st(1, "Pan-roast cauliflower florets and potato cubes in warm oil until lightly browned on edges. Set aside.", "ফুলকপি ও আলু তেলে হালকা সোনালী করে ভেজে তুলে রাখুন।", 7),
-      st(2, "Temper cumin seeds, sauté onion, ginger, tomato, turmeric, chili, and salt until aromatic.", "জিরা ফোড়ন দিয়ে পেঁয়াজ, আদা, টমেটো ও গুঁড়া মসলা কষিয়ে নিন।", 6),
-      st(3, "Return veggies, toss well, cover and steam gently 8 minutes until fork-tender. Garnish with fresh coriander.", "ফুলকপি ও আলু মিশিয়ে ঢেকে ৮ মিনিট রান্না করে ধনেপাতা ছড়িয়ে পরিবেশন করুন।", 8),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "cake",
+      "idli"
     ],
-    substitutions: [sub("Cauliflower", "ফুলকপি", "Broccoli florets", "ব্রকলি", "Bright green weeknight variation.", "দ্রুত ও পুষ্টিকর বিকল্প।")],
+    "cuisine": "Indian",
+    "category": "South Asian Curries",
+    "foodCategory": "Lunch",
+    "difficulty": "Easy",
+    "prep_time": 12,
+    "cook_time": 20,
+    "servings": 4,
+    "spiceLevel": "Medium",
+    "macros": {
+      "calories": 225,
+      "protein": 6,
+      "carbs": 32,
+      "fats": 9
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Comfort",
+      "One-Pot",
+      "Vegetarian",
+      "Gluten-Free"
+    ],
+    "ingredients": [
+      {
+        "name": "Cauliflower florets",
+        "name_en": "Cauliflower",
+        "quantity": 400,
+        "unit_en": "g",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Potatoes (cubed)",
+        "name_en": "Potato",
+        "quantity": 2,
+        "unit_en": "medium",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Onion (diced)",
+        "name_en": "Onion",
+        "quantity": 1,
+        "unit_en": "large",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Tomato (chopped)",
+        "name_en": "Tomato",
+        "quantity": 1,
+        "unit_en": "medium",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Ginger, cumin & turmeric",
+        "name_en": "Cumin",
+        "quantity": 1.5,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Pan-roast cauliflower florets and potato cubes in warm oil until lightly browned on edges. Set aside.",
+        "instruction_en": "Pan-roast cauliflower florets and potato cubes in warm oil until lightly browned on edges. Set aside.",
+        "timerMinutes": 7
+      },
+      {
+        "step_number": 2,
+        "instruction": "Temper cumin seeds, sauté onion, ginger, tomato, turmeric, chili, and salt until aromatic.",
+        "instruction_en": "Temper cumin seeds, sauté onion, ginger, tomato, turmeric, chili, and salt until aromatic.",
+        "timerMinutes": 6
+      },
+      {
+        "step_number": 3,
+        "instruction": "Return veggies, toss well, cover and steam gently 8 minutes until fork-tender. Garnish with fresh coriander.",
+        "instruction_en": "Return veggies, toss well, cover and steam gently 8 minutes until fork-tender. Garnish with fresh coriander.",
+        "timerMinutes": 8
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Cauliflower",
+        "substitute": "Broccoli florets",
+        "reason": "Bright green weeknight variation."
+      }
+    ]
   },
-
-  // 46. Chicken Tikka Masala
   {
-    slug: "chicken-tikka-masala",
-    title: bi("Smoky Chicken Tikka Masala", "স্মোকি চিকেন টিক্কা মাসালা"),
-    description: bi(
-      "Char-grilled yogurt-spiced chicken bites simmered in a bold, creamy spiced tomato-onion sauce finished with roasted cumin and fresh herbs.",
-      "দই-মসলায় মেরিনেট করে গ্রিল করা চিকেন — টমেটো, পেঁয়াজ ও জিরার ঘন ক্রিমি সসে তৈরি চিকেন টিক্কা মাসালা।"
-    ),
-    imageQueries: ["chicken tikka masala bowl", "grilled chicken orange curry", "indian chicken masala naan"],
-    rejectTerms: ["pizza", "burger", "cake", "idli"],
-    cuisine: "Indian",
-    category: "South Asian Curries",
-    foodCategory: "Dinner",
-    difficulty: "Medium",
-    prep_time: 20,
-    cook_time: 25,
-    servings: 4,
-    spiceLevel: bi("Medium", "মাঝারি ঝাল"),
-    macros: { calories: 440, protein: 35, carbs: 17, fats: 25 },
-    tags: ["Desi", "Classic", "Comfort", "High Protein", "Gluten-Free"],
-    ingredients: [
-      ing("Chicken breast or thighs", "মুরগির মাংস", "Chicken", "চিকেন", 600, "g", "গ্রাম", "protein", true),
-      ing("Plain yogurt", "টক দই", "Yogurt", "টক দই", 0.5, "cup", "কাপ", "dairy", true),
-      ing("Tomatoes (crushed)", "টমেটো", "Tomato", "টমেটো", 3, "medium", "টি", "vegetable", true),
-      ing("Onion (finely diced)", "পেঁয়াজ কুচি", "Onion", "পেঁয়াজ", 1, "large", "টি", "vegetable", true),
-      ing("Garlic & ginger paste", "রসুন ও আদা বাটা", "Garlic", "রসুন", 2, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Cumin & chili powder", "জিরা ও মরিচ গুঁড়া", "Cumin", "জিরা", 2, "tsp", "চা চামচ", "seasoning", true),
+    "slug": "chicken-tikka-masala",
+    "title": "Smoky Chicken Tikka Masala",
+    "description": "Char-grilled yogurt-spiced chicken bites simmered in a bold, creamy spiced tomato-onion sauce finished with roasted cumin and fresh herbs.",
+    "imageQueries": [
+      "chicken tikka masala bowl",
+      "grilled chicken orange curry",
+      "indian chicken masala naan"
     ],
-    steps: [
-      st(1, "Coat chicken cubes in yogurt, half the spices, and salt. Pan-sear over high heat until smoky charred spots appear.", "দই ও মসলায় মাখানো চিকেন উচ্চ আঁচে পোড়া-পোড়া করে ভেজে নিন।", 8),
-      st(2, "Sauté onion, ginger-garlic paste, crushed tomatoes, cumin, and chili until rich and velvety.", "পেঁয়াজ, আদা-রসুন, টমেটো ও গুঁড়া মসলা ঘন করে কষিয়ে নিন।", 10),
-      st(3, "Stir in chicken, a splash of cream, and simmer 8 minutes before topping with fresh coriander.", "চিকেন ও সামান্য ক্রিম মিশিয়ে ৮ মিনিট রান্না করে ধনেপাতা ছড়িয়ে নামান।", 8),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "cake",
+      "idli"
     ],
-    substitutions: [sub("Chicken", "মুরগির মাংস", "Paneer cubes", "পনির", "Turns it into classic Paneer Tikka Masala.", "নিরামিষাশীদের সেরা বিকল্প।")],
+    "cuisine": "Indian",
+    "category": "South Asian Curries",
+    "foodCategory": "Dinner",
+    "difficulty": "Medium",
+    "prep_time": 20,
+    "cook_time": 25,
+    "servings": 4,
+    "spiceLevel": "Medium",
+    "macros": {
+      "calories": 440,
+      "protein": 35,
+      "carbs": 17,
+      "fats": 25
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "Comfort",
+      "High Protein",
+      "Gluten-Free"
+    ],
+    "ingredients": [
+      {
+        "name": "Chicken breast or thighs",
+        "name_en": "Chicken",
+        "quantity": 600,
+        "unit_en": "g",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Plain yogurt",
+        "name_en": "Yogurt",
+        "quantity": 0.5,
+        "unit_en": "cup",
+        "category": "dairy",
+        "essential": true
+      },
+      {
+        "name": "Tomatoes (crushed)",
+        "name_en": "Tomato",
+        "quantity": 3,
+        "unit_en": "medium",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Onion (finely diced)",
+        "name_en": "Onion",
+        "quantity": 1,
+        "unit_en": "large",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Garlic & ginger paste",
+        "name_en": "Garlic",
+        "quantity": 2,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Cumin & chili powder",
+        "name_en": "Cumin",
+        "quantity": 2,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Coat chicken cubes in yogurt, half the spices, and salt. Pan-sear over high heat until smoky charred spots appear.",
+        "instruction_en": "Coat chicken cubes in yogurt, half the spices, and salt. Pan-sear over high heat until smoky charred spots appear.",
+        "timerMinutes": 8
+      },
+      {
+        "step_number": 2,
+        "instruction": "Sauté onion, ginger-garlic paste, crushed tomatoes, cumin, and chili until rich and velvety.",
+        "instruction_en": "Sauté onion, ginger-garlic paste, crushed tomatoes, cumin, and chili until rich and velvety.",
+        "timerMinutes": 10
+      },
+      {
+        "step_number": 3,
+        "instruction": "Stir in chicken, a splash of cream, and simmer 8 minutes before topping with fresh coriander.",
+        "instruction_en": "Stir in chicken, a splash of cream, and simmer 8 minutes before topping with fresh coriander.",
+        "timerMinutes": 8
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Chicken",
+        "substitute": "Paneer cubes",
+        "reason": "Turns it into classic Paneer Tikka Masala."
+      }
+    ]
   },
-
-  // 47. Paneer Tikka Masala
   {
-    slug: "paneer-tikka-masala",
-    title: bi("Charred Paneer Tikka Masala", "পোড়া-মসলা পনির টিক্কা মাসালা"),
-    description: bi(
-      "Golden spiced cottage cheese cubes and crisp bell peppers tossed in a rich, aromatic tomato-cumin masala sauce.",
-      "সোনালী ভাজা পনির ও ক্যাপসিকাম — টমেটো, জিরা ও গরম মসলার ঘন সুস্বাদু গ্রেভিতে তৈরি পনির টিক্কা মাসালা।"
-    ),
-    imageQueries: ["paneer tikka masala bowl", "indian cottage cheese curry", "paneer butter masala"],
-    rejectTerms: ["pizza", "burger", "cake", "idli"],
-    cuisine: "Indian",
-    category: "South Asian Curries",
-    foodCategory: "Dinner",
-    difficulty: "Easy",
-    prep_time: 15,
-    cook_time: 18,
-    servings: 3,
-    spiceLevel: bi("Medium", "মাঝারি ঝাল"),
-    macros: { calories: 380, protein: 21, carbs: 16, fats: 25 },
-    tags: ["Desi", "Classic", "High Protein", "Vegetarian", "Gluten-Free", "One-Pot"],
-    ingredients: [
-      ing("Paneer (cubed)", "পনির", "Paneer", "পনির", 300, "g", "গ্রাম", "protein", true),
-      ing("Ripe tomatoes (pureed)", "টমেটো বাটা", "Tomato", "টমেটো", 3, "medium", "টি", "vegetable", true),
-      ing("Onion (diced)", "পেঁয়াজ কুচি", "Onion", "পেঁয়াজ", 1, "large", "টি", "vegetable", true),
-      ing("Garlic & ginger paste", "রসুন ও আদা বাটা", "Garlic", "রসুন", 1.5, "tbsp", "টেবিল চামচ", "seasoning", true),
-      ing("Ghee & cumin", "ঘি ও জিরা", "Ghee", "ঘি", 2, "tbsp", "টেবিল চামচ", "seasoning", true),
+    "slug": "paneer-tikka-masala",
+    "title": "Charred Paneer Tikka Masala",
+    "description": "Golden spiced cottage cheese cubes and crisp bell peppers tossed in a rich, aromatic tomato-cumin masala sauce.",
+    "imageQueries": [
+      "paneer tikka masala bowl",
+      "indian cottage cheese curry",
+      "paneer butter masala"
     ],
-    steps: [
-      st(1, "Toss paneer cubes with turmeric, chili, and salt. Pan-sear lightly in ghee until crisp golden edges appear.", "পনিরে মসলা মেখে ঘিয়ে হালকা সোনালী করে ভেজে নিন।", 4),
-      st(2, "Sauté onion, ginger-garlic paste, tomato puree, cumin, and garam masala until oil surfaces.", "পেঁয়াজ, আদা-রসুন, টমেটো ও মসলা তেল ছাড়া পর্যন্ত কষান।", 8),
-      st(3, "Fold in paneer cubes and a splash of cream; simmer gently 5 minutes and serve hot.", "পনির ও সামান্য ক্রিম দিয়ে ৫ মিনিট ফুটিয়ে পরিবেশন করুন।", 5),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "cake",
+      "idli"
     ],
-    substitutions: [sub("Paneer", "পনির", "Extra-firm tofu", "শক্ত টোফু", "Same texture, vegan-friendly.", "নিরামিষ ও দুগ্ধমুক্ত।")],
+    "cuisine": "Indian",
+    "category": "South Asian Curries",
+    "foodCategory": "Dinner",
+    "difficulty": "Easy",
+    "prep_time": 15,
+    "cook_time": 18,
+    "servings": 3,
+    "spiceLevel": "Medium",
+    "macros": {
+      "calories": 380,
+      "protein": 21,
+      "carbs": 16,
+      "fats": 25
+    },
+    "tags": [
+      "Desi",
+      "Classic",
+      "High Protein",
+      "Vegetarian",
+      "Gluten-Free",
+      "One-Pot"
+    ],
+    "ingredients": [
+      {
+        "name": "Paneer (cubed)",
+        "name_en": "Paneer",
+        "quantity": 300,
+        "unit_en": "g",
+        "category": "protein",
+        "essential": true
+      },
+      {
+        "name": "Ripe tomatoes (pureed)",
+        "name_en": "Tomato",
+        "quantity": 3,
+        "unit_en": "medium",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Onion (diced)",
+        "name_en": "Onion",
+        "quantity": 1,
+        "unit_en": "large",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Garlic & ginger paste",
+        "name_en": "Garlic",
+        "quantity": 1.5,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Ghee & cumin",
+        "name_en": "Ghee",
+        "quantity": 2,
+        "unit_en": "tbsp",
+        "category": "seasoning",
+        "essential": true
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Toss paneer cubes with turmeric, chili, and salt. Pan-sear lightly in ghee until crisp golden edges appear.",
+        "instruction_en": "Toss paneer cubes with turmeric, chili, and salt. Pan-sear lightly in ghee until crisp golden edges appear.",
+        "timerMinutes": 4
+      },
+      {
+        "step_number": 2,
+        "instruction": "Sauté onion, ginger-garlic paste, tomato puree, cumin, and garam masala until oil surfaces.",
+        "instruction_en": "Sauté onion, ginger-garlic paste, tomato puree, cumin, and garam masala until oil surfaces.",
+        "timerMinutes": 8
+      },
+      {
+        "step_number": 3,
+        "instruction": "Fold in paneer cubes and a splash of cream; simmer gently 5 minutes and serve hot.",
+        "instruction_en": "Fold in paneer cubes and a splash of cream; simmer gently 5 minutes and serve hot.",
+        "timerMinutes": 5
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Paneer",
+        "substitute": "Extra-firm tofu",
+        "reason": "Same texture, vegan-friendly."
+      }
+    ]
   },
-
-  // 48. Crispy Bengali Beguni
   {
-    slug: "crispy-bengali-beguni",
-    title: bi("Crispy Bengali Beguni (Eggplant Fritters)", "মচমচে বাঙালি বেগুনি"),
-    description: bi(
-      "Paper-thin eggplant slices dipped in a light kalojira-turmeric chickpea flour batter and puffed golden — essential alongside khichuri or muri.",
-      "কালোজিরা ও হলুদ মেশানো পাতলা বেসনের গোলায় ডুবিয়ে মচমচে করে ভাজা পাতলা বেগুনি — খিচুড়ি বা মুড়ির সেরা সঙ্গী।"
-    ),
-    imageQueries: ["crispy fried eggplant fritters", "indian pakora golden fritters", "vegetable tempura crispy snack"],
-    rejectTerms: ["pizza", "burger", "cake", "idli"],
-    cuisine: "Bangladeshi",
-    category: "Street Food & Snacks",
-    foodCategory: "Snack",
-    difficulty: "Easy",
-    prep_time: 10,
-    cook_time: 10,
-    servings: 4,
-    spiceLevel: bi("Mild-Medium", "হালকা ঝাল"),
-    macros: { calories: 220, protein: 6, carbs: 24, fats: 11 },
-    tags: ["Desi", "Street Food", "Classic", "Under 20 Min", "Vegetarian", "Gluten-Free"],
-    ingredients: [
-      ing("Long eggplant (thin slices)", "লম্বা বেগুন", "Eggplant", "বেগুন", 1, "large", "টি", "vegetable", true),
-      ing("Chickpea flour (besan)", "বেসন", "Flour", "ময়দা", 1, "cup", "কাপ", "staple", true),
-      ing("Turmeric & chili powder", "হলুদ ও মরিচ গুঁড়া", "Turmeric", "হলুদ", 1, "tsp", "চা চামচ", "seasoning", true),
-      ing("Nigella seeds (kalojira)", "কালোজিরা", "Nigella Seeds", "কালোজিরা", 0.5, "tsp", "চা চামচ", "seasoning", false),
+    "slug": "crispy-bengali-beguni",
+    "title": "Crispy Bengali Beguni (Eggplant Fritters)",
+    "description": "Paper-thin eggplant slices dipped in a light kalojira-turmeric chickpea flour batter and puffed golden — essential alongside khichuri or muri.",
+    "imageQueries": [
+      "crispy fried eggplant fritters",
+      "indian pakora golden fritters",
+      "vegetable tempura crispy snack"
     ],
-    steps: [
-      st(1, "Slice eggplant lengthwise into thin ribbons and lightly salt for 5 minutes.", "বেগুন লম্বা পাতলা ফালি করে সামান্য লবণ মেখে ৫ মিনিট রাখুন।", 5),
-      st(2, "Whisk chickpea flour, turmeric, chili powder, kalojira, salt, and cold water into a smooth ribbon-thick batter.", "বেসন, হলুদ, মরিচ, কালোজিরা, লবণ ও ঠান্ডা পানি দিয়ে মসৃণ গোলা বানান।", 3),
-      st(3, "Dip each slice cleanly into batter and fry in hot oil until puffed, crisp, and bright golden on both sides.", "বেগুনের ফালি গোলায় ডুবিয়ে গরম তেলে ফুলে ওঠা ও মচমচে সোনালী হওয়া পর্যন্ত ভাজুন।", 6),
+    "rejectTerms": [
+      "pizza",
+      "burger",
+      "cake",
+      "idli"
     ],
-    substitutions: [sub("Eggplant", "বেগুন", "Thin potato slices", "পাতলা আলু ফালি", "Makes crisp Bengali Aloor Chop/Fritters.", "পাতলা আলুতেও দারুণ মচমচে হয়।")],
-  },
+    "cuisine": "Bangladeshi",
+    "category": "Street Food & Snacks",
+    "foodCategory": "Snack",
+    "difficulty": "Easy",
+    "prep_time": 10,
+    "cook_time": 10,
+    "servings": 4,
+    "spiceLevel": "Mild-Medium",
+    "macros": {
+      "calories": 220,
+      "protein": 6,
+      "carbs": 24,
+      "fats": 11
+    },
+    "tags": [
+      "Desi",
+      "Street Food",
+      "Classic",
+      "Under 20 Min",
+      "Vegetarian",
+      "Gluten-Free"
+    ],
+    "ingredients": [
+      {
+        "name": "Long eggplant (thin slices)",
+        "name_en": "Eggplant",
+        "quantity": 1,
+        "unit_en": "large",
+        "category": "vegetable",
+        "essential": true
+      },
+      {
+        "name": "Chickpea flour (besan)",
+        "name_en": "Flour",
+        "quantity": 1,
+        "unit_en": "cup",
+        "category": "staple",
+        "essential": true
+      },
+      {
+        "name": "Turmeric & chili powder",
+        "name_en": "Turmeric",
+        "quantity": 1,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": true
+      },
+      {
+        "name": "Nigella seeds (kalojira)",
+        "name_en": "Nigella Seeds",
+        "quantity": 0.5,
+        "unit_en": "tsp",
+        "category": "seasoning",
+        "essential": false
+      }
+    ],
+    "steps": [
+      {
+        "step_number": 1,
+        "instruction": "Slice eggplant lengthwise into thin ribbons and lightly salt for 5 minutes.",
+        "instruction_en": "Slice eggplant lengthwise into thin ribbons and lightly salt for 5 minutes.",
+        "timerMinutes": 5
+      },
+      {
+        "step_number": 2,
+        "instruction": "Whisk chickpea flour, turmeric, chili powder, kalojira, salt, and cold water into a smooth ribbon-thick batter.",
+        "instruction_en": "Whisk chickpea flour, turmeric, chili powder, kalojira, salt, and cold water into a smooth ribbon-thick batter.",
+        "timerMinutes": 3
+      },
+      {
+        "step_number": 3,
+        "instruction": "Dip each slice cleanly into batter and fry in hot oil until puffed, crisp, and bright golden on both sides.",
+        "instruction_en": "Dip each slice cleanly into batter and fry in hot oil until puffed, crisp, and bright golden on both sides.",
+        "timerMinutes": 6
+      }
+    ],
+    "substitutions": [
+      {
+        "ingredient": "Eggplant",
+        "substitute": "Thin potato slices",
+        "reason": "Makes crisp Bengali Aloor Chop/Fritters."
+      }
+    ]
+  }
 ];

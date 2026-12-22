@@ -16,7 +16,6 @@ import {
 import AlertModal from "@/components/AlertModal";
 import ConfirmModal from "@/components/ConfirmModal";
 import { useActiveUser } from "@/hooks/useActiveUser";
-import useLanguage from "@/hooks/useLanguage";
 import {
   getActiveCookingProgress,
   updateStepProgress,
@@ -28,8 +27,6 @@ import { getAccessToken } from "@/lib/clientAuth";
 
 export default function CookingTracker() {
   const { user } = useActiveUser();
-  const { locale } = useLanguage();
-  const t = locale === "en";
   const [isOpen, setIsOpen] = useState(false);
   const [activeRecipes, setActiveRecipes] = useState<any[]>([]);
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -251,7 +248,7 @@ export default function CookingTracker() {
                                 size={18}
                                 className="text-orange-700"
                               />
-                              <span>{t ? "Ingredients Check" : "উপকরণ যাচাই"}</span>
+                              <span>Ingredients Check</span>
                             </h4>
                             <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-orange-50 text-orange-800 border border-orange-200 tabular-nums">
                               {currentRecipe.ingredientProgress?.filter(
@@ -299,9 +296,7 @@ export default function CookingTracker() {
                                       {isHave && <CheckCircle2 size={13} />}
                                     </div>
                                     <span className="text-xs font-semibold truncate">
-                                      {t
-                                        ? item.ingredient.name_en
-                                        : item.ingredient.name_bn}
+                                      {item.ingredient.name_en}
                                     </span>
                                   </button>
                                 );
@@ -315,7 +310,7 @@ export default function CookingTracker() {
                           <div className="flex items-center justify-between">
                             <h4 className="font-bold text-stone-900 flex items-center gap-2">
                               <ListTodo size={18} className="text-orange-700" />
-                              <span>{t ? "Step-by-Step Guide" : "ধাপে ধাপে নির্দেশনা"}</span>
+                              <span>Step-by-Step Guide</span>
                             </h4>
                             <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-stone-100 text-stone-700 border border-stone-200 tabular-nums">
                               {
@@ -371,9 +366,7 @@ export default function CookingTracker() {
                                         isDone ? "line-through opacity-70" : ""
                                       }`}
                                     >
-                                      {t
-                                        ? step.instruction_en
-                                        : step.instruction_bn}
+                                      {step.instruction_en}
                                     </p>
                                   </div>
                                 </button>
@@ -394,10 +387,8 @@ export default function CookingTracker() {
                   onClick={async () => {
                     setConfirm({
                       isOpen: true,
-                      title: t ? "Stop cooking?" : "রান্না বন্ধ করবেন?",
-                      message: t
-                        ? "Stop cooking this recipe? Your progress will be deleted."
-                        : "এই রেসিপির রান্না বন্ধ করবেন? আপনার অগ্রগতি মুছে ফেলা হবে।",
+                      title: "Stop cooking?",
+                      message: "Stop cooking this recipe? Your progress will be deleted.",
                       onConfirm: async () => {
                         const token = await getAccessToken();
                         if (!token) return;
@@ -420,10 +411,8 @@ export default function CookingTracker() {
                     await finishCooking(token, currentRecipe.id);
                     setAlert({
                       isOpen: true,
-                      title: t ? "Well done!" : "অভিনন্দন!",
-                      message: t
-                        ? "Congratulations on finishing the dish!"
-                        : "রান্না শেষ করার জন্য অভিনন্দন!",
+                      title: "Well done!",
+                      message: "Congratulations on finishing the dish!",
                       type: "success",
                     });
                     refreshProgress();

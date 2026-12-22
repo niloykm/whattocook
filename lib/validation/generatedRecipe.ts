@@ -1,10 +1,7 @@
 import { z } from "zod/v4";
 import { parseQuantity } from "@/lib/quantity";
 
-const BilingualTextSchema = z.object({
-  en: z.string().trim().min(1),
-  bn: z.string().trim().min(1),
-});
+const TextSchema = z.string().trim().min(1);
 
 function coercePositiveNumber(val: unknown): unknown {
   if (typeof val === "number") return val;
@@ -17,14 +14,14 @@ function coercePositiveNumber(val: unknown): unknown {
 }
 
 export const GeneratedRecipeSchema = z.object({
-  title: BilingualTextSchema,
-  tagline: BilingualTextSchema,
+  title: TextSchema,
+  tagline: TextSchema,
   cuisine: z.string().trim().min(1).max(60),
   prepTime: z.coerce.number().int().min(0).max(480),
   cookTime: z.coerce.number().int().min(1).max(480),
   servings: z.coerce.number().int().min(1).max(24).optional(),
   difficulty: z.enum(["Easy", "Medium", "Hard"]),
-  spiceLevel: BilingualTextSchema,
+  spiceLevel: TextSchema,
   macros: z.object({
     calories: z.coerce.number().min(0).max(5000),
     protein: z.coerce.number().min(0).max(500),
@@ -34,13 +31,13 @@ export const GeneratedRecipeSchema = z.object({
   ingredients: z
     .array(
       z.object({
-        name: BilingualTextSchema,
+        name: TextSchema,
         quantity: z.preprocess(
           coercePositiveNumber,
           z.number().positive().max(10000)
         ),
-        unit: BilingualTextSchema,
-        notes: BilingualTextSchema.optional(),
+        unit: TextSchema,
+        notes: TextSchema.optional(),
       })
     )
     .min(3, "At least 3 ingredients are required")
@@ -49,9 +46,9 @@ export const GeneratedRecipeSchema = z.object({
     .array(
       z.object({
         step_number: z.coerce.number().int().min(1),
-        instruction: BilingualTextSchema,
+        instruction: TextSchema,
         timerMinutes: z.coerce.number().int().min(1).max(480).optional(),
-        tip: BilingualTextSchema.optional(),
+        tip: TextSchema.optional(),
       })
     )
     .min(3, "At least 3 cooking steps are required")
@@ -59,14 +56,14 @@ export const GeneratedRecipeSchema = z.object({
   substitutions: z
     .array(
       z.object({
-        ingredient: BilingualTextSchema,
-        substitute: BilingualTextSchema,
-        reason: BilingualTextSchema,
+        ingredient: TextSchema,
+        substitute: TextSchema,
+        reason: TextSchema,
       })
     )
     .max(10)
     .default([]),
-  chefTips: BilingualTextSchema,
+  chefTips: TextSchema,
 });
 
 export type ValidatedGeneratedRecipe = z.infer<typeof GeneratedRecipeSchema>;
@@ -77,6 +74,5 @@ export const GenerateRecipeRequestSchema = z.object({
     .min(1, "Please provide between 1 and 30 ingredients")
     .max(30, "Please provide between 1 and 30 ingredients"),
   diet: z.string().trim().min(1).max(40).optional(),
-  language: z.enum(["en", "bn"]).optional(),
   servings: z.coerce.number().int().min(1).max(12).optional(),
 });

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Clock, ArrowRight, Check } from "@phosphor-icons/react";
 import { Recipe, Ingredient } from "@/types/culinary";
 import RecipeImage from "./RecipeImage";
-import { useLanguage, toBengaliNumber } from "./LanguageProvider";
 
 interface RecipeCardProps {
   recipe: Recipe;
@@ -25,9 +24,8 @@ export default function RecipeCard({
   onCookThis,
   priority = false,
 }: RecipeCardProps) {
-  const { locale, t } = useLanguage();
 
-  const title = locale === "bn" ? recipe.title_bn || recipe.title_en : recipe.title_en;
+  const title = recipe.title_en;
   const totalTime = (recipe.prep_time || 0) + (recipe.cook_time || 0);
   const totalIng = totalIngredients ?? recipe.ingredients.length;
   const matchedIng = matchedCount ?? 0;
@@ -66,7 +64,7 @@ export default function RecipeCard({
             <span className="inline-flex items-center gap-1 text-[var(--color-ink-muted)]">
               <Clock size={13} weight="duotone" aria-hidden="true" />
               <span>
-                {locale === "bn" ? `${toBengaliNumber(totalTime)} মি.` : `${totalTime}m`}
+                {`${totalTime}m`}
               </span>
             </span>
 
@@ -80,16 +78,12 @@ export default function RecipeCard({
               >
                 {isFullMatch && <Check size={11} weight="bold" />}
                 <span>
-                  {locale === "bn"
-                    ? `${toBengaliNumber(percentInt)}% মিল`
-                    : `${percentInt}% match`}
+                  {`${percentInt}% match`}
                 </span>
               </span>
             ) : (
               <span className="text-[var(--color-ink-muted)]">
-                {locale === "bn"
-                  ? `${toBengaliNumber(recipe.macros.protein)}g প্রোটিন`
-                  : `${recipe.macros.protein}g protein`}
+                {`${recipe.macros.protein}g protein`}
               </span>
             )}
           </div>
@@ -113,7 +107,7 @@ export default function RecipeCard({
               onClick={() => onCookThis(recipe)}
               className="inline-flex items-center gap-1 min-h-[34px] px-3 py-1 rounded-full bg-[var(--color-terracotta-soft)] text-[var(--color-terracotta-text)] hover:bg-[var(--color-terracotta)] hover:text-white text-xs font-semibold active:scale-[0.97] transition-[transform,background-color,color] duration-150"
             >
-              <span>{t("Cook", "রান্না")}</span>
+              <span>{"Cook"}</span>
               <ArrowRight size={12} weight="bold" />
             </button>
           ) : (
@@ -121,7 +115,7 @@ export default function RecipeCard({
               href={`/recipes/${recipe.slug}`}
               className="inline-flex items-center gap-1 min-h-[34px] px-3 py-1 rounded-full bg-[var(--color-terracotta-soft)] text-[var(--color-terracotta-text)] hover:bg-[var(--color-terracotta)] hover:text-white text-xs font-semibold transition-colors duration-150"
             >
-              <span>{t("Cook", "রান্না")}</span>
+              <span>{"Cook"}</span>
               <ArrowRight size={12} weight="bold" />
             </Link>
           )}

@@ -14,12 +14,10 @@ import {
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { useLanguage } from "@/components/LanguageProvider";
 import { EASE, SPRING } from "@/lib/motion";
 
 export default function RequestByNamePage() {
   const router = useRouter();
-  const { t } = useLanguage();
   const [requestType, setRequestType] = useState<"name" | "youtube">("name");
   const [recipeName, setRecipeName] = useState("");
   const [youtubeUrl, setYoutubeUrl] = useState("");
@@ -70,7 +68,7 @@ export default function RequestByNamePage() {
           className="inline-flex items-center gap-1.5 min-h-[40px] text-xs sm:text-sm font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] transition-colors mb-5"
         >
           <ArrowLeft size={16} weight="bold" />
-          <span>{t("Back to Requests", "অনুরোধ পৃষ্ঠায় ফিরুন")}</span>
+          <span>{"Back to Requests"}</span>
         </Link>
 
         {success ? (
@@ -84,16 +82,13 @@ export default function RequestByNamePage() {
               <Check size={30} weight="bold" />
             </div>
             <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--color-ink)]">
-              {t("Request Submitted", "অনুরোধ জমা হয়েছে")}
+              {"Request Submitted"}
             </h1>
             <p className="text-sm text-[var(--color-ink-soft)] leading-relaxed max-w-md mx-auto">
-              {t(
-                "We will verify the dish, write clear bilingual steps, and add it to the catalog soon.",
-                "আমরা রেসিপিটি যাচাই করে পরিষ্কার দ্বিভাষিক ধাপসহ শীঘ্রই ক্যাটালগে যোগ করব।"
-              )}
+              {"We will verify the dish, write clear bilingual steps, and add it to the catalog soon."}
             </p>
             <Link href="/recipes" className="btn-b4 min-h-[44px] px-6 py-2.5 text-sm">
-              <span>{t("Browse Catalog", "সব রেসিপি দেখুন")}</span>
+              <span>{"Browse Catalog"}</span>
               <ArrowRight size={16} weight="bold" />
             </Link>
           </motion.div>
@@ -107,16 +102,13 @@ export default function RequestByNamePage() {
             >
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-terracotta-text)]">
                 <VideoCamera size={15} weight="duotone" />
-                <span>{t("Dish Request", "নির্দিষ্ট রেসিপি")}</span>
+                <span>{"Dish Request"}</span>
               </div>
               <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--color-ink)]">
-                {t("Request by Name or Video", "নাম বা ভিডিও দিয়ে অনুরোধ")}
+                {"Request by Name or Video"}
               </h1>
               <p className="text-sm sm:text-base text-[var(--color-ink-soft)] leading-relaxed">
-                {t(
-                  "Tell us a dish you miss or share a cooking video reference — we will add a clean, verified recipe.",
-                  "আপনার পছন্দের কোনো খাবারের নাম বলুন অথবা ভিডিও লিংক দিন।"
-                )}
+                {"Tell us a dish you miss or share a cooking video reference — we will add a clean, verified recipe."}
               </p>
             </motion.header>
 
@@ -125,8 +117,8 @@ export default function RequestByNamePage() {
               <div className="grid grid-cols-2 p-1 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-subtle)] gap-1">
                 {(
                   [
-                    { id: "name", label: t("By Recipe Name", "রেসিপির নামে"), Icon: MagnifyingGlass },
-                    { id: "youtube", label: t("By Video Link", "ভিডিও লিংকে"), Icon: VideoCamera },
+                    { id: "name", label: "By Recipe Name", Icon: MagnifyingGlass },
+                    { id: "youtube", label: "By Video Link", Icon: VideoCamera },
                   ] as const
                 ).map(({ id, label, Icon }) => {
                   const active = requestType === id;
@@ -161,7 +153,7 @@ export default function RequestByNamePage() {
                 {requestType === "name" ? (
                   <div>
                     <label htmlFor="req-recipe-name" className={labelClass}>
-                      {t("Recipe Name", "রেসিপির নাম")}
+                      {"Recipe Name"}
                     </label>
                     <input
                       id="req-recipe-name"
@@ -170,13 +162,13 @@ export default function RequestByNamePage() {
                       onChange={(e) => setRecipeName(e.target.value)}
                       required
                       className={inputClass}
-                      placeholder={t("e.g., Sylheti Shatkora Beef", "যেমন: সিলেটি সাতকড়া গরুর মাংস")}
+                      placeholder={"e.g., Sylheti Shatkora Beef"}
                     />
                   </div>
                 ) : (
                   <div>
                     <label htmlFor="req-video-url" className={labelClass}>
-                      {t("Video URL", "ভিডিও URL")}
+                      {"Video URL"}
                     </label>
                     <input
                       id="req-video-url"
@@ -188,17 +180,14 @@ export default function RequestByNamePage() {
                       placeholder="https://www.youtube.com/watch?v=..."
                     />
                     <p className="text-xs text-[var(--color-ink-muted)] mt-1.5">
-                      {t(
-                        "Paste the video link — we will transcribe and illustrate it with verified free-license photography.",
-                        "ভিডিও লিংক পেস্ট করুন — আমরা যাচাইকৃত ছবি ও ধাপসহ যোগ করব।"
-                      )}
+                      {"Paste the video link — we will transcribe and illustrate it with verified free-license photography."}
                     </p>
                   </div>
                 )}
 
                 <div>
                   <label htmlFor="req-by-name-notes" className={labelClass}>
-                    {t("Additional Notes (Optional)", "অতিরিক্ত মন্তব্য (ঐচ্ছিক)")}
+                    {"Additional Notes (Optional)"}
                   </label>
                   <textarea
                     id="req-by-name-notes"
@@ -206,14 +195,14 @@ export default function RequestByNamePage() {
                     value={additionalNotes}
                     onChange={(e) => setAdditionalNotes(e.target.value)}
                     className={`${inputClass} resize-none`}
-                    placeholder={t("Regional style, spice level, or dietary swaps...", "আঞ্চলিক ধাঁচ, ঝাল বা ডায়েট নোট...")}
+                    placeholder={"Regional style, spice level, or dietary swaps..."}
                   />
                 </div>
 
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
                     <label htmlFor="req-by-name-user" className={labelClass}>
-                      {t("Your Name (Optional)", "আপনার নাম (ঐচ্ছিক)")}
+                      {"Your Name (Optional)"}
                     </label>
                     <input
                       id="req-by-name-user"
@@ -221,12 +210,12 @@ export default function RequestByNamePage() {
                       value={userName}
                       onChange={(e) => setUserName(e.target.value)}
                       className={inputClass}
-                      placeholder={t("Your name", "আপনার নাম")}
+                      placeholder={"Your name"}
                     />
                   </div>
                   <div>
                     <label htmlFor="req-by-name-email" className={labelClass}>
-                      {t("Your Email (Optional)", "আপনার ইমেইল (ঐচ্ছিক)")}
+                      {"Your Email (Optional)"}
                     </label>
                     <input
                       id="req-by-name-email"
@@ -247,12 +236,12 @@ export default function RequestByNamePage() {
                   {submitting ? (
                     <>
                       <CircleNotch size={16} className="animate-spin" />
-                      <span>{t("Submitting...", "জমা হচ্ছে...")}</span>
+                      <span>{"Submitting..."}</span>
                     </>
                   ) : (
                     <>
                       <Check size={16} weight="bold" />
-                      <span>{t("Submit Request", "অনুরোধ জমা দিন")}</span>
+                      <span>{"Submit Request"}</span>
                     </>
                   )}
                 </button>

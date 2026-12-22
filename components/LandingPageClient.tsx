@@ -7,7 +7,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ChefHat, Search, X, ArrowRight } from "lucide-react";
 import RecipeCard from "../components/RecipeCardClean";
 import IngredientMatchRecipeCard from "../components/IngredientMatchRecipeCard";
-import useLanguage from "../hooks/useLanguage";
 import { allRecipes as recipeDataRaw } from "../lib/matchingLogic";
 import Hero from "../components/Hero";
 import { getRecipes } from "../app/actions/recipes";
@@ -21,16 +20,15 @@ import { API_PATHS } from "../lib/api-paths";
 type Recipe = {
   id: string;
   youtubeId?: string;
-  title: { en: string; bn: string };
-  ingredients: { en: string[]; bn: string[] };
-  instructions?: { en?: string; bn?: string } | string;
+  title: string;
+  ingredients: string[];
+  instructions?: string;
 };
 
 type ApiRecipe = {
   id: number;
   slug: string;
   title_en: string;
-  title_bn: string;
   image: string;
   cuisine: string;
   category: string;
@@ -43,22 +41,12 @@ type ApiRecipe = {
 
 function normalizeStr(s?: string) {
   if (!s) return "";
-  const banglaDigits = "০১২৩৪৫৬৭৮৯";
-  const latinDigits = "0123456789";
-  let out = s
+  return s
     .toLowerCase()
     .trim()
     .replace(/[.,()\[\]"']/g, "")
     .replace(/–|—/g, "-")
     .replace(/\s+/g, " ");
-  out = out
-    .split("")
-    .map((c) => {
-      const idx = banglaDigits.indexOf(c);
-      return idx >= 0 ? latinDigits[idx] : c;
-    })
-    .join("");
-  return out;
 }
 
 function itemMatches(a: string, b: string) {
@@ -79,7 +67,6 @@ export default function LandingPageClient({
   }[];
   totalRecipes: number;
 }) {
-  const { locale, setLocale, t } = useLanguage();
   const router = useRouter();
   const [recipeData, setRecipeData] = useState<Recipe[]>(
     recipeDataRaw as Recipe[]
@@ -97,9 +84,7 @@ export default function LandingPageClient({
 
   const indexed = useMemo(() => {
     return recipeData.map((r) => {
-      const en = (r.ingredients?.en || []).map((s) => normalizeStr(s));
-      const bn = (r.ingredients?.bn || []).map((s) => normalizeStr(s));
-      const combined = Array.from(new Set([...en, ...bn]));
+      const combined = Array.from(new Set((r.ingredients || []).map((s) => normalizeStr(s))));
       return {
         recipe: r,
         normIngredients: combined,
@@ -250,7 +235,7 @@ export default function LandingPageClient({
         if (b.matchPercent !== a.matchPercent)
           return b.matchPercent - a.matchPercent;
         if (a.missing !== b.missing) return a.missing - b.missing;
-        return a.recipe.title.en.localeCompare(b.recipe.title.en);
+        return a.recipe.title.localeCompare(b.recipe.title);
       });
   }, [indexed, debouncedPantry]);
 
@@ -309,8 +294,6 @@ export default function LandingPageClient({
   return (
     <div className="min-h-screen selection:bg-red-100 selection:text-red-600 bg-[#fafafa]">
       <Navbar
-        locale={locale}
-        setLocale={setLocale}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
         suggestions={suggestions}
@@ -347,7 +330,6 @@ export default function LandingPageClient({
         onAdd={addPantryItem}
         onRemove={removePantryItem}
         onFind={handleFind}
-        locale={locale}
         totalRecipes={totalRecipes}
       />
 
@@ -358,7 +340,7 @@ export default function LandingPageClient({
           <input
             type="text"
             placeholder={
-              locale === "en" ? "Search recipes..." : "রেসিপি খুঁজুন..."
+              "Search recipes..."
             }
             value={searchQuery}
             onChange={(e) => {
@@ -396,9 +378,7 @@ export default function LandingPageClient({
                 >
                   <div className="w-16 h-16 border-4 border-red-100 border-t-red-600 rounded-full animate-spin mb-4" />
                   <p className="text-slate-500 font-medium">
-                    {locale === "en"
-                      ? "Finding the best recipes for you..."
-                      : "আপনার জন্য সেরা রেসিপি খোঁজা হচ্ছে..."}
+                    {"Finding the best recipes for you..."}
                   </p>
                 </motion.div>
               ) : ingredientSearchResults.length > 0 ? (
@@ -409,14 +389,10 @@ export default function LandingPageClient({
                 >
                   <div className="mb-6 sm:mb-8">
                     <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 mb-2">
-                      {locale === "en"
-                        ? "Recipes You Can Make"
-                        : "আপনি যা রান্না করতে পারেন"}
+                      {"Recipes You Can Make"}
                     </h2>
                     <p className="text-sm sm:text-base text-slate-600 font-medium">
-                      {locale === "en"
-                        ? `Found ${ingredientSearchResults.length} recipes matching your ingredients`
-                        : `আপনার উপকরণের সাথে ${ingredientSearchResults.length}টি রেসিপি পাওয়া গেছে`}
+                      {`Found ${ingredientSearchResults.length} recipes matching your ingredients`}
                     </p>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
@@ -428,7 +404,6 @@ export default function LandingPageClient({
                         matchedCount={result.matchedCount}
                         totalIngredients={result.totalIngredients}
                         missingCount={result.missingCount}
-                        locale={locale}
                       />
                     ))}
                   </div>
@@ -441,9 +416,7 @@ export default function LandingPageClient({
                 >
                   <div className="mb-6 sm:mb-8">
                     <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 mb-2">
-                      {locale === "en"
-                        ? "Pantry Matches"
-                        : "মজুদ উপকরণের সাথে মিল"}
+                      {"Pantry Matches"}
                     </h2>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
@@ -454,7 +427,6 @@ export default function LandingPageClient({
                         matchPercent={r.matchPercent}
                         have={r.have}
                         total={r.total}
-                        locale={locale}
                         onOpenVideo={(id) => setSelectedVideo(id)}
                         pantry={pantry}
                       />
@@ -472,14 +444,10 @@ export default function LandingPageClient({
                     <ChefHat size={40} />
                   </div>
                   <h3 className="text-3xl font-black text-slate-900 mb-3">
-                    {locale === "en"
-                      ? "No matches found"
-                      : "কোনো মিল পাওয়া যায়নি"}
+                    {"No matches found"}
                   </h3>
                   <p className="text-slate-600 font-medium max-w-md mx-auto text-lg">
-                    {locale === "en"
-                      ? "Try adding more common ingredients."
-                      : "আরও কিছু সাধারণ উপকরণ যোগ করে দেখুন।"}
+                    {"Try adding more common ingredients."}
                   </p>
                 </motion.div>
               ) : null}
@@ -489,7 +457,6 @@ export default function LandingPageClient({
           {/* Featured/All Recipes Section */}
           <section id="recipes-section">
             <CategoryFilters
-              locale={locale}
               categoryStats={categoryStats}
               selectedCategory={selectedCategory}
               setSelectedCategory={setSelectedCategory}
@@ -500,7 +467,6 @@ export default function LandingPageClient({
             <RecipesGrid
               recipes={apiRecipes}
               loading={apiRecipesLoading}
-              locale={locale}
             />
 
             <div className="mt-10 sm:mt-12 lg:mt-16 text-center">
@@ -508,7 +474,7 @@ export default function LandingPageClient({
                 href="/recipes"
                 className="inline-flex items-center gap-2 sm:gap-3 px-6 py-3.5 sm:px-8 sm:py-4 lg:px-10 lg:py-5 bg-white border-2 border-slate-200 text-slate-900 rounded-xl sm:rounded-2xl text-sm sm:text-base lg:text-lg font-black hover:bg-gradient-to-r hover:from-red-50 hover:to-orange-50 hover:border-red-300 transition-[transform,opacity,background-color,border-color] shadow-md hover:shadow-xl active:scale-95 group min-h-[48px]"
               >
-                {locale === "en" ? "Explore All Recipes" : "সব রেসিপি দেখুন"}
+                {"Explore All Recipes"}
                 <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6 group-hover:translate-x-2 transition-transform" />
               </Link>
             </div>
@@ -577,7 +543,7 @@ export default function LandingPageClient({
           </p>
           <p className="text-slate-500 text-[10px] sm:text-xs uppercase tracking-wider sm:tracking-widest font-bold">
             © 2026 whattoCook.{" "}
-            {locale === "en" ? "All rights reserved." : "সর্বস্বত্ব সংরক্ষিত।"}
+            {"All rights reserved."}
           </p>
         </div>
       </footer>

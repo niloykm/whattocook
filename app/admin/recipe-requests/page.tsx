@@ -15,7 +15,6 @@ import {
   User,
   Mail,
 } from "lucide-react";
-import useLanguage from "@/hooks/useLanguage";
 import { API_PATHS } from "@/lib/api-paths";
 
 type RecipeRequest = {
@@ -36,7 +35,6 @@ type RecipeRequest = {
 };
 
 export default function RecipeRequestsPage() {
-  const { locale } = useLanguage();
   const [requests, setRequests] = useState<RecipeRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState<string>("all");
@@ -141,12 +139,10 @@ export default function RecipeRequestsPage() {
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
           <h1 className="text-4xl md:text-5xl font-black text-slate-900">
-            {locale === "en" ? "Recipe Requests" : "রেসিপি অনুরোধ"}
+            {"Recipe Requests"}
           </h1>
           <p className="text-slate-600">
-            {locale === "en"
-              ? "Manage user recipe requests and submissions"
-              : "ব্যবহারকারীর রেসিপি অনুরোধ এবং জমা পরিচালনা করুন"}
+            {"Manage user recipe requests and submissions"}
           </p>
         </div>
 
@@ -155,44 +151,44 @@ export default function RecipeRequestsPage() {
           <div className="flex flex-wrap gap-4">
             <div>
               <label className="block text-sm font-bold text-slate-700 mb-2">
-                {locale === "en" ? "Status" : "অবস্থা"}
+                {"Status"}
               </label>
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
                 className="px-4 py-2 rounded-xl border-2 border-slate-200 focus:border-red-500 focus:outline-none font-medium"
               >
-                <option value="all">{locale === "en" ? "All" : "সব"}</option>
+                <option value="all">{"All"}</option>
                 <option value="pending">
-                  {locale === "en" ? "Pending" : "অপেক্ষমাণ"}
+                  {"Pending"}
                 </option>
                 <option value="approved">
-                  {locale === "en" ? "Approved" : "অনুমোদিত"}
+                  {"Approved"}
                 </option>
                 <option value="rejected">
-                  {locale === "en" ? "Rejected" : "প্রত্যাখ্যাত"}
+                  {"Rejected"}
                 </option>
               </select>
             </div>
 
             <div>
               <label className="block text-sm font-bold text-slate-700 mb-2">
-                {locale === "en" ? "Type" : "ধরন"}
+                {"Type"}
               </label>
               <select
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
                 className="px-4 py-2 rounded-xl border-2 border-slate-200 focus:border-red-500 focus:outline-none font-medium"
               >
-                <option value="all">{locale === "en" ? "All" : "সব"}</option>
+                <option value="all">{"All"}</option>
                 <option value="submit">
-                  {locale === "en" ? "Submitted" : "জমা দেওয়া"}
+                  {"Submitted"}
                 </option>
                 <option value="by-ingredients">
-                  {locale === "en" ? "By Ingredients" : "উপকরণ দ্বারা"}
+                  {"By Ingredients"}
                 </option>
                 <option value="by-name">
-                  {locale === "en" ? "By Name/Video" : "নাম/ভিডিও দ্বারা"}
+                  {"By Name/Video"}
                 </option>
               </select>
             </div>
@@ -200,7 +196,7 @@ export default function RecipeRequestsPage() {
             <div className="flex-1 flex items-end justify-end">
               <div className="text-sm font-bold text-slate-600">
                 {filteredRequests.length}{" "}
-                {locale === "en" ? "requests" : "অনুরোধ"}
+                {"requests"}
               </div>
             </div>
           </div>
@@ -211,9 +207,7 @@ export default function RecipeRequestsPage() {
           {filteredRequests.length === 0 ? (
             <div className="bg-white rounded-3xl p-12 text-center">
               <p className="text-slate-400 text-lg">
-                {locale === "en"
-                  ? "No requests found"
-                  : "কোনো অনুরোধ পাওয়া যায়নি"}
+                {"No requests found"}
               </p>
             </div>
           ) : (

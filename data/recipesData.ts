@@ -1,5 +1,6 @@
 import { Recipe, Ingredient } from "@/types/culinary";
 import { RECIPES, normalizeIngredient, scoreRecipeByPantry } from "./recipes";
+import { resolveIngredientImage } from "@/lib/ingredientImage";
 
 export * from "./recipes";
 
@@ -89,7 +90,7 @@ export interface CatalogFacets {
   categories: FacetItem[];
   cuisines: FacetItem[];
   dietary: FacetItem[];
-  prepTimes: { id: string; label_en: string; label_bn: string; maxMinutes: number | null; count: number }[];
+  prepTimes: { id: string; label_en: string; maxMinutes: number | null; count: number }[];
 }
 
 export const DIETARY_FILTERS = ["Vegetarian", "High Protein", "Gluten-Free", "Desi", "One-Pot"] as const;
@@ -124,22 +125,26 @@ export function getCatalogFacetStats(recipes: Recipe[] = RECIPES): CatalogFacets
       count: dietaryMap.get(name) || 0,
     })).filter((d) => d.count > 0),
     prepTimes: [
-      { id: "any", label_en: "Any time", label_bn: "যেকোনো সময়", maxMinutes: null, count: recipes.length },
-      { id: "20", label_en: "Under 20m", label_bn: "২০ মিনিটের কম", maxMinutes: 20, count: recipes.filter((r) => totalTime(r) <= 20).length },
-      { id: "35", label_en: "Under 35m", label_bn: "৩৫ মিনিটের কম", maxMinutes: 35, count: recipes.filter((r) => totalTime(r) <= 35).length },
-      { id: "60", label_en: "Under 60m", label_bn: "৬০ মিনিটের কম", maxMinutes: 60, count: recipes.filter((r) => totalTime(r) <= 60).length },
+      { id: "any", label_en: "Any time", maxMinutes: null, count: recipes.length },
+      { id: "20", label_en: "Under 20m", maxMinutes: 20, count: recipes.filter((r) => totalTime(r) <= 20).length },
+      { id: "35", label_en: "Under 35m", maxMinutes: 35, count: recipes.filter((r) => totalTime(r) <= 35).length },
+      { id: "60", label_en: "Under 60m", maxMinutes: 60, count: recipes.filter((r) => totalTime(r) <= 60).length },
     ],
   };
 }
 
 export function getCatalogIngredientsList() {
-  const seen = new Map<string, { id: number; name_en: string; name_bn: string }>();
+  const seen = new Map<string, { id: number; name_en: string; img: string }>();
   let id = 1;
   for (const r of RECIPES) {
     for (const ing of r.ingredients) {
       const key = normalizeIngredient(ing.name_en);
       if (!key || seen.has(key)) continue;
-      seen.set(key, { id: id++, name_en: ing.name_en, name_bn: ing.name_bn || ing.name_en });
+      seen.set(key, {
+        id: id++,
+        name_en: ing.name_en,
+        img: resolveIngredientImage(ing.name_en).url,
+      });
     }
   }
   return Array.from(seen.values()).sort((a, b) => a.name_en.localeCompare(b.name_en));

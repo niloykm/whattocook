@@ -11,13 +11,13 @@ export const maxDuration = 30;
 
 const GEMINI_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"] as const;
 
-const SYSTEM_INSTRUCTION = `You are an elite bilingual (English & Bengali) executive chef and culinary nutritionist.
+const SYSTEM_INSTRUCTION = `You are an elite executive chef and culinary nutritionist.
 Return ONLY valid JSON matching the requested recipe schema.
 Culinary & Accuracy Standards:
 1. List realistic, practical ingredient quantities scaled accurately for the requested servings, and ensure EVERY ingredient referenced in the steps appears in the ingredients array (including cooking oil, water, salt, aromatics).
 2. Write steps in true chronological cooking order. Every step must specify heat level (low, medium, medium-high, high), approximate time, and a concrete visual/texture doneness cue.
 3. Provide accurate PER-SERVING macronutrient estimates (calories, protein, carbs, fats).
-4. Provide natural, idiomatic Bengali translations for all "bn" fields.`;
+4. Write all text in crisp, natural English.`;
 
 function extractJsonObject(rawText: string): unknown {
   const cleaned = rawText.replace(/```json|```/gi, "").trim();
@@ -84,38 +84,38 @@ Target servings: ${servings}
 
 Return a single JSON object with this exact shape:
 {
-  "title": { "en": "English Name", "bn": "বাংলা নাম" },
-  "tagline": { "en": "1-sentence description", "bn": "বাংলা বিবরণ" },
+  "title": "Recipe Name",
+  "tagline": "1-sentence description",
   "cuisine": "Cuisine type",
   "prepTime": 10,
   "cookTime": 15,
   "servings": ${servings},
   "difficulty": "Easy" | "Medium" | "Hard",
-  "spiceLevel": { "en": "Medium Spice", "bn": "মাঝারি ঝাল" },
+  "spiceLevel": "Medium Spice",
   "macros": { "calories": 420, "protein": 32, "carbs": 24, "fats": 14 },
   "ingredients": [
     {
-      "name": { "en": "Ingredient", "bn": "উপকরণ" },
+      "name": "Ingredient",
       "quantity": 2,
-      "unit": { "en": "tbsp", "bn": "টেবিল চামচ" },
-      "notes": { "en": "prep cue", "bn": "নোট" }
+      "unit": "tbsp",
+      "notes": "prep cue"
     }
   ],
   "steps": [
     {
       "step_number": 1,
-      "instruction": { "en": "Step with heat level, time, and doneness cue", "bn": "ধাপ বিবরণ" },
+      "instruction": "Step with heat level, time, and doneness cue",
       "timerMinutes": 5
     }
   ],
   "substitutions": [
     {
-      "ingredient": { "en": "Item", "bn": "উপকরণ" },
-      "substitute": { "en": "Alternative", "bn": "বিকল্প" },
-      "reason": { "en": "Why it works", "bn": "কারণ" }
+      "ingredient": "Item",
+      "substitute": "Alternative",
+      "reason": "Why it works"
     }
   ],
-  "chefTips": { "en": "Pro culinary tip", "bn": "টিপস" }
+  "chefTips": "Pro culinary tip"
 }${repairNote}`;
 }
 
@@ -143,7 +143,6 @@ export async function POST(request: NextRequest) {
 
   const ingredients = reqValidation.data.ingredients;
   const diet = reqValidation.data.diet ?? "High Protein";
-  const language = reqValidation.data.language ?? "en";
   const servings = reqValidation.data.servings ?? 2;
 
   try {
@@ -165,8 +164,7 @@ export async function POST(request: NextRequest) {
             const fullRecipe: GeneratedRecipe = {
               id: `ai-gemini-${Date.now()}`,
               title: data.title,
-              title_en: data.title.en,
-              title_bn: data.title.bn,
+              title_en: data.title,
               tagline: data.tagline,
               cuisine: data.cuisine,
               category: "AI Chef Invented",
@@ -212,7 +210,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Resilient fallback: Deterministic Culinary Synthesis Engine
-    const synthesized = synthesizeRecipe({ ingredients, diet, language, servings });
+    const synthesized = synthesizeRecipe({ ingredients, diet, servings });
     return NextResponse.json({
       success: true,
       recipe: synthesized,

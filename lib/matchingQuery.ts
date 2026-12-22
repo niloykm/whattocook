@@ -3,13 +3,10 @@ import { supabaseAdmin } from "./supabaseClient";
 type RecipeRow = {
   id: string;
   title_en: string;
-  title_bn: string;
   youtube_url: string;
   thumbnail: string | null;
   ingredients_en: string[];
-  ingredients_bn: string[];
   instructions_en: string;
-  instructions_bn: string;
 };
 
 export type RecipeMatch = {
@@ -26,7 +23,6 @@ function normalize(s: string) {
 
 export async function queryRecipesByPantry(
   pantry: string[],
-  locale: "en" | "bn" = "en",
   limit = 100
 ): Promise<RecipeMatch[]> {
   if (!supabaseAdmin)
@@ -34,11 +30,10 @@ export async function queryRecipesByPantry(
       "supabaseAdmin is not configured; set SUPABASE_SERVICE_ROLE_KEY"
     );
 
-  const col = locale === "en" ? "ingredients_en" : "ingredients_bn";
+  const col = "ingredients_en";
 
   const normPantry = pantry.map((p) => normalize(p)).filter(Boolean);
   if (normPantry.length === 0) {
-    // fetch top recipes if no pantry provided
     const { data } = await supabaseAdmin
       .from("recipes")
       .select("*")
@@ -52,11 +47,9 @@ export async function queryRecipesByPantry(
     }));
   }
 
-  // Server-side filter: overlap between recipe ingredients and pantry
   const { data, error } = await supabaseAdmin
     .from("recipes")
     .select("*")
-    // .overlaps will translate to SQL `&&` operator
     .overlaps(col, normPantry)
     .limit(limit);
 
@@ -64,7 +57,6 @@ export async function queryRecipesByPantry(
 
   const results: RecipeMatch[] = (data || []).map((r: any) => {
     const recipeIngs: string[] = r[col] || [];
-    const normalizedRecipe = recipeIngs.map(normalize);
     const pantrySet = new Set(normPantry);
     let matches = 0;
     const missing: string[] = [];
@@ -81,7 +73,6 @@ export async function queryRecipesByPantry(
     return { recipe: r as RecipeRow, matches, total, score, missing };
   });
 
-  // sort by score desc, then fewer missing
   results.sort((a, b) =>
     b.score === a.score
       ? a.missing.length - b.missing.length

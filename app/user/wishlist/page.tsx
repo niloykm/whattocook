@@ -7,6 +7,7 @@ import { getAccessToken } from "@/lib/clientAuth";
 import { ShoppingCart, Trash2, ArrowLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
+import IngredientImage from "@/components/IngredientImage";
 
 export default function WishlistPage() {
   const { user, loading: authLoading } = useActiveUser();
@@ -138,26 +139,15 @@ export default function WishlistPage() {
                   className="bg-white rounded-2xl p-5 shadow-md hover:shadow-lg border border-slate-100/80 transition-[transform,opacity,background-color,border-color] duration-300 flex items-center justify-between group"
                 >
                   <div className="flex items-center gap-4 flex-1 min-w-0">
-                    {item.ingredient?.img ? (
-                      <img
-                        src={item.ingredient.img}
-                        alt={item.name_en}
-                        className="w-16 h-16 rounded-xl object-cover bg-slate-50 shadow-sm group-hover:scale-110 transition-transform"
-                      />
-                    ) : (
-                      <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-orange-100 to-amber-100 flex items-center justify-center shadow-sm">
-                        <ShoppingCart size={24} className="text-orange-600" />
-                      </div>
-                    )}
+                    <IngredientImage
+                      name={item.name_en}
+                      srcOverride={item.ingredient?.img}
+                      size="lg"
+                    />
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-bold text-lg text-slate-900 mb-1">
+                      <h3 className="font-bold text-lg text-slate-900">
                         {item.name_en}
                       </h3>
-                      {item.name_bn && (
-                        <p className="text-sm text-slate-500 font-medium">
-                          {item.name_bn}
-                        </p>
-                      )}
                     </div>
                   </div>
                   <button

@@ -10,7 +10,6 @@ type RecipeItem = {
   id: number;
   slug: string;
   title_en: string;
-  title_bn: string;
   image: string;
   cuisine: string;
   category: string;
@@ -31,7 +30,6 @@ type RecipeItem = {
 type RecipesGridProps = {
   recipes: RecipeItem[];
   loading: boolean;
-  locale: "en" | "bn";
   searchQuery?: string;
   onResetFilters?: () => void;
   onOpenAIChef?: () => void;
@@ -40,7 +38,6 @@ type RecipesGridProps = {
 export default function RecipesGrid({
   recipes,
   loading,
-  locale,
   searchQuery,
   onResetFilters,
   onOpenAIChef,
@@ -75,16 +72,12 @@ export default function RecipesGrid({
           <MagnifyingGlass size={24} weight="duotone" />
         </div>
         <h3 className="font-display text-xl font-semibold text-[var(--color-ink)] mb-1.5">
-          {locale === "en" ? "No recipes match these filters" : "এই ফিল্টারে কোনো রেসিপি পাওয়া যায়নি"}
+          {"No recipes match these filters"}
         </h3>
         <p className="text-sm text-[var(--color-ink-soft)] max-w-md mx-auto mb-6 leading-relaxed">
           {searchQuery
-            ? locale === "en"
-              ? `We couldn't find a dish for "${searchQuery}". Try clearing filters or let AI Chef craft one.`
-              : `"${searchQuery}" এর সাথে কোনো খাবার মেলেনি। ফিল্টার মুছুন অথবা এআই শেফ দিয়ে তৈরি করুন।`
-            : locale === "en"
-            ? "Try relaxing one filter or exploring another cuisine."
-            : "একটি ফিল্টার কমিয়ে বা ভিন্ন কুইজিন নির্বাচন করে দেখুন।"}
+            ? `We couldn't find a dish for "${searchQuery}". Try clearing filters or let AI Chef craft one.`
+            : "Try relaxing one filter or exploring another cuisine."}
         </p>
         <div className="flex items-center justify-center gap-3 flex-wrap">
           {onResetFilters && (
@@ -94,7 +87,7 @@ export default function RecipesGrid({
               className="btn-b4-ghost min-h-[44px] px-5 py-2 text-xs sm:text-sm"
             >
               <ArrowCounterClockwise size={15} weight="bold" />
-              <span>{locale === "en" ? "Reset filters" : "ফিল্টার মুছুন"}</span>
+              <span>{"Reset filters"}</span>
             </button>
           )}
           {onOpenAIChef && (
@@ -104,7 +97,7 @@ export default function RecipesGrid({
               className="btn-b4 min-h-[44px] px-5 py-2 text-xs sm:text-sm"
             >
               <Sparkle size={15} weight="duotone" />
-              <span>{locale === "en" ? "Open AI Chef Studio" : "এআই শেফ স্টুডিও"}</span>
+              <span>{"Open AI Chef Studio"}</span>
             </button>
           )}
         </div>
@@ -122,7 +115,7 @@ export default function RecipesGrid({
           transition={{ duration: 0.24, delay: Math.min(index, 8) * 0.025, ease: EASE }}
           className="h-full"
         >
-          <RecipeCardApi recipe={recipe} locale={locale} priority={index < 3} />
+          <RecipeCardApi recipe={recipe} priority={index < 3} />
         </motion.div>
       ))}
     </div>

@@ -9,7 +9,6 @@ const hasAllFields = RECIPES.every((r) => {
     r.id &&
     r.slug &&
     r.title_en &&
-    r.title_bn &&
     r.image &&
     r.difficulty &&
     typeof r.prep_time === "number" &&

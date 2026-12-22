@@ -2,6 +2,7 @@
 
 import React, { useEffect } from "react";
 import WhatToCookLogo from "@/components/WhatToCookLogo";
+import IngredientImage from "@/components/IngredientImage";
 
 type Props = {
   recipe: any;
@@ -64,17 +65,21 @@ export default function PrintViewClient({ recipe }: Props) {
       )}
 
       <section className="mb-6">
-        <h2 className="font-display text-xl font-semibold mb-2">Ingredients</h2>
-        <ul className="list-disc pl-5 space-y-1 text-sm">
-          {recipe.ingredients?.map((it: any, idx: number) => (
-            <li key={idx}>
-              <span className="font-mono">
-                {it.quantity ? `${it.quantity} ` : ""}
-                {it.unit_en ? `${it.unit_en} ` : ""}
-              </span>
-              {it.ingredient?.name_en || it.ingredient?.name_bn}
-            </li>
-          ))}
+        <h2 className="font-display text-xl font-semibold mb-3">Ingredients</h2>
+        <ul className="space-y-2 text-sm">
+          {recipe.ingredients?.map((it: any, idx: number) => {
+            const ingName = it.ingredient?.name_en || it.name || it.name_en || "";
+            return (
+              <li key={idx} className="flex items-center gap-3 py-1 border-b border-[#EFE8DF] last:border-0">
+                <IngredientImage name={ingName} size="sm" />
+                <span className="font-mono text-[#A53214] font-semibold tabular-nums">
+                  {it.quantity ? `${it.quantity} ` : ""}
+                  {it.unit_en ? `${it.unit_en}` : ""}
+                </span>
+                <span className="text-[#1C1714]">{ingName}</span>
+              </li>
+            );
+          })}
         </ul>
       </section>
 

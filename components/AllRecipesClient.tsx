@@ -15,7 +15,6 @@ import Footer from "./Footer";
 import CategoryFilters from "./CategoryFilters";
 import RecipesGrid from "./RecipesGrid";
 import AIChefModal from "./AIChefModal";
-import { useLanguage, toBengaliNumber } from "./LanguageProvider";
 import {
   RECIPES,
   getCatalogFacetStats,
@@ -27,7 +26,6 @@ type ApiRecipe = {
   id: number;
   slug: string;
   title_en: string;
-  title_bn: string;
   image: string;
   cuisine: string;
   category: string;
@@ -57,7 +55,6 @@ export default function AllRecipesClient({
   initialTotal?: number;
   facets?: CatalogFacets;
 }) {
-  const { locale, t } = useLanguage();
   const facets = useMemo(() => initialFacets || getCatalogFacetStats(RECIPES), [initialFacets]);
 
   const categoryStats = useMemo(
@@ -98,15 +95,10 @@ export default function AllRecipesClient({
       list = list.filter(
         (r) =>
           normalizeIngredient(r.title_en).includes(term) ||
-          normalizeIngredient(r.title_bn).includes(term) ||
           normalizeIngredient(r.cuisine).includes(term) ||
           normalizeIngredient(r.category).includes(term) ||
           r.tags.some((tag) => normalizeIngredient(tag).includes(term)) ||
-          r.ingredients.some(
-            (ing) =>
-              normalizeIngredient(ing.name_en).includes(term) ||
-              normalizeIngredient(ing.name_bn).includes(term)
-          )
+          r.ingredients.some((ing) => normalizeIngredient(ing.name_en).includes(term))
       );
     }
 
@@ -246,19 +238,14 @@ export default function AllRecipesClient({
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--color-terracotta-soft)] border border-[var(--color-border)] text-xs font-semibold text-[var(--color-terracotta-text)]">
               <BookOpen size={14} weight="duotone" />
               <span className="tabular-nums">
-                {locale === "bn"
-                  ? `${toBengaliNumber(facets.total)}টি যাচাইকৃত রেসিপি`
-                  : `${facets.total} verified recipes`}
+                {`${facets.total} verified recipes`}
               </span>
             </div>
             <h1 className="font-display text-2xl sm:text-4xl font-semibold text-[var(--color-ink)]">
-              {t("All Recipes", "সব রেসিপি")}
+              {"All Recipes"}
             </h1>
             <p className="text-sm sm:text-base text-[var(--color-ink-soft)] leading-relaxed">
-              {t(
-                "Filter by category, cuisine, dietary goal, or prep time. Every dish includes verified photography, exact measurements, and step timers.",
-                "বিভাগ, কুইজিন, ডায়েট বা সময় অনুযায়ী রেসিপি খুঁজুন — প্রতিটি পদেই সঠিক মাপ ও টাইমার রয়েছে।"
-              )}
+              {"Filter by category, cuisine, dietary goal, or prep time. Every dish includes verified photography, exact measurements, and step timers."}
             </p>
           </div>
 
@@ -268,7 +255,7 @@ export default function AllRecipesClient({
             className="btn-b4 min-h-[44px] px-5 py-2.5 text-sm self-start md:self-auto shrink-0"
           >
             <Sparkle size={16} weight="duotone" />
-            <span>{t("AI Chef Studio", "এআই শেফ স্টুডিও")}</span>
+            <span>{"AI Chef Studio"}</span>
           </button>
         </header>
 
@@ -276,7 +263,6 @@ export default function AllRecipesClient({
         <section className="space-y-4">
           {/* Category tabs with exact catalog counts */}
           <CategoryFilters
-            locale={locale}
             categoryStats={categoryStats}
             totalCount={facets.total}
             selectedCategory={selectedCategory}
@@ -295,7 +281,7 @@ export default function AllRecipesClient({
               <div className="lg:col-span-5 relative flex items-center bg-[var(--color-surface)] border border-[var(--color-border)] rounded-full px-3.5 py-1.5 focus-within:border-[var(--color-terracotta)]">
                 <MagnifyingGlass size={15} className="text-[var(--color-ink-muted)] mr-2 shrink-0" />
                 <label htmlFor="catalog-search-input" className="sr-only">
-                  {t("Search catalog", "ক্যাটালগে খুঁজুন")}
+                  {"Search catalog"}
                 </label>
                 <input
                   id="catalog-search-input"
@@ -305,13 +291,13 @@ export default function AllRecipesClient({
                     setSearchQuery(e.target.value);
                     setPage(1);
                   }}
-                  placeholder={t("Search dishes or ingredients...", "খাবার বা উপকরণ লিখুন...")}
+                  placeholder={"Search dishes or ingredients..."}
                   className="w-full min-h-[34px] bg-transparent outline-none text-xs sm:text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)]"
                 />
                 {searchQuery && (
                   <button
                     type="button"
-                    aria-label={t("Clear search", "মুছুন")}
+                    aria-label={"Clear search"}
                     onClick={() => {
                       setSearchQuery("");
                       setPage(1);
@@ -326,7 +312,7 @@ export default function AllRecipesClient({
               {/* Cuisine select */}
               <div className="lg:col-span-3">
                 <label htmlFor="catalog-cuisine-select" className="sr-only">
-                  {t("Cuisine", "কুইজিন")}
+                  {"Cuisine"}
                 </label>
                 <select
                   id="catalog-cuisine-select"
@@ -338,7 +324,7 @@ export default function AllRecipesClient({
                   className="w-full min-h-[44px] px-3.5 py-2 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-xs sm:text-sm font-medium text-[var(--color-ink)]"
                 >
                   <option value="all">
-                    {t(`All cuisines (${facets.cuisines.length})`, `সব কুইজিন (${toBengaliNumber(facets.cuisines.length)})`)}
+                    {`All cuisines (${facets.cuisines.length})`}
                   </option>
                   {facets.cuisines.map((c) => (
                     <option key={c.name} value={c.name}>
@@ -351,7 +337,7 @@ export default function AllRecipesClient({
               {/* Prep time select */}
               <div className="lg:col-span-2">
                 <label htmlFor="catalog-time-select" className="sr-only">
-                  {t("Total time", "মোট সময়")}
+                  {"Total time"}
                 </label>
                 <select
                   id="catalog-time-select"
@@ -364,7 +350,7 @@ export default function AllRecipesClient({
                 >
                   {facets.prepTimes.map((pt) => (
                     <option key={pt.id} value={pt.id}>
-                      {locale === "bn" ? `${pt.label_bn} (${toBengaliNumber(pt.count)})` : `${pt.label_en} (${pt.count})`}
+                      {`${pt.label_en} (${pt.count})`}
                     </option>
                   ))}
                 </select>
@@ -373,7 +359,7 @@ export default function AllRecipesClient({
               {/* Sort select */}
               <div className="lg:col-span-2">
                 <label htmlFor="catalog-sort-select" className="sr-only">
-                  {t("Sort recipes", "সাজানোর ক্রম")}
+                  {"Sort recipes"}
                 </label>
                 <select
                   id="catalog-sort-select"
@@ -384,10 +370,10 @@ export default function AllRecipesClient({
                   }}
                   className="w-full min-h-[44px] px-3.5 py-2 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-xs sm:text-sm font-medium text-[var(--color-ink)]"
                 >
-                  <option value="featured">{t("Sort: Featured", "বাছাইকৃত")}</option>
-                  <option value="quickest">{t("Sort: Quickest", "সবচেয়ে দ্রুত")}</option>
-                  <option value="protein">{t("Sort: High Protein", "সর্বোচ্চ প্রোটিন")}</option>
-                  <option value="az">{t("Sort: A–Z", "নাম (A–Z)")}</option>
+                  <option value="featured">{"Sort: Featured"}</option>
+                  <option value="quickest">{"Sort: Quickest"}</option>
+                  <option value="protein">{"Sort: High Protein"}</option>
+                  <option value="az">{"Sort: A–Z"}</option>
                 </select>
               </div>
             </div>
@@ -395,7 +381,7 @@ export default function AllRecipesClient({
             {/* Dietary pills with exact real counts */}
             <div className="flex items-center flex-wrap gap-1.5 pt-2 border-t border-[var(--color-border)]">
               <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--color-ink-muted)] mr-1">
-                {t("Tags:", "ট্যাগ:")}
+                {"Tags:"}
               </span>
               {facets.dietary.map((d) => {
                 const active = selectedDietary === d.name;
@@ -420,7 +406,7 @@ export default function AllRecipesClient({
                         active ? "text-[var(--color-coriander-text)]" : "text-[var(--color-ink-muted)]"
                       }`}
                     >
-                      {locale === "bn" ? toBengaliNumber(d.count) : d.count}
+                      {d.count}
                     </span>
                   </button>
                 );
@@ -433,7 +419,7 @@ export default function AllRecipesClient({
                   className="ml-auto inline-flex items-center gap-1 min-h-[34px] px-3 py-1 rounded-full text-xs font-semibold text-[var(--color-terracotta-text)] hover:bg-[var(--color-terracotta-soft)] transition-colors"
                 >
                   <ArrowCounterClockwise size={13} weight="bold" />
-                  <span>{t("Reset all", "সব মুছুন")}</span>
+                  <span>{"Reset all"}</span>
                 </button>
               )}
             </div>
@@ -444,15 +430,11 @@ export default function AllRecipesClient({
         <section id="catalog-grid-top" className="scroll-mt-24 space-y-5">
           <div className="flex items-center justify-between text-xs font-mono text-[var(--color-ink-muted)] tabular-nums">
             <span>
-              {locale === "bn"
-                ? `${toBengaliNumber(filteredRecipes.length)}টি রেসিপি পাওয়া গেছে`
-                : `${filteredRecipes.length} recipes matching`}
+              {`${filteredRecipes.length} recipes matching`}
             </span>
             {totalPages > 1 && (
               <span>
-                {locale === "bn"
-                  ? `পৃষ্ঠা ${toBengaliNumber(safePage)} / ${toBengaliNumber(totalPages)}`
-                  : `Page ${safePage} of ${totalPages}`}
+                {`Page ${safePage} of ${totalPages}`}
               </span>
             )}
           </div>
@@ -460,7 +442,6 @@ export default function AllRecipesClient({
           <RecipesGrid
             recipes={pageRecipes}
             loading={false}
-            locale={locale}
             searchQuery={searchQuery}
             onResetFilters={hasActiveFilter ? clearFilters : undefined}
             onOpenAIChef={() => setIsAIChefOpen(true)}
@@ -469,14 +450,14 @@ export default function AllRecipesClient({
           {/* Numbered Pagination */}
           {totalPages > 1 && (
             <nav
-              aria-label={t("Recipe pagination", "রেসিপি পৃষ্ঠা")}
+              aria-label={"Recipe pagination"}
               className="pt-8 flex flex-wrap items-center justify-center gap-1.5"
             >
               <button
                 type="button"
                 onClick={() => goToPage(safePage - 1)}
                 disabled={safePage === 1}
-                aria-label={t("Previous page", "আগের পৃষ্ঠা")}
+                aria-label={"Previous page"}
                 className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] disabled:opacity-35 transition-colors"
               >
                 <CaretLeft size={16} weight="bold" />
@@ -502,7 +483,7 @@ export default function AllRecipesClient({
                         : "bg-[var(--color-card)] border-[var(--color-border)] text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)]"
                     }`}
                   >
-                    {locale === "bn" ? toBengaliNumber(item) : item}
+                    {item}
                   </button>
                 )
               )}
@@ -511,7 +492,7 @@ export default function AllRecipesClient({
                 type="button"
                 onClick={() => goToPage(safePage + 1)}
                 disabled={safePage === totalPages}
-                aria-label={t("Next page", "পরের পৃষ্ঠা")}
+                aria-label={"Next page"}
                 className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] disabled:opacity-35 transition-colors"
               >
                 <CaretRight size={16} weight="bold" />

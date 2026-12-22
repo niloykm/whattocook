@@ -15,7 +15,6 @@ const ChatRequestSchema = z.object({
     )
     .min(1)
     .max(50),
-  language: z.enum(["en", "bn"]).optional(),
 });
 
 // Simple timeout helper for promises (non-cancellable for SDK calls)
@@ -31,22 +30,12 @@ function withTimeout<T>(p: T | Promise<T>, ms = 10000): Promise<T> {
 
 function normalizeStr(s?: string): string {
   if (!s) return "";
-  const banglaDigits = "০১২৩৪৫৬৭৮৯";
-  const latinDigits = "0123456789";
-  let out = s
+  return s
     .toLowerCase()
     .trim()
     .replace(/[.,()\[\]"']/g, "")
     .replace(/–|—/g, "-")
     .replace(/\s+/g, " ");
-  out = out
-    .split("")
-    .map((c) => {
-      const idx = banglaDigits.indexOf(c);
-      return idx >= 0 ? latinDigits[idx] : c;
-    })
-    .join("");
-  return out;
 }
 
 // --- Tools/Functions for Gemini ---
@@ -91,7 +80,7 @@ async function findRecipesByIngredients(ingredients: string[]) {
   }));
 }
 
-async function getRecipeDetails(slug: string, language: "en" | "bn") {
+async function getRecipeDetails(slug: string) {
   const recipe = await prisma.recipe.findUnique({
     where: { slug },
     include: {
@@ -101,7 +90,6 @@ async function getRecipeDetails(slug: string, language: "en" | "bn") {
             select: {
               id: true,
               name_en: true,
-              name_bn: true,
             },
           },
         },
@@ -114,20 +102,16 @@ async function getRecipeDetails(slug: string, language: "en" | "bn") {
 
   return {
     title_en: recipe.title_en,
-    title_bn: recipe.title_bn,
     cuisine: recipe.cuisine,
     servings: recipe.servings,
     prep_time: recipe.prep_time,
     cook_time: recipe.cook_time,
-    ingredients: recipe.ingredients.map((ri) => ({
-      en: `${ri.quantity} ${ri.unit_en} ${ri.ingredient.name_en}`.trim(),
-      bn: `${ri.quantity} ${ri.unit_bn || ri.unit_en} ${ri.ingredient.name_bn || ri.ingredient.name_en}`.trim(),
-    })),
+    ingredients: recipe.ingredients.map((ri) =>
+      `${ri.quantity} ${ri.unit_en} ${ri.ingredient.name_en}`.trim()
+    ),
     steps: recipe.steps.map((s) => ({
       step: s.step_number,
-      instruction: language === "bn" ? s.instruction_bn || s.instruction_en : s.instruction_en,
-      instruction_en: s.instruction_en,
-      instruction_bn: s.instruction_bn,
+      instruction: s.instruction_en,
       timestamp: s.timestamp,
     })),
     youtube_url: recipe.youtube_url,
@@ -214,7 +198,6 @@ export async function POST(req: NextRequest) {
     }
 
     const messages = parsed.data.messages;
-    const language = parsed.data.language ?? "en";
 
     const sysPrompt = `You are an expert culinary assistant for 'What to Cook' (whattocook).
 
@@ -225,7 +208,7 @@ PRIMARY GOALS:
 4. Navigating the app's cuisines/categories (using searchRecipes and getAppMetadata).
 
 GUIDELINES:
-- User Language: ${language === "bn" ? "Bengali (বাংলা)" : "English"}. Respond in this language.
+- Respond in clear, warm English.
 - Formatting: Use Markdown for bolding, lists, and links.
 - Links: ALWAYS format recipe links as: [Recipe Title](/recipes/slug).
 - Ingredients: If suggesting a recipe, mention matching ingredients vs missing ones.
@@ -344,7 +327,7 @@ GUIDELINES:
         toolResult = await findRecipesByIngredients(list);
       } else if (name === "getRecipeDetails") {
         const slug = typeof (args as any)?.slug === "string" ? (args as any).slug : "";
-        toolResult = await getRecipeDetails(slug, language);
+        toolResult = await getRecipeDetails(slug);
       } else if (name === "searchRecipes") {
         toolResult = await searchRecipes((args as any) || {});
       } else if (name === "getAppMetadata") {

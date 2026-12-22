@@ -17,19 +17,18 @@ import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import AIChefModal from "@/components/AIChefModal";
-import { useLanguage, toBengaliNumber } from "@/components/LanguageProvider";
+import IngredientImage from "@/components/IngredientImage";
 import { getCatalogIngredientsList } from "@/data/recipesData";
 import { EASE } from "@/lib/motion";
 
 type IngredientItem = {
   id: number;
   name_en: string;
-  name_bn: string;
+  img?: string;
 };
 
 export default function RequestByIngredientsPage() {
   const router = useRouter();
-  const { locale, t } = useLanguage();
   const [allIngredients, setAllIngredients] = useState<IngredientItem[]>([]);
   const [filteredIngredients, setFilteredIngredients] = useState<IngredientItem[]>([]);
   const [selectedIngredients, setSelectedIngredients] = useState<IngredientItem[]>([]);
@@ -72,9 +71,7 @@ export default function RequestByIngredientsPage() {
     }
     const q = searchQuery.toLowerCase();
     setFilteredIngredients(
-      allIngredients.filter(
-        (ing) => ing.name_en.toLowerCase().includes(q) || ing.name_bn.includes(q)
-      )
+      allIngredients.filter((ing) => ing.name_en.toLowerCase().includes(q))
     );
   }, [searchQuery, allIngredients]);
 
@@ -123,7 +120,7 @@ export default function RequestByIngredientsPage() {
           className="inline-flex items-center gap-1.5 min-h-[40px] text-xs sm:text-sm font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] transition-colors mb-5"
         >
           <ArrowLeft size={16} weight="bold" />
-          <span>{t("Back to Requests", "অনুরোধ পৃষ্ঠায় ফিরুন")}</span>
+          <span>{"Back to Requests"}</span>
         </Link>
 
         {success ? (
@@ -137,16 +134,13 @@ export default function RequestByIngredientsPage() {
               <Check size={30} weight="bold" />
             </div>
             <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--color-ink)]">
-              {t("Request Submitted", "অনুরোধ জমা হয়েছে")}
+              {"Request Submitted"}
             </h1>
             <p className="text-sm text-[var(--color-ink-soft)] leading-relaxed">
-              {t(
-                "We will test and add a recipe matching your selected ingredients.",
-                "আপনার বাছাই করা উপকরণ দিয়ে আমরা শীঘ্রই নতুন রেসিপি যোগ করব।"
-              )}
+              {"We will test and add a recipe matching your selected ingredients."}
             </p>
             <Link href="/recipes" className="btn-b4 min-h-[44px] px-6 py-2.5 text-sm">
-              <span>{t("Browse Catalog", "সব রেসিপি দেখুন")}</span>
+              <span>{"Browse Catalog"}</span>
               <ArrowRight size={16} weight="bold" />
             </Link>
           </motion.div>
@@ -160,16 +154,13 @@ export default function RequestByIngredientsPage() {
             >
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-terracotta-text)]">
                 <Basket size={15} weight="duotone" />
-                <span>{t("Pantry Request", "উপকরণ ভিত্তিক অনুরোধ")}</span>
+                <span>{"Pantry Request"}</span>
               </div>
               <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--color-ink)]">
-                {t("Request a Recipe by Ingredients", "উপকরণ দিয়ে রেসিপি অনুরোধ করুন")}
+                {"Request a Recipe by Ingredients"}
               </h1>
               <p className="text-sm sm:text-base text-[var(--color-ink-soft)] leading-relaxed">
-                {t(
-                  "Select what is on your counter. Generate an instant recipe with AI Chef or send your list to our test kitchen.",
-                  "আপনার কাছে থাকা উপকরণ বেছে নিন — সাথে সাথে এআই শেফ দিয়ে বানান অথবা আমাদের কিচেনে অনুরোধ পাঠান।"
-                )}
+                {"Select what is on your counter. Generate an instant recipe with AI Chef or send your list to our test kitchen."}
               </p>
             </motion.header>
 
@@ -182,14 +173,14 @@ export default function RequestByIngredientsPage() {
                     className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-ink-muted)] pointer-events-none"
                   />
                   <label htmlFor="req-ing-search" className="sr-only">
-                    {t("Search ingredients", "উপকরণ খুঁজুন")}
+                    {"Search ingredients"}
                   </label>
                   <input
                     id="req-ing-search"
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder={t("Search ingredients...", "উপকরণ খুঁজুন...")}
+                    placeholder={"Search ingredients..."}
                     className={`${inputClass} pl-10 rounded-full`}
                   />
                 </div>
@@ -208,14 +199,15 @@ export default function RequestByIngredientsPage() {
                           type="button"
                           aria-pressed={active}
                           onClick={() => toggleIngredient(ingredient)}
-                          className={`min-h-[44px] px-3 py-2 rounded-xl border text-left text-xs sm:text-sm font-medium flex items-center justify-between gap-2 active:scale-[0.97] transition-[transform,background-color,border-color,color] duration-150 ${
+                          className={`min-h-[48px] px-2.5 py-2 rounded-xl border text-left text-xs sm:text-sm font-medium flex items-center justify-between gap-2 active:scale-[0.97] transition-[transform,background-color,border-color,color] duration-150 ${
                             active
                               ? "border-[var(--color-terracotta)] bg-[var(--color-terracotta-soft)] text-[var(--color-terracotta-text)] font-semibold"
                               : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-ink-soft)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-ink)]"
                           }`}
                         >
-                          <span className="truncate">
-                            {locale === "bn" ? ingredient.name_bn : ingredient.name_en}
+                          <span className="flex items-center gap-2 min-w-0">
+                            <IngredientImage name={ingredient.name_en} size="sm" />
+                            <span className="truncate">{ingredient.name_en}</span>
                           </span>
                           {active && <Check size={14} weight="bold" className="shrink-0" />}
                         </button>
@@ -229,22 +221,17 @@ export default function RequestByIngredientsPage() {
               <div className="lg:col-span-5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 sm:p-6 space-y-5 lg:sticky lg:top-24">
                 <div className="flex items-center justify-between">
                   <h2 className="font-display text-lg font-semibold text-[var(--color-ink)]">
-                    {t("Selected Ingredients", "নির্বাচিত উপকরণ")}
+                    {"Selected Ingredients"}
                   </h2>
                   <span className="px-2.5 py-0.5 rounded-full font-mono text-xs font-semibold bg-[var(--color-surface-subtle)] border border-[var(--color-border)] text-[var(--color-ink-soft)] tabular-nums">
-                    {locale === "bn"
-                      ? toBengaliNumber(selectedIngredients.length)
-                      : selectedIngredients.length}
+                    {selectedIngredients.length}
                   </span>
                 </div>
 
                 <div className="flex flex-wrap gap-1.5 min-h-[2.5rem] max-h-40 overflow-y-auto">
                   {selectedIngredients.length === 0 ? (
                     <p className="text-xs text-[var(--color-ink-muted)]">
-                      {t(
-                        "Tap ingredients on the left to build your request.",
-                        "বাঁ পাশ থেকে উপকরণ বেছে নিন।"
-                      )}
+                      {"Tap ingredients on the left to build your request."}
                     </p>
                   ) : (
                     selectedIngredients.map((ing) => (
@@ -252,9 +239,10 @@ export default function RequestByIngredientsPage() {
                         key={ing.id}
                         type="button"
                         onClick={() => toggleIngredient(ing)}
-                        className="inline-flex items-center gap-1.5 min-h-[32px] px-3 py-1 rounded-full bg-[var(--color-terracotta-soft)] border border-[var(--color-border)] text-xs font-semibold text-[var(--color-terracotta-text)] hover:opacity-85 transition-opacity"
+                        className="inline-flex items-center gap-1.5 min-h-[34px] pl-1 pr-2.5 py-0.5 rounded-full bg-[var(--color-terracotta-soft)] border border-[var(--color-border)] text-xs font-semibold text-[var(--color-terracotta-text)] hover:opacity-85 transition-opacity"
                       >
-                        <span>{locale === "bn" ? ing.name_bn : ing.name_en}</span>
+                        <IngredientImage name={ing.name_en} size="xs" className="rounded-full border-transparent" />
+                        <span>{ing.name_en}</span>
                         <X size={12} weight="bold" />
                       </button>
                     ))
@@ -264,7 +252,7 @@ export default function RequestByIngredientsPage() {
                 <div className="pt-4 border-t border-[var(--color-border)] space-y-3">
                   <div>
                     <label htmlFor="req-name" className="block text-xs font-semibold text-[var(--color-ink-soft)] mb-1">
-                      {t("Your Name (Optional)", "আপনার নাম (ঐচ্ছিক)")}
+                      {"Your Name (Optional)"}
                     </label>
                     <input
                       id="req-name"
@@ -272,12 +260,12 @@ export default function RequestByIngredientsPage() {
                       value={userName}
                       onChange={(e) => setUserName(e.target.value)}
                       className={inputClass}
-                      placeholder={t("Your name", "আপনার নাম")}
+                      placeholder={"Your name"}
                     />
                   </div>
                   <div>
                     <label htmlFor="req-email" className="block text-xs font-semibold text-[var(--color-ink-soft)] mb-1">
-                      {t("Your Email (Optional)", "আপনার ইমেইল (ঐচ্ছিক)")}
+                      {"Your Email (Optional)"}
                     </label>
                     <input
                       id="req-email"
@@ -290,7 +278,7 @@ export default function RequestByIngredientsPage() {
                   </div>
                   <div>
                     <label htmlFor="req-notes" className="block text-xs font-semibold text-[var(--color-ink-soft)] mb-1">
-                      {t("Dietary Notes", "অতিরিক্ত মন্তব্য")}
+                      {"Dietary Notes"}
                     </label>
                     <textarea
                       id="req-notes"
@@ -298,7 +286,7 @@ export default function RequestByIngredientsPage() {
                       value={additionalNotes}
                       onChange={(e) => setAdditionalNotes(e.target.value)}
                       className={`${inputClass} resize-none`}
-                      placeholder={t("Spice level, allergies, or meal style...", "ঝাল, অ্যালার্জি বা খাবারের ধরন...")}
+                      placeholder={"Spice level, allergies, or meal style..."}
                     />
                   </div>
                 </div>
@@ -311,7 +299,7 @@ export default function RequestByIngredientsPage() {
                       className="btn-b4 w-full min-h-[46px] px-5 py-2.5 text-sm"
                     >
                       <Sparkle size={16} weight="duotone" />
-                      <span>{t("Generate Instant AI Recipe", "এআই দিয়ে তাৎক্ষণিক রেসিপি")}</span>
+                      <span>{"Generate Instant AI Recipe"}</span>
                     </button>
                   )}
 
@@ -324,15 +312,13 @@ export default function RequestByIngredientsPage() {
                     {submitting ? (
                       <>
                         <CircleNotch size={16} className="animate-spin" />
-                        <span>{t("Submitting...", "জমা হচ্ছে...")}</span>
+                        <span>{"Submitting..."}</span>
                       </>
                     ) : (
                       <>
                         <Check size={16} weight="bold" />
                         <span className="tabular-nums">
-                          {locale === "bn"
-                            ? `অনুরোধ পাঠান (${toBengaliNumber(selectedIngredients.length)})`
-                            : `Send Request (${selectedIngredients.length})`}
+                          {`Send Request (${selectedIngredients.length})`}
                         </span>
                       </>
                     )}
@@ -350,7 +336,7 @@ export default function RequestByIngredientsPage() {
         isOpen={isAIChefOpen}
         onClose={() => setIsAIChefOpen(false)}
         initialIngredients={selectedIngredients.map((i) =>
-          locale === "bn" ? i.name_bn : i.name_en
+          i.name_en
         )}
       />
     </div>

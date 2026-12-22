@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import supabase from "@/lib/supabaseClient";
+import IngredientImage from "@/components/IngredientImage";
 
 export default function IngredientsPage() {
   const [q, setQ] = useState("");
@@ -104,17 +105,10 @@ export default function IngredientsPage() {
             key={ing.id}
             className="p-3 border rounded-md flex items-center justify-between"
           >
-            <div className="flex items-center gap-3">
-              <img
-                src={ing.img || `/images/placeholder-ingredient.svg`}
-                alt={ing.name_en}
-                className="w-8 h-8 object-cover rounded"
-              />
-              <div>
-                <div className="font-semibold">{ing.name_en}</div>
-                {ing.name_bn && (
-                  <div className="text-xs text-slate-500">{ing.name_bn}</div>
-                )}
+            <div className="flex items-center gap-3 min-w-0">
+              <IngredientImage name={ing.name_en} srcOverride={ing.img} size="sm" />
+              <div className="min-w-0">
+                <div className="font-semibold truncate">{ing.name_en}</div>
               </div>
             </div>
             <div>

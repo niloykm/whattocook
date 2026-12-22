@@ -4,15 +4,11 @@ import React from "react";
 import Link from "next/link";
 import { Clock, ArrowRight, Users } from "@phosphor-icons/react";
 import RecipeImage from "./RecipeImage";
-import { toBengaliNumber } from "./LanguageProvider";
-
-type Locale = "en" | "bn";
 
 type ApiRecipe = {
   id: number;
   slug: string;
   title_en: string;
-  title_bn: string;
   image: string;
   cuisine: string;
   category: string;
@@ -32,14 +28,12 @@ type ApiRecipe = {
 
 export default function RecipeCardApi({
   recipe,
-  locale = "en",
   priority = false,
 }: {
   recipe: ApiRecipe;
-  locale?: Locale;
   priority?: boolean;
 }) {
-  const title = locale === "bn" ? recipe.title_bn || recipe.title_en : recipe.title_en;
+  const title = recipe.title_en;
   const totalTime = (recipe.prep_time || 15) + (recipe.cook_time || 20);
 
   return (
@@ -68,14 +62,12 @@ export default function RecipeCardApi({
             <span className="inline-flex items-center gap-1">
               <Clock size={13} weight="duotone" aria-hidden="true" />
               <span>
-                {locale === "bn" ? `${toBengaliNumber(totalTime)} মি.` : `${totalTime}m`}
+                {`${totalTime}m`}
               </span>
             </span>
             <span>
               {recipe.macros?.calories
-                ? locale === "bn"
-                  ? `${toBengaliNumber(recipe.macros.calories)} kcal`
-                  : `${recipe.macros.calories} kcal`
+                ? `${recipe.macros.calories} kcal`
                 : recipe.difficulty}
             </span>
           </div>
@@ -92,9 +84,7 @@ export default function RecipeCardApi({
           <span className="inline-flex items-center gap-1 text-xs text-[var(--color-ink-muted)] tabular-nums">
             <Users size={13} weight="regular" aria-hidden="true" />
             <span>
-              {locale === "bn"
-                ? `${toBengaliNumber(recipe.servings)} জন`
-                : `${recipe.servings} srv`}
+              {`${recipe.servings} srv`}
             </span>
           </span>
 
@@ -102,7 +92,7 @@ export default function RecipeCardApi({
             href={`/recipes/${recipe.slug}`}
             className="inline-flex items-center gap-1 min-h-[34px] px-3 py-1 rounded-full bg-[var(--color-terracotta-soft)] text-[var(--color-terracotta-text)] hover:bg-[var(--color-terracotta)] hover:text-white text-xs font-semibold transition-colors duration-150"
           >
-            <span>{locale === "bn" ? "রান্না" : "Cook"}</span>
+            <span>{"Cook"}</span>
             <ArrowRight size={12} weight="bold" />
           </Link>
         </div>

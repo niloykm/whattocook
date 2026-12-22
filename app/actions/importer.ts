@@ -81,7 +81,7 @@ REQUIRED JSON SCHEMA:
 {
   "slug": "url-friendly-lowercase-hyphenated",
   "title_en": "English Title",
-  "title_bn": "বাংলা শিরোনাম",
+  "title_bn": "English Title",
   "cuisine": "e.g. Bengali, Indian, Italian",
   "category": "e.g. Main Course, Dessert, Snack",
   "foodCategory": "EXACTLY ONE OF: Savory, Sweet, Spicy, Sour, Dessert, Drinks, Appetizer, Soup, Salad",
@@ -92,19 +92,19 @@ REQUIRED JSON SCHEMA:
   "ingredients": [
     {
       "name_en": "English name",
-      "name_bn": "বাংলা নাম",
+      "name_bn": "English name",
       "quantity": "e.g. 2, 1/2",
       "unit_en": "e.g. cups, tablespoons, pieces",
-      "unit_bn": "e.g. কাপ, চামচ, টুকরো",
+      "unit_bn": "e.g. cups, tablespoons, pieces",
       "notes_en": "optional notes",
-      "notes_bn": "optional notes in bangla"
+      "notes_bn": "optional notes"
     }
   ],
   "steps": [
     {
       "step_number": 1,
       "instruction_en": "English instruction",
-      "instruction_bn": "বাংলা নির্দেশনা",
+      "instruction_bn": "English instruction",
       "timestamp": "1:20"
     }
   ],
@@ -115,12 +115,12 @@ REQUIRED JSON SCHEMA:
     "serving_en": "...", "serving_bn": "...",
     "storage_en": "...", "storage_bn": "...",
     "full_blog_en": "A detailed blog post (min 100 words)",
-    "full_blog_bn": "একটি বিস্তারিত ব্লগ পোস্ট (কমপক্ষে ১০০ শব্দ)"
+    "full_blog_bn": "A detailed blog post (min 100 words)"
   }
 }
 
 RULES:
-- Translate accurately between English and Bangla.
+- Write all fields in clear, natural English (duplicate English strings into *_bn fields for database compatibility).
 - Use simple, common ingredient names (e.g. "salt" not "Indian mineral water").
 - Return ONLY the JSON. No prose, no markdown fences.
 - All string fields must be non-empty.

@@ -7,6 +7,7 @@ import {
   getSeedCategories,
   normalizeIngredient,
 } from "@/data/recipesData";
+import { resolveIngredientImage } from "@/lib/ingredientImage";
 
 const hasLegacyYoutubeThumb = (url?: string | null) =>
   Boolean(url && /ytimg\.com|youtube\.com|youtu\.be/i.test(url));
@@ -53,7 +54,6 @@ function mapCatalogRecipeToApiRecipe(seed: (typeof RECIPES)[0]) {
     id: seed.id,
     slug: seed.slug,
     title_en: seed.title_en,
-    title_bn: seed.title_bn,
     description: seed.description,
     image: seed.image,
     cuisine: seed.cuisine,
@@ -75,20 +75,16 @@ function mapCatalogRecipeToApiRecipe(seed: (typeof RECIPES)[0]) {
       ingredient_id: idx + 1,
       quantity: String(ing.quantity),
       unit_en: ing.unit_en,
-      unit_bn: ing.unit_bn,
-      notes_en: ing.notes?.en || null,
-      notes_bn: ing.notes?.bn || null,
+      notes_en: ing.notes || null,
       ingredient: {
         id: idx + 1,
-        name_en: ing.name.en,
-        name_bn: ing.name.bn,
-        img: "/images/placeholder-ingredient.svg",
+        name_en: ing.name,
+        img: resolveIngredientImage(ing.name).url,
       },
     })),
     steps: seed.steps.map((st) => ({
       step_number: st.step_number,
-      instruction_en: st.instruction.en,
-      instruction_bn: st.instruction.bn,
+      instruction_en: st.instruction,
       timerMinutes: st.timerMinutes,
       tip: st.tip,
       timestamp: null,
@@ -122,7 +118,6 @@ export async function getRecipes(params: {
     filtered = filtered.filter(
       (r) =>
         normalizeIngredient(r.title_en).includes(term) ||
-        normalizeIngredient(r.title_bn).includes(term) ||
         normalizeIngredient(r.cuisine).includes(term) ||
         normalizeIngredient(r.category).includes(term) ||
         normalizeIngredient(r.foodCategory).includes(term) ||
@@ -130,8 +125,7 @@ export async function getRecipes(params: {
         r.ingredients.some(
           (ing) =>
             normalizeIngredient(ing.name_en).includes(term) ||
-            normalizeIngredient(ing.name_bn).includes(term) ||
-            normalizeIngredient(ing.name.en).includes(term)
+            normalizeIngredient(ing.name).includes(term)
         )
     );
   }

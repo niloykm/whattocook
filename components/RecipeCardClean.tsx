@@ -14,24 +14,14 @@ import { Heart as HeartIcon } from "lucide-react";
 import supabase from "@/lib/supabaseClient";
 import ingredientsData from "../lib/ingredients.json";
 
-type Locale = "en" | "bn";
-
 type Recipe = {
   id: string;
   youtubeId?: string;
   youtubeUrl?: string;
-  title: { en: string; bn: string };
+  title: string;
   thumbnail?: string;
-  ingredients: { en: string[]; bn: string[] };
+  ingredients: string[];
 };
-
-function toBengaliNumber(n: number) {
-  const map = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
-  return String(n)
-    .split("")
-    .map((d) => map[+d] ?? d)
-    .join("");
-}
 
 function getYoutubeThumbnail(id?: string) {
   if (!id) return null;
@@ -41,11 +31,10 @@ function getYoutubeThumbnail(id?: string) {
 function getIngredientIcon(name: string) {
   const ingredients = ingredientsData as any[];
   const found = ingredients.find(
-    (i) => i.name_en === name || i.name_bn === name
+    (i) => i.name_en.toLowerCase() === name.toLowerCase()
   );
-  if (found) return found.img;
+  if (found?.img) return found.img;
 
-  // TheMealDB uses capitalized names for icons
   const formatted = name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
   return `https://www.themealdb.com/images/ingredients/${formatted}-Small.png`;
 }
@@ -55,7 +44,6 @@ export default function RecipeCardClean({
   matchPercent,
   have,
   total,
-  locale = "en",
   onOpenVideo,
   pantry = [],
 }: {
@@ -63,7 +51,6 @@ export default function RecipeCardClean({
   matchPercent: number;
   have: number;
   total: number;
-  locale?: Locale;
   onOpenVideo: (id: string) => void;
   pantry?: string[];
 }) {
@@ -282,13 +269,13 @@ export default function RecipeCardClean({
       setWishlistLoading((prev) => ({ ...prev, [name]: false }));
     }
   };
-  const title = recipe.title[locale] || recipe.title.en;
+  const title = recipe.title;
   const thumbnail = recipe.youtubeId
     ? getYoutubeThumbnail(recipe.youtubeId)
     : recipe.thumbnail;
   const pct = Math.round(matchPercent * 100);
 
-  const recipeIngredients = recipe.ingredients[locale];
+  const recipeIngredients = recipe.ingredients;
   useEffect(() => {
     try {
       const normalized = recipeIngredients.map((r) => r.toLowerCase().trim());
@@ -343,7 +330,7 @@ export default function RecipeCardClean({
                 : "bg-red-500 text-white"
             }`}
           >
-            {pct}% {locale === "en" ? "Match" : "মিল"}
+            {pct}% {"Match"}
           </div>
         </div>
 
@@ -351,10 +338,10 @@ export default function RecipeCardClean({
         {allergyMatches.length > 0 && (
           <div className="absolute top-4 right-4 z-20">
             <div className="px-3 py-1.5 rounded-full font-black text-[10px] uppercase tracking-wider shadow-lg bg-red-600 text-white">
-              {locale === "en" ? "Allergy Alert" : "অ্যালার্জি সতর্কতা"}
+              {"Allergy Alert"}
             </div>
             <div className="mt-1 text-xs bg-white/90">
-              {locale === "en" ? "Contains:" : "উপাদান:"}{" "}
+              {"Contains:"}{" "}
               {allergyMatches.slice(0, 3).join(", ")}
             </div>
           </div>
@@ -393,7 +380,7 @@ export default function RecipeCardClean({
         <div className="flex items-center gap-4 mb-4 text-[10px] font-bold text-slate-400">
           <div
             className="flex items-center gap-1.5"
-            title={locale === "en" ? "Match Count" : "মিলের সংখ্যা"}
+            title={"Match Count"}
           >
             <CheckCircle2
               size={12}
@@ -401,7 +388,7 @@ export default function RecipeCardClean({
             />
             <span>
               <span className="text-[8px] text-slate-400">
-                {locale === "en" ? "HAVE:" : "মিল:"}
+                {"HAVE:"}
               </span>
               {have}/{total}
             </span>
@@ -448,7 +435,7 @@ export default function RecipeCardClean({
         <div className="mt-auto pt-4 border-t border-slate-100">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-red-600 flex items-center gap-1.5 group-hover:text-red-700 transition-colors">
-              {locale === "en" ? "Watch Video" : "ভিডিও দেখুন"}
+              {"Watch Video"}
               <svg
                 width="14"
                 height="14"
@@ -469,7 +456,7 @@ export default function RecipeCardClean({
                 disabled={isFavLoading}
                 className="p-2 rounded-xl hover:bg-red-50 transition-[transform,opacity,background-color,border-color] active:scale-95 border-2 border-transparent hover:border-red-200 disabled:opacity-70"
                 title={
-                  locale === "en" ? "Add to favorites" : "প্রিয়তে যোগ করুন"
+                  "Add to favorites"
                 }
                 onMouseDown={(e) => e.stopPropagation()}
               >

@@ -14,8 +14,6 @@ import {
   CookingPot,
 } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useLanguage } from "./LanguageProvider";
-import LanguageToggle from "./LanguageToggle";
 import ThemeToggle from "./ThemeToggle";
 import AuthButton from "./AuthButton";
 import WhatToCookLogo from "./WhatToCookLogo";
@@ -54,7 +52,6 @@ export default function Navbar({
   onSelectSuggestion: controlledSelect,
   onOpenAIChef,
 }: NavbarProps) {
-  const { locale, t } = useLanguage();
   const pathname = usePathname();
   const router = useRouter();
   const reduced = useReducedMotion();
@@ -82,7 +79,6 @@ export default function Navbar({
     return RECIPES.filter(
       (r) =>
         r.title_en.toLowerCase().includes(q) ||
-        r.title_bn.toLowerCase().includes(q) ||
         r.cuisine.toLowerCase().includes(q) ||
         r.category.toLowerCase().includes(q) ||
         r.tags.some((tag) => tag.toLowerCase().includes(q))
@@ -90,7 +86,6 @@ export default function Navbar({
       .slice(0, 6)
       .map((r) => ({
         label: r.title_en,
-        label_bn: r.title_bn,
         slug: r.slug,
         cuisine: r.cuisine,
         type: "recipe",
@@ -201,7 +196,7 @@ export default function Navbar({
   return (
     <>
       <nav
-        aria-label={t("Primary navigation", "প্রধান নেভিগেশন")}
+        aria-label={"Primary navigation"}
         className="sticky top-0 z-40 border-b border-[var(--color-border)] bg-[var(--color-surface)]/88 backdrop-blur-md"
       >
         <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
@@ -212,7 +207,7 @@ export default function Navbar({
                 href="/"
                 onClick={handleLogoClick}
                 className="inline-flex items-center min-h-[44px] pr-1 group"
-                aria-label={t("whattoCook Home", "whattoCook হোম")}
+                aria-label={"whattoCook Home"}
               >
                 <WhatToCookLogo size={26} wordmarkClassName="text-[15px] sm:text-lg" />
               </Link>
@@ -225,7 +220,7 @@ export default function Navbar({
                 className={navLinkClass(pathname === "/recipes" || pathname?.startsWith("/recipes/"))}
               >
                 <BookOpen size={15} weight={pathname?.startsWith("/recipes") ? "duotone" : "regular"} />
-                <span>{t("All Recipes", "সব রেসিপি")}</span>
+                <span>{"All Recipes"}</span>
               </Link>
 
               <button
@@ -234,7 +229,7 @@ export default function Navbar({
                 className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-full text-xs sm:text-[13px] font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] hover:bg-[var(--color-terracotta-soft)] transition-colors duration-150"
               >
                 <Sparkle size={15} weight="duotone" className="text-[var(--color-terracotta-text)]" />
-                <span>{t("AI Chef Studio", "এআই শেফ স্টুডিও")}</span>
+                <span>{"AI Chef Studio"}</span>
               </button>
 
               <Link
@@ -245,7 +240,7 @@ export default function Navbar({
                   size={15}
                   weight={pathname?.startsWith("/request-recipe") ? "duotone" : "regular"}
                 />
-                <span>{t("Request", "অনুরোধ")}</span>
+                <span>{"Request"}</span>
               </Link>
             </div>
 
@@ -261,13 +256,13 @@ export default function Navbar({
                 aria-hidden="true"
               />
               <label htmlFor="navbar-desktop-search" className="sr-only">
-                {t("Search by dish or ingredient", "খাবার বা উপকরণ খুঁজুন")}
+                {"Search by dish or ingredient"}
               </label>
               <input
                 ref={searchInputRef}
                 id="navbar-desktop-search"
                 type="text"
-                placeholder={t("Search dish or ingredient...", "খাবার বা উপকরণ খুঁজুন...")}
+                placeholder={"Search dish or ingredient..."}
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
@@ -285,7 +280,7 @@ export default function Navbar({
               {searchQuery ? (
                 <button
                   type="button"
-                  aria-label={t("Clear search", "অনুসন্ধান মুছুন")}
+                  aria-label={"Clear search"}
                   onClick={() => setSearchQuery("")}
                   className="p-1 text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] rounded-full transition-colors"
                 >
@@ -321,7 +316,7 @@ export default function Navbar({
                             className="text-[var(--color-terracotta-text)] shrink-0"
                           />
                           <span className="text-xs font-medium text-[var(--color-ink)] truncate">
-                            {locale === "bn" ? s.label_bn || s.label : s.label}
+                            {s.label}
                           </span>
                         </div>
                         {s.cuisine && (
@@ -338,7 +333,7 @@ export default function Navbar({
 
             {/* Right Controls */}
             <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-              <LanguageToggle />
+              
               <ThemeToggle className="min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px]" />
 
               <div className="hidden sm:flex items-center">
@@ -354,7 +349,7 @@ export default function Navbar({
                     setMobileMenuOpen(false);
                   }}
                   className="min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] active:scale-[0.97] transition-[transform,background-color] duration-150"
-                  aria-label={t("Toggle search", "অনুসন্ধান খুলুন")}
+                  aria-label={"Toggle search"}
                   aria-expanded={mobileSearchOpen}
                 >
                   <MagnifyingGlass size={17} weight="regular" />
@@ -367,7 +362,7 @@ export default function Navbar({
                     setMobileSearchOpen(false);
                   }}
                   className="min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] active:scale-[0.97] transition-[transform,background-color] duration-150"
-                  aria-label={t("Toggle menu", "মেনু খুলুন")}
+                  aria-label={"Toggle menu"}
                   aria-expanded={mobileMenuOpen}
                 >
                   {mobileMenuOpen ? <X size={17} weight="bold" /> : <List size={17} weight="bold" />}
@@ -392,12 +387,12 @@ export default function Navbar({
                     className="text-[var(--color-ink-muted)] mr-2 shrink-0"
                   />
                   <label htmlFor="navbar-mobile-search" className="sr-only">
-                    {t("Search recipes or ingredients", "খাবার বা উপকরণ খুঁজুন")}
+                    {"Search recipes or ingredients"}
                   </label>
                   <input
                     id="navbar-mobile-search"
                     type="text"
-                    placeholder={t("Search recipes or ingredients...", "খাবার বা উপকরণ খুঁজুন...")}
+                    placeholder={"Search recipes or ingredients..."}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onKeyDown={(e) => {
@@ -411,7 +406,7 @@ export default function Navbar({
                   />
                   <button
                     type="button"
-                    aria-label={t("Submit search", "অনুসন্ধান জমা দিন")}
+                    aria-label={"Submit search"}
                     onClick={() => {
                       triggerSearchEnter();
                       setMobileSearchOpen(false);
@@ -441,7 +436,7 @@ export default function Navbar({
                   className="flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-medium text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] transition-colors"
                 >
                   <BookOpen size={18} weight="duotone" className="text-[var(--color-ink-soft)]" />
-                  <span>{t("All Recipes", "সব রেসিপি")}</span>
+                  <span>{"All Recipes"}</span>
                 </Link>
 
                 <button
@@ -450,7 +445,7 @@ export default function Navbar({
                   className="w-full flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-semibold text-[var(--color-terracotta-text)] bg-[var(--color-terracotta-soft)] text-left transition-colors"
                 >
                   <Sparkle size={18} weight="duotone" />
-                  <span>{t("AI Chef Studio", "এআই শেফ স্টুডিও")}</span>
+                  <span>{"AI Chef Studio"}</span>
                 </button>
 
                 <Link
@@ -459,12 +454,12 @@ export default function Navbar({
                   className="flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-medium text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] transition-colors"
                 >
                   <NotePencil size={18} weight="duotone" className="text-[var(--color-ink-soft)]" />
-                  <span>{t("Request a Recipe", "রেসিপি অনুরোধ করুন")}</span>
+                  <span>{"Request a Recipe"}</span>
                 </Link>
 
                 <div className="pt-2 border-t border-[var(--color-border)] px-2 sm:hidden flex items-center justify-between">
                   <span className="text-xs text-[var(--color-ink-muted)] font-medium">
-                    {t("Account", "অ্যাকাউন্ট")}
+                    {"Account"}
                   </span>
                   <AuthButton inline />
                 </div>

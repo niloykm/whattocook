@@ -52,7 +52,7 @@ async function upsertFoodCatalog() {
       const createdRecord = await prisma.ingredient.create({
         data: {
           name_en: entry.englishName,
-          name_bn: entry.banglaName,
+          name_bn: entry.banglaName || entry.englishName,
           img: imgUrl,
           phonetic: phonetics,
         },

@@ -15,7 +15,7 @@ import {
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { useLanguage, toBengaliNumber } from "@/components/LanguageProvider";
+import IngredientImage from "@/components/IngredientImage";
 import { EASE } from "@/lib/motion";
 
 type IngredientInput = {
@@ -33,18 +33,17 @@ type StepInput = {
 };
 
 const FOOD_CATEGORIES = [
-  { value: "Savory", label_en: "Savory", label_bn: "ঝাল / নোনতা" },
-  { value: "Lunch", label_en: "Lunch", label_bn: "দুপুরের খাবার" },
-  { value: "Dinner", label_en: "Dinner", label_bn: "রাতের খাবার" },
-  { value: "Breakfast", label_en: "Breakfast", label_bn: "নাস্তা" },
-  { value: "Snack", label_en: "Snack", label_bn: "স্ন্যাকস" },
-  { value: "Dessert", label_en: "Dessert", label_bn: "ডেজার্ট" },
-  { value: "Side Dish", label_en: "Side Dish", label_bn: "সাইড ডিশ" },
+  { value: "Savory", label_en: "Savory" },
+  { value: "Lunch", label_en: "Lunch" },
+  { value: "Dinner", label_en: "Dinner" },
+  { value: "Breakfast", label_en: "Breakfast" },
+  { value: "Snack", label_en: "Snack" },
+  { value: "Dessert", label_en: "Dessert" },
+  { value: "Side Dish", label_en: "Side Dish" },
 ];
 
 export default function SubmitRecipePage() {
   const router = useRouter();
-  const { locale, t } = useLanguage();
   const [currentStep, setCurrentStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -97,7 +96,12 @@ export default function SubmitRecipePage() {
 
   const handleSubmit = async () => {
     setSubmitting(true);
-    const recipeData = { ...formData, ingredients, steps };
+    const recipeData = {
+      ...formData,
+      title_bn: formData.title_en,
+      ingredients: ingredients.map((i) => ({ ...i, name_bn: i.name_en, unit_bn: i.unit_en })),
+      steps: steps.map((s) => ({ ...s, instruction_bn: s.instruction_en })),
+    };
 
     try {
       try {
@@ -143,7 +147,7 @@ export default function SubmitRecipePage() {
           className="inline-flex items-center gap-1.5 min-h-[40px] text-xs sm:text-sm font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] transition-colors mb-5"
         >
           <ArrowLeft size={16} weight="bold" />
-          <span>{t("Back to Requests", "অনুরোধ পৃষ্ঠায় ফিরুন")}</span>
+          <span>{"Back to Requests"}</span>
         </Link>
 
         {success ? (
@@ -157,17 +161,14 @@ export default function SubmitRecipePage() {
               <Check size={30} weight="bold" />
             </div>
             <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--color-ink)]">
-              {t("Recipe Submitted", "রেসিপি জমা হয়েছে")}
+              {"Recipe Submitted"}
             </h1>
             <p className="text-sm sm:text-base text-[var(--color-ink-soft)] max-w-md mx-auto leading-relaxed">
-              {t(
-                "Thank you for sharing your dish. We saved a local copy and will review it for the catalog shortly.",
-                "আপনার রেসিপি শেয়ার করার জন্য ধন্যবাদ! আমরা এটি সংরক্ষণ করেছি এবং শীঘ্রই যাচাই করব।"
-              )}
+              {"Thank you for sharing your dish. We saved a local copy and will review it for the catalog shortly."}
             </p>
             <div className="pt-2">
               <Link href="/recipes" className="btn-b4 min-h-[44px] px-6 py-2.5 text-sm">
-                <span>{t("Browse Catalog", "সব রেসিপি দেখুন")}</span>
+                <span>{"Browse Catalog"}</span>
                 <ArrowRight size={16} weight="bold" />
               </Link>
             </div>
@@ -177,10 +178,10 @@ export default function SubmitRecipePage() {
             <header className="space-y-2">
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-terracotta-text)]">
                 <NotePencil size={15} weight="duotone" />
-                <span>{t("Community Submission", "কমিউনিটি রেসিপি")}</span>
+                <span>{"Community Submission"}</span>
               </div>
               <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--color-ink)]">
-                {t("Submit Your Recipe", "আপনার রেসিপি জমা দিন")}
+                {"Submit Your Recipe"}
               </h1>
             </header>
 
@@ -199,9 +200,7 @@ export default function SubmitRecipePage() {
                 ))}
               </div>
               <p className="text-xs font-mono text-[var(--color-ink-muted)] tabular-nums">
-                {locale === "bn"
-                  ? `ধাপ ${toBengaliNumber(currentStep)} / ${toBengaliNumber(totalSteps)}`
-                  : `Step ${currentStep} of ${totalSteps}`}
+                {`Step ${currentStep} of ${totalSteps}`}
               </p>
             </div>
 
@@ -218,42 +217,27 @@ export default function SubmitRecipePage() {
                     className="space-y-5"
                   >
                     <h2 className="font-display text-xl font-semibold text-[var(--color-ink)]">
-                      {t("Basic Information", "মৌলিক তথ্য")}
+                      {"Basic Information"}
                     </h2>
 
-                    <div className="grid sm:grid-cols-2 gap-4">
-                      <div>
-                        <label htmlFor="sub-title-en" className={labelClass}>
-                          {t("Recipe Name (English)", "রেসিপির নাম (ইংরেজি)")}
-                        </label>
-                        <input
-                          id="sub-title-en"
-                          type="text"
-                          value={formData.title_en}
-                          onChange={(e) => setFormData({ ...formData, title_en: e.target.value })}
-                          className={inputClass}
-                          placeholder="e.g., Shorshe Ilish"
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor="sub-title-bn" className={labelClass}>
-                          {t("Recipe Name (Bangla)", "রেসিপির নাম (বাংলা)")}
-                        </label>
-                        <input
-                          id="sub-title-bn"
-                          type="text"
-                          value={formData.title_bn}
-                          onChange={(e) => setFormData({ ...formData, title_bn: e.target.value })}
-                          className={`${inputClass} font-bangla`}
-                          placeholder="যেমন: সর্ষে ইলিশ"
-                        />
-                      </div>
+                    <div>
+                      <label htmlFor="sub-title-en" className={labelClass}>
+                        Recipe Name
+                      </label>
+                      <input
+                        id="sub-title-en"
+                        type="text"
+                        value={formData.title_en}
+                        onChange={(e) => setFormData({ ...formData, title_en: e.target.value, title_bn: e.target.value })}
+                        className={inputClass}
+                        placeholder="e.g., Classic Shorshe Ilish"
+                      />
                     </div>
 
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div>
                         <label htmlFor="sub-cuisine" className={labelClass}>
-                          {t("Cuisine", "খাবারের ধরন")}
+                          {"Cuisine"}
                         </label>
                         <input
                           id="sub-cuisine"
@@ -266,7 +250,7 @@ export default function SubmitRecipePage() {
                       </div>
                       <div>
                         <label htmlFor="sub-meal" className={labelClass}>
-                          {t("Meal Category", "খাবারের বিভাগ")}
+                          {"Meal Category"}
                         </label>
                         <select
                           id="sub-meal"
@@ -276,7 +260,7 @@ export default function SubmitRecipePage() {
                         >
                           {FOOD_CATEGORIES.map((cat) => (
                             <option key={cat.value} value={cat.value}>
-                              {locale === "bn" ? cat.label_bn : cat.label_en}
+                              {cat.label_en}
                             </option>
                           ))}
                         </select>
@@ -286,7 +270,7 @@ export default function SubmitRecipePage() {
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                       <div>
                         <label htmlFor="sub-prep" className={labelClass}>
-                          {t("Prep (min)", "প্রস্তুতি (মি.)")}
+                          {"Prep (min)"}
                         </label>
                         <input
                           id="sub-prep"
@@ -301,7 +285,7 @@ export default function SubmitRecipePage() {
                       </div>
                       <div>
                         <label htmlFor="sub-cook" className={labelClass}>
-                          {t("Cook (min)", "রান্না (মি.)")}
+                          {"Cook (min)"}
                         </label>
                         <input
                           id="sub-cook"
@@ -316,7 +300,7 @@ export default function SubmitRecipePage() {
                       </div>
                       <div>
                         <label htmlFor="sub-serv" className={labelClass}>
-                          {t("Servings", "পরিবেশন")}
+                          {"Servings"}
                         </label>
                         <input
                           id="sub-serv"
@@ -331,7 +315,7 @@ export default function SubmitRecipePage() {
                       </div>
                       <div>
                         <label htmlFor="sub-diff" className={labelClass}>
-                          {t("Difficulty", "কঠিনতা")}
+                          {"Difficulty"}
                         </label>
                         <select
                           id="sub-diff"
@@ -339,9 +323,9 @@ export default function SubmitRecipePage() {
                           onChange={(e) => setFormData({ ...formData, difficulty: e.target.value })}
                           className={inputClass}
                         >
-                          <option value="Easy">{t("Easy", "সহজ")}</option>
-                          <option value="Medium">{t("Medium", "মাঝারি")}</option>
-                          <option value="Hard">{t("Hard", "কঠিন")}</option>
+                          <option value="Easy">{"Easy"}</option>
+                          <option value="Medium">{"Medium"}</option>
+                          <option value="Hard">{"Hard"}</option>
                         </select>
                       </div>
                     </div>
@@ -358,7 +342,7 @@ export default function SubmitRecipePage() {
                     className="space-y-4"
                   >
                     <h2 className="font-display text-xl font-semibold text-[var(--color-ink)]">
-                      {t("Ingredients", "উপকরণসমূহ")}
+                      {"Ingredients"}
                     </h2>
 
                     <div className="space-y-3 max-h-[26rem] overflow-y-auto pr-1">
@@ -368,46 +352,40 @@ export default function SubmitRecipePage() {
                           className="p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] space-y-3"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-mono font-semibold text-[var(--color-ink-soft)] tabular-nums">
-                              {t("Ingredient", "উপকরণ")} #{index + 1}
+                            <span className="flex items-center gap-2 text-xs font-mono font-semibold text-[var(--color-ink-soft)] tabular-nums">
+                              <IngredientImage name={ing.name_en.trim() || "Spices"} size="sm" />
+                              <span>Ingredient #{index + 1}</span>
                             </span>
                             {ingredients.length > 1 && (
                               <button
                                 type="button"
                                 onClick={() => removeIngredient(index)}
-                                aria-label={t("Remove ingredient", "উপকরণ সরান")}
+                                aria-label={"Remove ingredient"}
                                 className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-[var(--color-terracotta-text)] hover:bg-[var(--color-terracotta-soft)] transition-colors"
                               >
                                 <Trash size={16} />
                               </button>
                             )}
                           </div>
-                          <div className="grid sm:grid-cols-2 gap-2.5">
+                          <div className="grid sm:grid-cols-3 gap-2.5">
                             <input
                               type="text"
-                              placeholder={t("Name (English)", "নাম (ইংরেজি)")}
+                              placeholder="Ingredient name"
                               value={ing.name_en}
                               onChange={(e) => {
                                 const next = [...ingredients];
-                                next[index] = { ...next[index], name_en: e.target.value };
+                                next[index] = {
+                                  ...next[index],
+                                  name_en: e.target.value,
+                                  name_bn: e.target.value,
+                                };
                                 setIngredients(next);
                               }}
                               className={inputClass}
                             />
                             <input
                               type="text"
-                              placeholder={t("Name (Bangla)", "নাম (বাংলা)")}
-                              value={ing.name_bn}
-                              onChange={(e) => {
-                                const next = [...ingredients];
-                                next[index] = { ...next[index], name_bn: e.target.value };
-                                setIngredients(next);
-                              }}
-                              className={`${inputClass} font-bangla`}
-                            />
-                            <input
-                              type="text"
-                              placeholder={t("Quantity (e.g. 2)", "পরিমাণ (যেমন: ২)")}
+                              placeholder="Quantity (e.g. 2)"
                               value={ing.quantity}
                               onChange={(e) => {
                                 const next = [...ingredients];
@@ -418,7 +396,7 @@ export default function SubmitRecipePage() {
                             />
                             <input
                               type="text"
-                              placeholder={t("Unit (cups, tbsp, g)", "একক (কাপ, চামচ, গ্রাম)")}
+                              placeholder="Unit (cups, tbsp, g)"
                               value={ing.unit_en}
                               onChange={(e) => {
                                 const next = [...ingredients];
@@ -442,7 +420,7 @@ export default function SubmitRecipePage() {
                       className="btn-b4-ghost min-h-[44px] px-4 py-2 text-xs sm:text-sm"
                     >
                       <Plus size={16} weight="bold" />
-                      <span>{t("Add Ingredient", "আরও উপকরণ যোগ করুন")}</span>
+                      <span>{"Add Ingredient"}</span>
                     </button>
                   </motion.div>
                 )}
@@ -457,7 +435,7 @@ export default function SubmitRecipePage() {
                     className="space-y-4"
                   >
                     <h2 className="font-display text-xl font-semibold text-[var(--color-ink)]">
-                      {t("Cooking Steps", "রান্নার ধাপসমূহ")}
+                      {"Cooking Steps"}
                     </h2>
 
                     <div className="space-y-3 max-h-[26rem] overflow-y-auto pr-1">
@@ -468,13 +446,13 @@ export default function SubmitRecipePage() {
                         >
                           <div className="flex items-center justify-between">
                             <span className="text-xs font-mono font-semibold text-[var(--color-ink-soft)] tabular-nums">
-                              {t("Step", "ধাপ")} {step.step_number}
+                              {"Step"} {step.step_number}
                             </span>
                             {steps.length > 1 && (
                               <button
                                 type="button"
                                 onClick={() => removeStep(index)}
-                                aria-label={t("Remove step", "ধাপ সরান")}
+                                aria-label={"Remove step"}
                                 className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-[var(--color-terracotta-text)] hover:bg-[var(--color-terracotta-soft)] transition-colors"
                               >
                                 <Trash size={16} />
@@ -483,25 +461,18 @@ export default function SubmitRecipePage() {
                           </div>
                           <textarea
                             rows={2}
-                            placeholder={t("Instruction (English)", "নির্দেশনা (ইংরেজি)")}
+                            placeholder="Describe this cooking step..."
                             value={step.instruction_en}
                             onChange={(e) => {
                               const next = [...steps];
-                              next[index] = { ...next[index], instruction_en: e.target.value };
+                              next[index] = {
+                                ...next[index],
+                                instruction_en: e.target.value,
+                                instruction_bn: e.target.value,
+                              };
                               setSteps(next);
                             }}
                             className={`${inputClass} resize-none`}
-                          />
-                          <textarea
-                            rows={2}
-                            placeholder={t("Instruction (Bangla)", "নির্দেশনা (বাংলা)")}
-                            value={step.instruction_bn}
-                            onChange={(e) => {
-                              const next = [...steps];
-                              next[index] = { ...next[index], instruction_bn: e.target.value };
-                              setSteps(next);
-                            }}
-                            className={`${inputClass} font-bangla resize-none`}
                           />
                         </div>
                       ))}
@@ -513,7 +484,7 @@ export default function SubmitRecipePage() {
                       className="btn-b4-ghost min-h-[44px] px-4 py-2 text-xs sm:text-sm"
                     >
                       <Plus size={16} weight="bold" />
-                      <span>{t("Add Step", "নতুন ধাপ যোগ করুন")}</span>
+                      <span>{"Add Step"}</span>
                     </button>
                   </motion.div>
                 )}
@@ -528,11 +499,11 @@ export default function SubmitRecipePage() {
                     className="space-y-4"
                   >
                     <h2 className="font-display text-xl font-semibold text-[var(--color-ink)]">
-                      {t("Your Details (Optional)", "আপনার তথ্য (ঐচ্ছিক)")}
+                      {"Your Details (Optional)"}
                     </h2>
                     <div>
                       <label htmlFor="sub-name" className={labelClass}>
-                        {t("Your Name", "আপনার নাম")}
+                        {"Your Name"}
                       </label>
                       <input
                         id="sub-name"
@@ -540,12 +511,12 @@ export default function SubmitRecipePage() {
                         value={formData.userName}
                         onChange={(e) => setFormData({ ...formData, userName: e.target.value })}
                         className={inputClass}
-                        placeholder={t("Name for credit", "কৃতজ্ঞতা প্রকাশের জন্য নাম")}
+                        placeholder={"Name for credit"}
                       />
                     </div>
                     <div>
                       <label htmlFor="sub-email" className={labelClass}>
-                        {t("Your Email", "আপনার ইমেইল")}
+                        {"Your Email"}
                       </label>
                       <input
                         id="sub-email"
@@ -556,10 +527,7 @@ export default function SubmitRecipePage() {
                         placeholder="cook@example.com"
                       />
                       <p className="text-xs text-[var(--color-ink-muted)] mt-1.5">
-                        {t(
-                          "We will notify you when your recipe goes live.",
-                          "রেসিপি প্রকাশিত হলে আপনাকে জানানো হবে।"
-                        )}
+                        {"We will notify you when your recipe goes live."}
                       </p>
                     </div>
                   </motion.div>
@@ -575,7 +543,7 @@ export default function SubmitRecipePage() {
                   className="btn-b4-ghost min-h-[44px] px-5 py-2.5 text-sm disabled:opacity-40"
                 >
                   <ArrowLeft size={16} weight="bold" />
-                  <span>{t("Previous", "পূর্ববর্তী")}</span>
+                  <span>{"Previous"}</span>
                 </button>
 
                 {currentStep < totalSteps ? (
@@ -584,7 +552,7 @@ export default function SubmitRecipePage() {
                     onClick={() => setCurrentStep((s) => s + 1)}
                     className="btn-b4 min-h-[44px] px-6 py-2.5 text-sm"
                   >
-                    <span>{t("Next", "পরবর্তী")}</span>
+                    <span>{"Next"}</span>
                     <ArrowRight size={16} weight="bold" />
                   </button>
                 ) : (
@@ -597,12 +565,12 @@ export default function SubmitRecipePage() {
                     {submitting ? (
                       <>
                         <CircleNotch size={16} className="animate-spin" />
-                        <span>{t("Submitting...", "জমা হচ্ছে...")}</span>
+                        <span>{"Submitting..."}</span>
                       </>
                     ) : (
                       <>
                         <Check size={16} weight="bold" />
-                        <span>{t("Submit Recipe", "রেসিপি জমা দিন")}</span>
+                        <span>{"Submit Recipe"}</span>
                       </>
                     )}
                   </button>

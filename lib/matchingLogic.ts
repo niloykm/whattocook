@@ -6,9 +6,9 @@ export type SimpleRecipe = {
   slug: string;
   youtubeUrl: string;
   thumbnail: string;
-  title: { en: string; bn: string };
-  ingredients: { en: string[]; bn: string[] };
-  instructions: { en: string; bn: string };
+  title: string;
+  ingredients: string[];
+  instructions: string;
 };
 
 export type MatchResult = {
@@ -26,27 +26,18 @@ function toSimple(r: CulinaryRecipe): SimpleRecipe {
     youtubeUrl: "",
     thumbnail: r.image,
     title: r.title,
-    ingredients: {
-      en: r.ingredients.map((i) => i.name_en),
-      bn: r.ingredients.map((i) => i.name_bn),
-    },
-    instructions: {
-      en: r.steps.map((s) => s.instruction_en).join("\n"),
-      bn: r.steps.map((s) => s.instruction_bn).join("\n"),
-    },
+    ingredients: r.ingredients.map((i) => i.name_en),
+    instructions: r.steps.map((s) => s.instruction_en).join("\n"),
   };
 }
 
 export const allRecipes: SimpleRecipe[] = RECIPES.map(toSimple);
 
-export function matchRecipesClient(
-  selectedIngredients: string[],
-  locale: "en" | "bn" = "en"
-) {
+export function matchRecipesClient(selectedIngredients: string[]) {
   const pantry = new Set(selectedIngredients.filter(Boolean).map(normalizeIngredient));
 
   const results: MatchResult[] = allRecipes.map((r) => {
-    const ingredients = r.ingredients[locale] || [];
+    const ingredients = r.ingredients || [];
     let have = 0;
     const missing: string[] = [];
 
