@@ -206,7 +206,7 @@ export default function RecipesManagement() {
           {selectedIds.length > 0 && (
             <button
               onClick={() => setShowBulkDeleteConfirm(true)}
-              className="flex items-center gap-2 px-6 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold transition-all shadow-lg shadow-red-600/20"
+              className="flex items-center gap-2 px-6 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold transition-[transform,opacity,background-color,border-color] shadow-lg shadow-red-600/20"
             >
               <Trash2 size={20} />
               Delete {selectedIds.length} Selected
@@ -343,7 +343,7 @@ export default function RecipesManagement() {
                 selectedIds.includes(recipe.id)
                   ? "border-blue-500 bg-blue-50/10"
                   : "border-gray-200"
-              } hover:border-gray-300 transition-all shadow-sm hover:shadow-md cursor-pointer`}
+              } hover:border-gray-300 transition-[transform,opacity,background-color,border-color] shadow-sm hover:shadow-md cursor-pointer`}
               onClick={() => toggleSelectOne(recipe.id)}
             >
               <div className="flex items-center gap-6">

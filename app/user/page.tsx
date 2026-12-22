@@ -102,7 +102,7 @@ export default function UserProfilePage() {
         </p>
         <Link
           href="/"
-          className="bg-gradient-to-r from-indigo-600 to-violet-600 text-white px-8 py-4 rounded-2xl font-bold shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all"
+          className="bg-gradient-to-r from-indigo-600 to-violet-600 text-white px-8 py-4 rounded-2xl font-bold shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-[transform,opacity,background-color,border-color]"
         >
           Go Back Home
         </Link>

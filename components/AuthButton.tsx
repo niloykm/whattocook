@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import supabase from "@/lib/supabaseClient";
 import Link from "next/link";
-import { LogIn, Heart, ShoppingCart, User } from "lucide-react";
+import { SignIn, Heart, ShoppingCart, User } from "@phosphor-icons/react";
 
 type AuthButtonProps = {
   inline?: boolean;
@@ -18,13 +18,12 @@ export default function AuthButton({ inline }: AuthButtonProps) {
 
   useEffect(() => {
     if (!supabase) {
-      // If Supabase isn't configured, allow a local dev fallback using localStorage
       if (isDev) {
         const raw = localStorage.getItem("wtc_dev_user");
         if (raw) {
           try {
             setUser(JSON.parse(raw));
-          } catch (e) {}
+          } catch {}
         }
       }
       return;
@@ -36,10 +35,9 @@ export default function AuthButton({ inline }: AuthButtonProps) {
         const { data } = await supabase.auth.getSession();
         if (!mounted) return;
         setUser((data as any)?.session?.user ?? null);
-      } catch (e) {}
+      } catch {}
     })();
 
-    // Check Supabase availability via our own API so the browser never hits a dead host
     (async () => {
       try {
         const res = await fetch("/api/auth/status");
@@ -50,12 +48,9 @@ export default function AuthButton({ inline }: AuthButtonProps) {
         if (!available) {
           try {
             supabase.auth.stopAutoRefresh();
-          } catch (stopErr) {
-            console.warn("[AuthButton] failed to stop auto refresh", stopErr);
-          }
+          } catch {}
         }
-      } catch (e) {
-        console.warn("[AuthButton] failed to check auth status", e);
+      } catch {
         if (mounted) setSupabaseAvailable(false);
       }
     })();
@@ -70,27 +65,23 @@ export default function AuthButton({ inline }: AuthButtonProps) {
       mounted = false;
       try {
         sub.subscription.unsubscribe();
-      } catch (e) {}
+      } catch {}
     };
-  }, []);
+  }, [isDev]);
 
   const signIn = async () => {
     if (!supabase) {
       if (isDev) {
-        // Local dev mock sign-in to allow UI testing without Supabase configured
         const fake = { email: "dev@local" };
         setUser(fake);
         try {
           localStorage.setItem("wtc_dev_user", JSON.stringify(fake));
-        } catch (e) {}
+        } catch {}
         return;
       }
-      alert(
-        "Supabase not configured — set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to enable auth."
-      );
+      setFallbackVisible(true);
       return;
     }
-    // If health-check indicates Supabase is unreachable, show a fallback UI instead of redirecting
     if (supabaseAvailable === false) {
       setFallbackVisible(true);
       return;
@@ -107,7 +98,7 @@ export default function AuthButton({ inline }: AuthButtonProps) {
       if (isDev) {
         try {
           localStorage.removeItem("wtc_dev_user");
-        } catch (e) {}
+        } catch {}
         setUser(null);
         setOpen(false);
       }
@@ -118,57 +109,61 @@ export default function AuthButton({ inline }: AuthButtonProps) {
     setOpen(false);
   };
 
-  // Inline compact mode: used inside Navbar so no fixed positioning and simpler behavior.
   if (inline) {
     return (
-      <div>
+      <div className="relative">
         {!user ? (
           <button
+            type="button"
             onClick={signIn}
             title="Sign in"
             aria-label="Sign in"
-            className="w-9 h-9 flex items-center justify-center bg-white rounded-full shadow-sm border border-slate-200/60 text-slate-700 hover:text-red-600 hover:border-red-300 transition-all active:scale-95"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] hover:border-[var(--color-border-strong)] hover:bg-[var(--color-surface-subtle)] active:scale-[0.97] transition-[transform,background-color,border-color,color] duration-150"
           >
-            <LogIn size={16} />
+            <SignIn size={18} weight="duotone" />
           </button>
         ) : (
-          <button
-            onClick={() => (window.location.href = "/user")}
+          <Link
+            href="/user"
             title="Profile"
             aria-label="Profile"
-            className="w-9 h-9 flex items-center justify-center bg-white rounded-full shadow-sm border border-slate-200/60 text-slate-700 hover:border-red-300 transition-all active:scale-95"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink)] hover:border-[var(--color-terracotta)] hover:bg-[var(--color-surface-subtle)] active:scale-[0.97] transition-[transform,background-color,border-color] duration-150"
           >
-            <User size={16} />
-          </button>
+            <User size={18} weight="duotone" />
+          </Link>
         )}
-          {fallbackVisible && (
-            <div className="mt-2 p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900">
-              <div>Sign-in is temporarily unavailable.</div>
-              <div className="mt-2 flex gap-2">
-                {isDev && (
-                  <button
-                    onClick={() => {
-                      const fake = { email: "dev@local" };
-                      setUser(fake);
-                      try {
-                        localStorage.setItem("wtc_dev_user", JSON.stringify(fake));
-                      } catch (e) {}
-                      setFallbackVisible(false);
-                    }}
-                    className="px-2 py-1 bg-white border rounded"
-                  >
-                    Use local sign-in
-                  </button>
-                )}
+        {fallbackVisible && (
+          <div className="absolute right-0 mt-2 w-60 p-3 bg-[var(--color-card)] border border-[var(--color-border)] rounded-xl text-xs text-[var(--color-ink-soft)] shadow-lg z-50">
+            <p className="font-semibold text-[var(--color-ink)]">
+              Sign-in is temporarily unavailable.
+            </p>
+            <div className="mt-2 flex gap-2">
+              {isDev && (
                 <button
-                  onClick={() => setFallbackVisible(false)}
-                  className="px-2 py-1 bg-white border rounded"
+                  type="button"
+                  onClick={() => {
+                    const fake = { email: "dev@local" };
+                    setUser(fake);
+                    try {
+                      localStorage.setItem("wtc_dev_user", JSON.stringify(fake));
+                    } catch {}
+                    setFallbackVisible(false);
+                  }}
+                  className="px-2.5 py-1.5 rounded-lg bg-[var(--color-surface-subtle)] border border-[var(--color-border)] text-[var(--color-ink)] font-medium"
                 >
-                  Dismiss
+                  Use local sign-in
                 </button>
-              </div>
+              )}
+              <button
+                type="button"
+                onClick={() => setFallbackVisible(false)}
+                className="px-2.5 py-1.5 rounded-lg bg-[var(--color-surface-subtle)] border border-[var(--color-border)] text-[var(--color-ink)] font-medium"
+              >
+                Dismiss
+              </button>
             </div>
-          )}
+          </div>
+        )}
       </div>
     );
   }
@@ -178,19 +173,23 @@ export default function AuthButton({ inline }: AuthButtonProps) {
       {!user ? (
         <div className="relative">
           <button
+            type="button"
             onClick={signIn}
             title="Sign in"
             aria-label="Sign in"
-            className="w-10 h-10 md:w-10 md:h-10 flex items-center justify-center bg-white rounded-full shadow-md hover:shadow-lg border border-slate-200/60 text-slate-700 hover:text-red-600 hover:border-red-300 transition-all active:scale-95"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink-soft)] shadow-md hover:text-[var(--color-terracotta-text)] hover:border-[var(--color-border-strong)] active:scale-[0.97] transition-[transform,background-color,border-color,color] duration-150"
           >
-            <LogIn size={18} />
+            <SignIn size={18} weight="duotone" />
           </button>
           {fallbackVisible && (
-            <div className="absolute right-0 mt-2 w-60 p-3 bg-white rounded-xl shadow-xl border border-amber-200 text-xs text-slate-700">
-              <p className="font-medium text-amber-900">Sign-in is temporarily unavailable.</p>
+            <div className="absolute right-0 mt-2 w-60 p-3 bg-[var(--color-card)] rounded-xl shadow-xl border border-[var(--color-border)] text-xs text-[var(--color-ink-soft)]">
+              <p className="font-semibold text-[var(--color-ink)]">
+                Sign-in is temporarily unavailable.
+              </p>
               <button
+                type="button"
                 onClick={() => setFallbackVisible(false)}
-                className="mt-2 px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded text-slate-700"
+                className="mt-2 px-2.5 py-1 bg-[var(--color-surface-subtle)] rounded-md text-[var(--color-ink)]"
               >
                 Dismiss
               </button>
@@ -200,58 +199,51 @@ export default function AuthButton({ inline }: AuthButtonProps) {
       ) : (
         <div className="relative">
           <button
+            type="button"
             onClick={() => setOpen((s) => !s)}
-            className="h-10 px-4 rounded-full flex items-center gap-2 bg-white shadow-md hover:shadow-lg border border-slate-200/60 text-slate-700 hover:border-red-300 transition-all active:scale-95"
+            className="min-h-[44px] px-4 rounded-full flex items-center gap-2 bg-[var(--color-card)] shadow-md border border-[var(--color-border)] text-[var(--color-ink)] hover:border-[var(--color-border-strong)] active:scale-[0.97] transition-[transform,border-color] duration-150"
           >
-            <span className="text-sm font-semibold">
-              {user.email?.split("@")[0]}
-            </span>
-            <span className="text-xs text-slate-400">▼</span>
+            <span className="text-sm font-semibold">{user.email?.split("@")[0]}</span>
           </button>
           {open && (
-            <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-2xl border border-slate-100/80 backdrop-blur-xl overflow-hidden">
-              <div className="px-4 py-3 border-b border-slate-100">
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1">
+            <div className="absolute right-0 mt-2 w-56 bg-[var(--color-card)] rounded-2xl shadow-xl border border-[var(--color-border)] overflow-hidden">
+              <div className="px-4 py-3 border-b border-[var(--color-border)]">
+                <p className="text-[11px] font-mono uppercase tracking-wider text-[var(--color-ink-muted)] mb-1">
                   Account
                 </p>
-                <p className="text-sm font-bold text-slate-700 truncate">
+                <p className="text-sm font-semibold text-[var(--color-ink)] truncate">
                   {user.email}
                 </p>
               </div>
               <Link
                 href="/user"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-[var(--color-ink-soft)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-ink)] transition-colors"
               >
-                <div className="w-8 h-8 rounded-lg bg-slate-50 flex items-center justify-center text-slate-600">
-                  <User size={16} />
-                </div>
+                <User size={16} weight="duotone" />
                 Profile
               </Link>
               <Link
                 href="/user/favorites"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-red-50/50 transition-colors"
+                className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-[var(--color-ink-soft)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-ink)] transition-colors"
               >
-                <div className="w-8 h-8 rounded-lg bg-red-50 flex items-center justify-center text-red-600">
-                  <Heart size={16} fill="currentColor" />
-                </div>
+                <Heart size={16} weight="duotone" className="text-[var(--color-terracotta-text)]" />
                 My Favorites
               </Link>
               <Link
                 href="/user/wishlist"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-orange-50/50 transition-colors"
+                className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-[var(--color-ink-soft)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-ink)] transition-colors"
               >
-                <div className="w-8 h-8 rounded-lg bg-orange-50 flex items-center justify-center text-orange-600">
-                  <ShoppingCart size={16} />
-                </div>
+                <ShoppingCart size={16} weight="duotone" />
                 My Wishlist
               </Link>
-              <div className="h-px bg-slate-100 my-1" />
+              <div className="h-px bg-[var(--color-border)] my-1" />
               <button
+                type="button"
                 onClick={signOut}
-                className="w-full text-left px-4 py-3 text-sm font-semibold text-slate-500 hover:bg-slate-50 hover:text-slate-700 transition-colors"
+                className="w-full text-left px-4 py-3 text-sm font-medium text-[var(--color-ink-muted)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-ink)] transition-colors"
               >
                 Sign out
               </button>

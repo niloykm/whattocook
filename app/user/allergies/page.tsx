@@ -333,7 +333,7 @@ export default function MyAllergiesPage() {
         </p>
         <Link
           href="/"
-          className="bg-gradient-to-r from-amber-600 to-yellow-600 text-white px-8 py-4 rounded-2xl font-bold shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all"
+          className="bg-gradient-to-r from-amber-600 to-yellow-600 text-white px-8 py-4 rounded-2xl font-bold shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-[transform,opacity,background-color,border-color]"
         >
           Go Back Home
         </Link>
@@ -424,13 +424,13 @@ export default function MyAllergiesPage() {
               onChange={(e) => setNewAllergy(e.target.value)}
               onKeyPress={(e) => e.key === "Enter" && add()}
               placeholder="e.g., Peanut, Dairy, Shellfish"
-              className="flex-1 px-4 py-3 sm:py-3.5 rounded-xl border-2 border-slate-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:outline-none transition-all text-sm sm:text-base bg-slate-50 text-slate-700 font-medium"
+              className="flex-1 px-4 py-3 sm:py-3.5 rounded-xl border-2 border-slate-200 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:outline-none transition-[transform,opacity,background-color,border-color] text-sm sm:text-base bg-slate-50 text-slate-700 font-medium"
             />
             <div className="flex items-center gap-2">
               <button
                 onClick={add}
                 disabled={!newAllergy.trim() || adding}
-                className="flex items-center justify-center gap-2 bg-gradient-to-r from-amber-600 to-yellow-600 text-white px-6 py-3 sm:py-3.5 rounded-xl font-bold shadow-md hover:shadow-lg hover:scale-105 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                className="flex items-center justify-center gap-2 bg-gradient-to-r from-amber-600 to-yellow-600 text-white px-6 py-3 sm:py-3.5 rounded-xl font-bold shadow-md hover:shadow-lg hover:scale-105 active:scale-95 transition-[transform,opacity,background-color,border-color] disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
               >
                 {adding ? (
                   <>
@@ -514,7 +514,7 @@ export default function MyAllergiesPage() {
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: 20 }}
                   transition={{ duration: 0.3, delay: index * 0.05 }}
-                  className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-5 shadow-md hover:shadow-lg border border-slate-100/80 transition-all duration-300 flex items-center justify-between group"
+                  className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-5 shadow-md hover:shadow-lg border border-slate-100/80 transition-[transform,opacity,background-color,border-color] duration-300 flex items-center justify-between group"
                 >
                   <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
                     <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-gradient-to-br from-amber-100 to-yellow-100 flex items-center justify-center shadow-sm flex-shrink-0">
@@ -531,7 +531,7 @@ export default function MyAllergiesPage() {
                   </div>
                   <button
                     onClick={() => remove(allergy.id)}
-                    className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg font-semibold transition-all hover:scale-105 active:scale-95 text-sm"
+                    className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg font-semibold transition-[transform,opacity,background-color,border-color] hover:scale-105 active:scale-95 text-sm"
                   >
                     <Trash2 size={16} />
                     <span className="hidden sm:inline">Remove</span>

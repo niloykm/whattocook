@@ -2,17 +2,18 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { checkAdminAuth, unauthorizedResponse } from "@/lib/adminAuth";
 import {
-  SEED_RECIPES,
+  RECIPES,
   getSeedCategories,
   normalizeIngredient,
 } from "@/data/recipesData";
 
-function mapSeedToApiResponse(seed: (typeof SEED_RECIPES)[0]) {
+function mapCatalogToApiResponse(seed: (typeof RECIPES)[0]) {
   return {
     id: seed.id,
     slug: seed.slug,
     title_en: seed.title_en,
     title_bn: seed.title_bn,
+    description: seed.description,
     image: seed.image,
     cuisine: seed.cuisine,
     category: seed.category,
@@ -23,6 +24,7 @@ function mapSeedToApiResponse(seed: (typeof SEED_RECIPES)[0]) {
     servings: seed.servings,
     spiceLevel: seed.spiceLevel,
     macros: seed.macros,
+    tags: seed.tags,
     createdAt: seed.createdAt,
     ingredients: seed.ingredients.map((ing, idx) => ({
       id: idx + 1,
@@ -36,7 +38,7 @@ function mapSeedToApiResponse(seed: (typeof SEED_RECIPES)[0]) {
         id: idx + 1,
         name_en: ing.name.en,
         name_bn: ing.name.bn,
-        img: `https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=120&q=80`,
+        img: "/images/placeholder-ingredient.svg",
       },
     })),
     steps: seed.steps.map((st) => ({
@@ -46,11 +48,11 @@ function mapSeedToApiResponse(seed: (typeof SEED_RECIPES)[0]) {
       timerMinutes: st.timerMinutes,
       timestamp: null,
     })),
-    substitutions: seed.substitutions,
+    substitutions: seed.substitutions || [],
   };
 }
 
-// GET /api/recipes - Search and get recipes
+// GET /api/recipes - Search and get recipes from verified catalog
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
@@ -61,85 +63,9 @@ export async function GET(request: NextRequest) {
     const difficulty = searchParams.get("difficulty") || "";
     const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10) || 1);
     const limit = Math.min(50, Math.max(1, parseInt(searchParams.get("limit") || "12", 10) || 12));
-
     const skip = (page - 1) * limit;
 
-    try {
-      const where: any = {};
-
-      if (search) {
-        const searchTerm = search.trim();
-        const searchConditions: any[] = [
-          { title_en: { contains: searchTerm, mode: "insensitive" } },
-          { title_bn: { contains: searchTerm } },
-          { cuisine: { contains: searchTerm, mode: "insensitive" } },
-          { category: { contains: searchTerm, mode: "insensitive" } },
-          { foodCategory: { contains: searchTerm, mode: "insensitive" } },
-          {
-            ingredients: {
-              some: {
-                ingredient: {
-                  OR: [
-                    { name_en: { contains: searchTerm, mode: "insensitive" } },
-                    { name_bn: { contains: searchTerm } },
-                  ],
-                },
-              },
-            },
-          },
-        ];
-        where.OR = searchConditions;
-      }
-
-      if (cuisine) where.cuisine = cuisine;
-      if (category) where.category = category;
-      if (foodCategory) where.foodCategory = foodCategory;
-      if (difficulty) where.difficulty = difficulty;
-
-      const [recipes, total] = await Promise.all([
-        prisma.recipe.findMany({
-          where,
-          skip,
-          take: limit,
-          orderBy: { createdAt: "desc" },
-          select: {
-            id: true,
-            slug: true,
-            title_en: true,
-            title_bn: true,
-            image: true,
-            cuisine: true,
-            category: true,
-            foodCategory: true,
-            difficulty: true,
-            prep_time: true,
-            cook_time: true,
-            servings: true,
-            createdAt: true,
-          },
-        }),
-        prisma.recipe.count({ where }),
-      ]);
-
-      if (recipes.length > 0) {
-        return NextResponse.json({
-          recipes,
-          featured: recipes.slice(0, 3),
-          categoryStats: getSeedCategories(),
-          pagination: {
-            page,
-            limit,
-            total,
-            totalPages: Math.ceil(total / limit),
-          },
-        });
-      }
-    } catch (dbError) {
-      console.warn("Prisma DB error in /api/recipes, falling back to seed data:", dbError);
-    }
-
-    // Resilient In-Memory Seed Fallback
-    let filtered = [...SEED_RECIPES];
+    let filtered = [...RECIPES];
 
     if (search) {
       const term = normalizeIngredient(search);
@@ -161,9 +87,7 @@ export async function GET(request: NextRequest) {
     if (category) {
       const term = category.toLowerCase().trim();
       filtered = filtered.filter(
-        (r) =>
-          r.category.toLowerCase() === term ||
-          r.foodCategory.toLowerCase() === term
+        (r) => r.category.toLowerCase() === term || r.foodCategory.toLowerCase() === term
       );
     }
 
@@ -184,7 +108,7 @@ export async function GET(request: NextRequest) {
 
     const total = filtered.length;
     const paginated = filtered.slice(skip, skip + limit);
-    const mapped = paginated.map(mapSeedToApiResponse);
+    const mapped = paginated.map(mapCatalogToApiResponse);
 
     return NextResponse.json({
       recipes: mapped,
@@ -200,14 +124,14 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error("Error in GET /api/recipes:", error);
     return NextResponse.json({
-      recipes: SEED_RECIPES.slice(0, 12).map(mapSeedToApiResponse),
-      featured: SEED_RECIPES.slice(0, 3).map(mapSeedToApiResponse),
+      recipes: RECIPES.slice(0, 12).map(mapCatalogToApiResponse),
+      featured: RECIPES.slice(0, 3).map(mapCatalogToApiResponse),
       categoryStats: getSeedCategories(),
       pagination: {
         page: 1,
         limit: 12,
-        total: SEED_RECIPES.length,
-        totalPages: Math.ceil(SEED_RECIPES.length / 12),
+        total: RECIPES.length,
+        totalPages: Math.ceil(RECIPES.length / 12),
       },
     });
   }

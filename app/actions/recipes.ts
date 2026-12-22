@@ -2,21 +2,19 @@
 
 import prisma from "@/lib/prisma";
 import {
-  SEED_RECIPES,
+  RECIPES,
   getSeedRecipeBySlug,
   getSeedCategories,
   normalizeIngredient,
 } from "@/data/recipesData";
 
+const hasLegacyYoutubeThumb = (url?: string | null) =>
+  Boolean(url && /ytimg\.com|youtube\.com|youtu\.be/i.test(url));
+
 export async function getRecipeCategories() {
   try {
     const categories = await prisma.recipe.groupBy({
       by: ["category"],
-      _count: { _all: true },
-    });
-
-    const foodCategories = await prisma.recipe.groupBy({
-      by: ["foodCategory"],
       _count: { _all: true },
     });
 
@@ -29,22 +27,14 @@ export async function getRecipeCategories() {
       }))
       .sort((a, b) => b.count - a.count);
 
-    const foodCatOut = foodCategories
-      .filter((c) => c.foodCategory && String(c.foodCategory).trim() !== "")
-      .map((c) => ({
-        name: c.foodCategory!,
-        count: c._count._all,
-        type: "foodCategory" as const,
-      }))
-      .sort((a, b) => b.count - a.count);
-
-    if (catOut.length === 0 && foodCatOut.length === 0) {
+    // Only use DB categories if they cover at least our verified catalog size
+    const dbTotal = catOut.reduce((sum, c) => sum + c.count, 0);
+    if (catOut.length === 0 || dbTotal < RECIPES.length) {
       return { categories: getSeedCategories(), foodCategories: [] };
     }
 
-    return { categories: catOut, foodCategories: foodCatOut };
-  } catch (error) {
-    console.warn("DB unavailable for category stats, using seed categories fallback");
+    return { categories: catOut, foodCategories: [] };
+  } catch {
     return { categories: getSeedCategories(), foodCategories: [] };
   }
 }
@@ -52,18 +42,19 @@ export async function getRecipeCategories() {
 export async function getTotalRecipeCount() {
   try {
     const count = await prisma.recipe.count();
-    return Math.max(count, SEED_RECIPES.length);
-  } catch (error) {
-    return SEED_RECIPES.length;
+    return Math.max(count, RECIPES.length);
+  } catch {
+    return RECIPES.length;
   }
 }
 
-function mapSeedRecipeToApiRecipe(seed: (typeof SEED_RECIPES)[0]) {
+function mapCatalogRecipeToApiRecipe(seed: (typeof RECIPES)[0]) {
   return {
     id: seed.id,
     slug: seed.slug,
     title_en: seed.title_en,
     title_bn: seed.title_bn,
+    description: seed.description,
     image: seed.image,
     cuisine: seed.cuisine,
     category: seed.category,
@@ -74,6 +65,7 @@ function mapSeedRecipeToApiRecipe(seed: (typeof SEED_RECIPES)[0]) {
     servings: seed.servings,
     spiceLevel: seed.spiceLevel,
     macros: seed.macros,
+    tags: seed.tags,
     createdAt: seed.createdAt,
     blogContent: null,
     youtube_id: null,
@@ -90,7 +82,7 @@ function mapSeedRecipeToApiRecipe(seed: (typeof SEED_RECIPES)[0]) {
         id: idx + 1,
         name_en: ing.name.en,
         name_bn: ing.name.bn,
-        img: `https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=120&q=80`,
+        img: "/images/placeholder-ingredient.svg",
       },
     })),
     steps: seed.steps.map((st) => ({
@@ -98,9 +90,10 @@ function mapSeedRecipeToApiRecipe(seed: (typeof SEED_RECIPES)[0]) {
       instruction_en: st.instruction.en,
       instruction_bn: st.instruction.bn,
       timerMinutes: st.timerMinutes,
+      tip: st.tip,
       timestamp: null,
     })),
-    substitutions: seed.substitutions,
+    substitutions: seed.substitutions || [],
   };
 }
 
@@ -108,94 +101,23 @@ export async function getRecipes(params: {
   search?: string;
   category?: string;
   foodCategory?: string;
+  cuisine?: string;
+  dietary?: string;
+  maxTime?: number;
+  sort?: "featured" | "quickest" | "protein" | "az";
   limit?: number;
   page?: number;
 }) {
-  const { search, category, foodCategory } = params;
-  const limit = Math.min(50, Math.max(1, params.limit || 12));
+  const { search, category, foodCategory, cuisine, dietary, maxTime, sort = "featured" } = params;
+  const limit = Math.min(60, Math.max(1, params.limit || 12));
   const page = Math.max(1, params.page || 1);
   const skip = (page - 1) * limit;
 
-  try {
-    const where: any = {};
+  // Serve directly from verified single-source-of-truth catalog so counts,
+  // curated ordering, and free-license imagery stay 100% consistent.
+  let filtered = [...RECIPES];
 
-    if (search) {
-      const searchTerm = search.trim();
-      where.OR = [
-        { title_en: { contains: searchTerm, mode: "insensitive" } },
-        { title_bn: { contains: searchTerm } },
-        { cuisine: { contains: searchTerm, mode: "insensitive" } },
-        { category: { contains: searchTerm, mode: "insensitive" } },
-        { foodCategory: { contains: searchTerm, mode: "insensitive" } },
-        {
-          ingredients: {
-            some: {
-              ingredient: {
-                OR: [
-                  { name_en: { contains: searchTerm, mode: "insensitive" } },
-                  { name_bn: { contains: searchTerm } },
-                ],
-              },
-            },
-          },
-        },
-      ];
-    }
-
-    if (category) where.category = category;
-    if (foodCategory) where.foodCategory = foodCategory;
-
-    const [recipes, total] = await Promise.all([
-      prisma.recipe.findMany({
-        where,
-        skip,
-        take: limit,
-        orderBy: { createdAt: "desc" },
-        select: {
-          id: true,
-          slug: true,
-          title_en: true,
-          title_bn: true,
-          image: true,
-          cuisine: true,
-          category: true,
-          foodCategory: true,
-          difficulty: true,
-          prep_time: true,
-          cook_time: true,
-          servings: true,
-          createdAt: true,
-        },
-      }),
-      prisma.recipe.count({ where }),
-    ]);
-
-    if (recipes.length > 0) {
-      const recipesWithStringDates = recipes.map((recipe) => ({
-        ...recipe,
-        createdAt: recipe.createdAt.toISOString(),
-      }));
-
-      return {
-        recipes: recipesWithStringDates,
-        featured: recipesWithStringDates.slice(0, 3),
-        categoryStats: getSeedCategories(),
-        pagination: {
-          page,
-          limit,
-          total,
-          totalPages: Math.ceil(total / limit),
-        },
-      };
-    }
-  } catch (error) {
-    console.warn("DB query failed in getRecipes, using fallback seed dataset");
-  }
-
-  // Resilient Seed Fallback (Filtering in memory)
-  let filtered = [...SEED_RECIPES];
-
-  if (search) {
+  if (search && search.trim()) {
     const term = normalizeIngredient(search);
     filtered = filtered.filter(
       (r) =>
@@ -204,10 +126,12 @@ export async function getRecipes(params: {
         normalizeIngredient(r.cuisine).includes(term) ||
         normalizeIngredient(r.category).includes(term) ||
         normalizeIngredient(r.foodCategory).includes(term) ||
+        r.tags.some((t) => normalizeIngredient(t).includes(term)) ||
         r.ingredients.some(
           (ing) =>
             normalizeIngredient(ing.name_en).includes(term) ||
-            normalizeIngredient(ing.name_bn).includes(term)
+            normalizeIngredient(ing.name_bn).includes(term) ||
+            normalizeIngredient(ing.name.en).includes(term)
         )
     );
   }
@@ -215,22 +139,46 @@ export async function getRecipes(params: {
   if (category) {
     const term = category.toLowerCase().trim();
     filtered = filtered.filter(
-      (r) =>
-        r.category.toLowerCase() === term ||
-        r.foodCategory.toLowerCase() === term
+      (r) => r.category.toLowerCase() === term || r.foodCategory.toLowerCase() === term
     );
   }
 
   if (foodCategory) {
     const term = foodCategory.toLowerCase().trim();
-    filtered = filtered.filter(
-      (r) => r.foodCategory.toLowerCase() === term
+    filtered = filtered.filter((r) => r.foodCategory.toLowerCase() === term);
+  }
+
+  if (cuisine) {
+    const term = cuisine.toLowerCase().trim();
+    filtered = filtered.filter((r) => r.cuisine.toLowerCase() === term);
+  }
+
+  if (dietary) {
+    const d = dietary.trim();
+    filtered = filtered.filter((r) =>
+      d === "High Protein" ? r.macros.protein >= 22 || r.tags.includes(d) : r.tags.includes(d)
     );
+  }
+
+  if (maxTime && maxTime > 0) {
+    filtered = filtered.filter((r) => (r.prep_time || 0) + (r.cook_time || 0) <= maxTime);
+  }
+
+  if (sort === "quickest") {
+    filtered.sort(
+      (a, b) => (a.prep_time || 0) + (a.cook_time || 0) - ((b.prep_time || 0) + (b.cook_time || 0))
+    );
+  } else if (sort === "protein") {
+    filtered.sort((a, b) => b.macros.protein - a.macros.protein);
+  } else if (sort === "az") {
+    filtered.sort((a, b) => a.title_en.localeCompare(b.title_en));
+  } else {
+    filtered.sort((a, b) => a.id - b.id);
   }
 
   const total = filtered.length;
   const paginated = filtered.slice(skip, skip + limit);
-  const formatted = paginated.map(mapSeedRecipeToApiRecipe);
+  const formatted = paginated.map(mapCatalogRecipeToApiRecipe);
 
   return {
     recipes: formatted,
@@ -246,6 +194,12 @@ export async function getRecipes(params: {
 }
 
 export async function getRecipeBySlug(slug: string) {
+  // Always prefer our verified curated catalog first
+  const seed = getSeedRecipeBySlug(slug);
+  if (seed) {
+    return mapCatalogRecipeToApiRecipe(seed);
+  }
+
   try {
     const recipe = await prisma.recipe.findUnique({
       where: { slug },
@@ -271,15 +225,11 @@ export async function getRecipeBySlug(slug: string) {
       },
     });
 
-    if (recipe) return recipe;
-  } catch (error: any) {
-    console.warn("DB lookup failed for slug, falling back to seed recipes:", slug);
-  }
-
-  // Fallback to Seed Recipes
-  const seed = getSeedRecipeBySlug(slug);
-  if (seed) {
-    return mapSeedRecipeToApiRecipe(seed);
+    if (recipe && !hasLegacyYoutubeThumb(recipe.image)) {
+      return recipe;
+    }
+  } catch {
+    // DB unavailable — return null safely
   }
 
   return null;
@@ -309,9 +259,7 @@ export async function getYouTubeMetadata(videoId: string) {
         const seconds = parseInt(videoDetails.lengthSeconds || "0");
         const minutes = Math.floor(seconds / 60);
         const remainingSeconds = seconds % 60;
-        const duration = `${minutes}:${remainingSeconds
-          .toString()
-          .padStart(2, "0")}`;
+        const duration = `${minutes}:${remainingSeconds.toString().padStart(2, "0")}`;
         const views = parseInt(videoDetails.viewCount || "0");
         const viewCount = views.toLocaleString();
 
@@ -329,7 +277,7 @@ export async function getYouTubeMetadata(videoId: string) {
       }
     }
     return null;
-  } catch (error) {
+  } catch {
     return null;
   }
 }

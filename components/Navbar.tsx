@@ -1,296 +1,486 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import {
-  ChefHat,
-  Search,
-  ArrowRight,
-  ClipboardList,
-  Sparkles,
   BookOpen,
-  Menu,
+  Sparkle,
+  NotePencil,
+  MagnifyingGlass,
+  ArrowRight,
+  List,
   X,
-} from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
+  CookingPot,
+} from "@phosphor-icons/react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useLanguage } from "./LanguageProvider";
 import LanguageToggle from "./LanguageToggle";
+import ThemeToggle from "./ThemeToggle";
 import AuthButton from "./AuthButton";
 import WhatToCookLogo from "./WhatToCookLogo";
+import AIChefModal from "./AIChefModal";
+import { RECIPES } from "@/data/recipes";
+import { DRAWER_TOP_VARIANTS, EASE } from "@/lib/motion";
+
+type SuggestionItem = {
+  label: string;
+  label_bn?: string;
+  slug: string;
+  cuisine?: string;
+  type?: string;
+};
 
 type NavbarProps = {
   locale?: "en" | "bn";
   setLocale?: (l: "en" | "bn") => void;
   searchQuery?: string;
   setSearchQuery?: (q: string) => void;
-  suggestions?: any[];
+  suggestions?: SuggestionItem[];
   showSuggestions?: boolean;
   setShowSuggestions?: (show: boolean) => void;
   handleSearchEnter?: () => void;
-  onSelectSuggestion?: (s: any) => void;
+  onSelectSuggestion?: (s: SuggestionItem) => void;
   onOpenAIChef?: () => void;
 };
 
 export default function Navbar({
-  searchQuery = "",
-  setSearchQuery = () => {},
-  suggestions = [],
-  showSuggestions = false,
-  setShowSuggestions = () => {},
-  handleSearchEnter = () => {},
-  onSelectSuggestion = () => {},
+  searchQuery: controlledQuery,
+  setSearchQuery: setControlledQuery,
+  suggestions: controlledSuggestions,
+  showSuggestions: controlledShow,
+  setShowSuggestions: setControlledShow,
+  handleSearchEnter: controlledEnter,
+  onSelectSuggestion: controlledSelect,
   onOpenAIChef,
 }: NavbarProps) {
   const { locale, t } = useLanguage();
+  const pathname = usePathname();
+  const router = useRouter();
+  const reduced = useReducedMotion();
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [localQuery, setLocalQuery] = useState("");
+  const [localShowSuggestions, setLocalShowSuggestions] = useState(false);
+  const [internalAIChefOpen, setInternalAIChefOpen] = useState(false);
+
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const searchWrapRef = useRef<HTMLDivElement | null>(null);
+
+  const isControlled = controlledQuery !== undefined && setControlledQuery !== undefined;
+  const searchQuery = isControlled ? controlledQuery : localQuery;
+  const setSearchQuery = isControlled ? setControlledQuery : setLocalQuery;
+  const showSuggestions = controlledShow !== undefined ? controlledShow : localShowSuggestions;
+  const setShowSuggestions =
+    setControlledShow !== undefined ? setControlledShow : setLocalShowSuggestions;
+
+  // Built-in instant search across all 230+ verified recipes when uncontrolled
+  const localSuggestions = useMemo<SuggestionItem[]>(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (q.length < 2) return [];
+    return RECIPES.filter(
+      (r) =>
+        r.title_en.toLowerCase().includes(q) ||
+        r.title_bn.toLowerCase().includes(q) ||
+        r.cuisine.toLowerCase().includes(q) ||
+        r.category.toLowerCase().includes(q) ||
+        r.tags.some((tag) => tag.toLowerCase().includes(q))
+    )
+      .slice(0, 6)
+      .map((r) => ({
+        label: r.title_en,
+        label_bn: r.title_bn,
+        slug: r.slug,
+        cuisine: r.cuisine,
+        type: "recipe",
+      }));
+  }, [searchQuery]);
+
+  const suggestions =
+    controlledSuggestions && controlledSuggestions.length > 0
+      ? controlledSuggestions
+      : localSuggestions;
+
+  // Cmd+K / Ctrl+K focuses search bar; Esc closes dropdowns
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (window.innerWidth < 768) {
+          setMobileSearchOpen(true);
+          setMobileMenuOpen(false);
+        } else {
+          searchInputRef.current?.focus();
+          setShowSuggestions(true);
+        }
+      } else if (e.key === "Escape") {
+        setShowSuggestions(false);
+        setMobileMenuOpen(false);
+        setMobileSearchOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [setShowSuggestions]);
+
+  // Close suggestions when clicking outside
+  useEffect(() => {
+    const onClickOutside = (e: MouseEvent) => {
+      if (searchWrapRef.current && !searchWrapRef.current.contains(e.target as Node)) {
+        setShowSuggestions(false);
+      }
+    };
+    document.addEventListener("mousedown", onClickOutside);
+    return () => document.removeEventListener("mousedown", onClickOutside);
+  }, [setShowSuggestions]);
+
+  // Global custom event listener for AI Chef fallback host
+  useEffect(() => {
+    if (onOpenAIChef) return;
+    const openHandler = () => setInternalAIChefOpen(true);
+    window.addEventListener("wtc_open_ai_chef", openHandler);
+    return () => window.removeEventListener("wtc_open_ai_chef", openHandler);
+  }, [onOpenAIChef]);
+
+  const handleLogoClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    setMobileMenuOpen(false);
+    setMobileSearchOpen(false);
+    setShowSuggestions(false);
+    const behavior: ScrollBehavior = reduced ? "auto" : "smooth";
+    if (pathname === "/") {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior });
+      return;
+    }
+    // Navigating to / from another route: reset scroll smoothly once mounted
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior });
+    }, 60);
+  };
+
+  const triggerSearchEnter = () => {
+    if (controlledEnter) {
+      controlledEnter();
+      return;
+    }
+    const q = searchQuery.trim();
+    if (q) {
+      router.push(`/recipes?search=${encodeURIComponent(q)}`);
+    } else {
+      router.push("/recipes");
+    }
+  };
+
+  const handleSelect = (s: SuggestionItem) => {
+    setShowSuggestions(false);
+    setMobileSearchOpen(false);
+    if (controlledSelect) {
+      controlledSelect(s);
+      return;
+    }
+    router.push(`/recipes/${s.slug}`);
+  };
+
+  const handleOpenAI = () => {
+    setMobileMenuOpen(false);
+    if (onOpenAIChef) {
+      onOpenAIChef();
+    } else {
+      setInternalAIChefOpen(true);
+    }
+  };
+
+  const navLinkClass = (active: boolean) =>
+    `inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-full text-xs sm:text-[13px] font-medium transition-colors duration-150 ${
+      active
+        ? "bg-[var(--color-terracotta-soft)] text-[var(--color-terracotta-text)] font-semibold"
+        : "text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)]"
+    }`;
 
   return (
-    <nav className="sticky top-0 z-40 bg-stone-50/95 dark:bg-stone-950/95 backdrop-blur-md border-b border-stone-200 dark:border-stone-800 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="h-16 flex items-center justify-between gap-3">
-          {/* Logo */}
-          <div className="flex items-center gap-3 shrink-0">
-            <Link href="/" className="flex items-center group cursor-pointer">
-              <WhatToCookLogo size={28} />
-            </Link>
-          </div>
-
-          {/* Desktop Links */}
-          <div className="hidden lg:flex items-center gap-1 font-medium text-xs">
-            <Link
-              href="/recipes"
-              className="px-3 py-1.5 rounded-md text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors flex items-center gap-1.5"
-            >
-              <BookOpen size={14} />
-              <span>{t("All Recipes", "সব রেসিপি")}</span>
-            </Link>
-
-            <button
-              type="button"
-              onClick={() => {
-                if (onOpenAIChef) {
-                  onOpenAIChef();
-                } else {
-                  window.dispatchEvent(new CustomEvent("wtc_open_ai_chef"));
-                }
-              }}
-              className="px-3 py-1.5 rounded-md text-stone-700 dark:text-stone-300 hover:text-orange-600 dark:hover:text-orange-400 hover:bg-orange-50/50 dark:hover:bg-stone-800 transition-colors flex items-center gap-1.5"
-            >
-              <Sparkles size={13} className="text-orange-600 dark:text-orange-400" />
-              <span>{t("AI Recipe Studio", "এআই রেসিপি")}</span>
-            </button>
-
-            <Link
-              href="/request-recipe"
-              className="px-3 py-1.5 rounded-md text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors flex items-center gap-1.5"
-            >
-              <ClipboardList size={14} />
-              <span>{t("Request", "অনুরোধ")}</span>
-            </Link>
-          </div>
-
-          {/* Search Bar (Desktop) */}
-          <div className="hidden md:flex relative items-center bg-white border border-stone-200 rounded-md px-2.5 py-1.5 w-full max-w-xs focus-within:ring-2 focus-within:ring-orange-700/30 focus-within:border-orange-700 transition-colors">
-            <Search size={14} className="text-stone-500 mr-2 shrink-0" />
-            <label htmlFor="navbar-desktop-search" className="sr-only">
-              {t("Search by dish or ingredient", "খাবার বা উপকরণ খুঁজুন")}
-            </label>
-            <input
-              id="navbar-desktop-search"
-              type="text"
-              placeholder={t("Search by dish or ingredient...", "খাবার বা উপকরণ খুঁজুন...")}
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setShowSuggestions(true);
-              }}
-              onFocus={() => setShowSuggestions(true)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  handleSearchEnter();
-                  setShowSuggestions(false);
-                }
-              }}
-              className="flex-1 bg-transparent outline-none text-xs text-stone-900 placeholder-stone-500 min-w-0"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                aria-label={t("Clear search", "অনুসন্ধান মুছুন")}
-                onClick={() => setSearchQuery("")}
-                className="p-1 text-stone-500 hover:text-stone-800 mr-0.5 rounded transition-colors"
+    <>
+      <nav
+        aria-label={t("Primary navigation", "প্রধান নেভিগেশন")}
+        className="sticky top-0 z-40 border-b border-[var(--color-border)] bg-[var(--color-surface)]/88 backdrop-blur-md"
+      >
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
+          <div className="h-16 flex items-center justify-between gap-1.5 sm:gap-3">
+            {/* Logo Gate (KEEP SVG mark untouched) */}
+            <div className="flex items-center shrink-0 min-w-0">
+              <Link
+                href="/"
+                onClick={handleLogoClick}
+                className="inline-flex items-center min-h-[44px] pr-1 group"
+                aria-label={t("whattoCook Home", "whattoCook হোম")}
               >
-                <X size={13} />
-              </button>
-            )}
-
-            {/* Suggestions Dropdown */}
-            <AnimatePresence>
-              {showSuggestions && suggestions.length > 0 && (
-                <motion.div
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 6 }}
-                  className="absolute top-full left-0 right-0 mt-1.5 bg-white dark:bg-stone-900 rounded-md shadow-lg border border-stone-200 dark:border-stone-800 overflow-hidden z-50 max-h-72 overflow-y-auto"
-                >
-                  {suggestions.map((s, i) => (
-                    <button
-                      key={i}
-                      onClick={() => onSelectSuggestion(s)}
-                      className="w-full px-3 py-2 text-left hover:bg-stone-50 dark:hover:bg-stone-800 flex items-center gap-2 transition-colors border-b border-stone-100 dark:border-stone-800 last:border-0"
-                    >
-                      <ChefHat size={13} className="text-stone-400 shrink-0" />
-                      <div className="flex flex-col min-w-0">
-                        <span className="text-xs font-medium text-stone-900 dark:text-stone-100 truncate">
-                          {locale === "en" ? s.label : s.label_bn || s.label}
-                        </span>
-                      </div>
-                    </button>
-                  ))}
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
-          {/* Right Action Buttons */}
-          <div className="flex items-center gap-2">
-            <LanguageToggle />
-
-            <div className="hidden sm:flex items-center ml-1">
-              <AuthButton inline />
+                <WhatToCookLogo size={26} wordmarkClassName="text-[15px] sm:text-lg" />
+              </Link>
             </div>
 
-            {/* Mobile Search & Menu Toggle Buttons */}
-            <div className="flex md:hidden items-center gap-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileSearchOpen(!mobileSearchOpen);
-                  setMobileMenuOpen(false);
-                }}
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center text-stone-700 hover:bg-stone-100 rounded-md transition-colors"
-                aria-label={t("Toggle search", "অনুসন্ধান খুলুন")}
-                aria-expanded={mobileSearchOpen}
-              >
-                <Search size={18} />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(!mobileMenuOpen);
-                  setMobileSearchOpen(false);
-                }}
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center text-stone-700 hover:bg-stone-100 rounded-md transition-colors"
-                aria-label={t("Toggle menu", "মেনু খুলুন")}
-                aria-expanded={mobileMenuOpen}
-              >
-                {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Mobile Search Drawer (GPU transform/opacity only) */}
-        <AnimatePresence>
-          {mobileSearchOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
-              className="md:hidden border-t border-stone-200 py-2.5"
-            >
-              <div className="relative flex items-center bg-white border border-stone-200 rounded-md px-2.5 py-1.5">
-                <Search size={14} className="text-stone-500 mr-2 shrink-0" />
-                <label htmlFor="navbar-mobile-search" className="sr-only">
-                  {t("Search recipes or ingredients", "খাবার বা উপকরণ খুঁজুন")}
-                </label>
-                <input
-                  id="navbar-mobile-search"
-                  type="text"
-                  placeholder={t("Search recipes or ingredients...", "খাবার বা উপকরণ খুঁজুন...")}
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      handleSearchEnter();
-                      setMobileSearchOpen(false);
-                    }
-                  }}
-                  className="flex-1 bg-transparent outline-none text-xs text-stone-900 placeholder-stone-500"
-                  autoFocus
-                />
-                <button
-                  type="button"
-                  aria-label={t("Submit search", "অনুসন্ধান জমা দিন")}
-                  onClick={() => {
-                    handleSearchEnter();
-                    setMobileSearchOpen(false);
-                  }}
-                  className="ml-1 min-w-[36px] min-h-[36px] flex items-center justify-center bg-stone-900 text-white rounded transition-colors"
-                >
-                  <ArrowRight size={14} />
-                </button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Mobile Navigation Drawer (GPU transform/opacity only) */}
-        <AnimatePresence>
-          {mobileMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
-              className={`md:hidden border-t border-stone-200 py-3 space-y-1 ${
-                locale === "bn" ? "font-bangla" : ""
-              }`}
-            >
+            {/* Desktop Nav Links */}
+            <div className="hidden lg:flex items-center gap-1 shrink-0">
               <Link
                 href="/recipes"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-md text-xs font-medium text-stone-800 hover:bg-stone-100 transition-colors"
+                className={navLinkClass(pathname === "/recipes" || pathname?.startsWith("/recipes/"))}
               >
-                <BookOpen size={15} />
+                <BookOpen size={15} weight={pathname?.startsWith("/recipes") ? "duotone" : "regular"} />
                 <span>{t("All Recipes", "সব রেসিপি")}</span>
               </Link>
 
               <button
                 type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  if (onOpenAIChef) {
-                    onOpenAIChef();
-                  } else {
-                    window.dispatchEvent(new CustomEvent("wtc_open_ai_chef"));
-                  }
-                }}
-                className="w-full flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-md text-xs font-semibold text-orange-700 hover:bg-orange-50 text-left transition-colors"
+                onClick={handleOpenAI}
+                className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-full text-xs sm:text-[13px] font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] hover:bg-[var(--color-terracotta-soft)] transition-colors duration-150"
               >
-                <Sparkles size={15} />
-                <span>{t("AI Recipe Studio", "এআই রেসিপি স্টুডিও")}</span>
+                <Sparkle size={15} weight="duotone" className="text-[var(--color-terracotta-text)]" />
+                <span>{t("AI Chef Studio", "এআই শেফ স্টুডিও")}</span>
               </button>
 
               <Link
                 href="/request-recipe"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-medium text-stone-800 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800"
+                className={navLinkClass(pathname?.startsWith("/request-recipe") ?? false)}
               >
-                <ClipboardList size={15} />
-                <span>{t("Request a Recipe", "রেসিপি অনুরোধ করুন")}</span>
+                <NotePencil
+                  size={15}
+                  weight={pathname?.startsWith("/request-recipe") ? "duotone" : "regular"}
+                />
+                <span>{t("Request", "অনুরোধ")}</span>
               </Link>
+            </div>
 
-              <div className="pt-2 border-t border-stone-200 dark:border-stone-800 px-3">
+            {/* Desktop Instant Search with Cmd+K */}
+            <div
+              ref={searchWrapRef}
+              className="hidden md:flex relative items-center bg-[var(--color-card)] border border-[var(--color-border)] rounded-full px-3 py-1.5 w-full max-w-[270px] lg:max-w-xs focus-within:border-[var(--color-terracotta)] transition-colors duration-150"
+            >
+              <MagnifyingGlass
+                size={15}
+                weight="regular"
+                className="text-[var(--color-ink-muted)] mr-2 shrink-0"
+                aria-hidden="true"
+              />
+              <label htmlFor="navbar-desktop-search" className="sr-only">
+                {t("Search by dish or ingredient", "খাবার বা উপকরণ খুঁজুন")}
+              </label>
+              <input
+                ref={searchInputRef}
+                id="navbar-desktop-search"
+                type="text"
+                placeholder={t("Search dish or ingredient...", "খাবার বা উপকরণ খুঁজুন...")}
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setShowSuggestions(true);
+                }}
+                onFocus={() => setShowSuggestions(true)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    triggerSearchEnter();
+                    setShowSuggestions(false);
+                  }
+                }}
+                className="flex-1 bg-transparent outline-none text-xs text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)] min-w-0"
+              />
+              {searchQuery ? (
+                <button
+                  type="button"
+                  aria-label={t("Clear search", "অনুসন্ধান মুছুন")}
+                  onClick={() => setSearchQuery("")}
+                  className="p-1 text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] rounded-full transition-colors"
+                >
+                  <X size={13} weight="bold" />
+                </button>
+              ) : (
+                <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 text-[10px] font-mono font-medium rounded border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-ink-muted)] shrink-0">
+                  ⌘K
+                </kbd>
+              )}
+
+              {/* Suggestions Dropdown */}
+              <AnimatePresence>
+                {showSuggestions && suggestions.length > 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 4 }}
+                    transition={{ duration: 0.18, ease: EASE }}
+                    className="absolute top-full left-0 right-0 mt-2 bg-[var(--color-card)] rounded-2xl shadow-xl border border-[var(--color-border)] overflow-hidden z-50 max-h-80 overflow-y-auto"
+                  >
+                    {suggestions.map((s, i) => (
+                      <button
+                        key={`${s.slug}-${i}`}
+                        type="button"
+                        onClick={() => handleSelect(s)}
+                        className="w-full px-3.5 py-2.5 text-left hover:bg-[var(--color-surface-subtle)] flex items-center justify-between gap-2 transition-colors border-b border-[var(--color-border)] last:border-0"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <CookingPot
+                            size={15}
+                            weight="duotone"
+                            className="text-[var(--color-terracotta-text)] shrink-0"
+                          />
+                          <span className="text-xs font-medium text-[var(--color-ink)] truncate">
+                            {locale === "bn" ? s.label_bn || s.label : s.label}
+                          </span>
+                        </div>
+                        {s.cuisine && (
+                          <span className="text-[10px] font-mono text-[var(--color-ink-muted)] shrink-0">
+                            {s.cuisine}
+                          </span>
+                        )}
+                      </button>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* Right Controls */}
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+              <LanguageToggle />
+              <ThemeToggle className="min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px]" />
+
+              <div className="hidden sm:flex items-center">
                 <AuthButton inline />
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </nav>
+
+              {/* Mobile Search & Menu Toggle (44x44px touch targets) */}
+              <div className="flex md:hidden items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileSearchOpen((prev) => !prev);
+                    setMobileMenuOpen(false);
+                  }}
+                  className="min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] active:scale-[0.97] transition-[transform,background-color] duration-150"
+                  aria-label={t("Toggle search", "অনুসন্ধান খুলুন")}
+                  aria-expanded={mobileSearchOpen}
+                >
+                  <MagnifyingGlass size={17} weight="regular" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen((prev) => !prev);
+                    setMobileSearchOpen(false);
+                  }}
+                  className="min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] active:scale-[0.97] transition-[transform,background-color] duration-150"
+                  aria-label={t("Toggle menu", "মেনু খুলুন")}
+                  aria-expanded={mobileMenuOpen}
+                >
+                  {mobileMenuOpen ? <X size={17} weight="bold" /> : <List size={17} weight="bold" />}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Mobile Search Drawer */}
+          <AnimatePresence>
+            {mobileSearchOpen && (
+              <motion.div
+                variants={DRAWER_TOP_VARIANTS}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className="md:hidden border-t border-[var(--color-border)] py-3"
+              >
+                <div className="relative flex items-center bg-[var(--color-card)] border border-[var(--color-border)] rounded-full pl-3.5 pr-1.5 py-1.5">
+                  <MagnifyingGlass
+                    size={16}
+                    className="text-[var(--color-ink-muted)] mr-2 shrink-0"
+                  />
+                  <label htmlFor="navbar-mobile-search" className="sr-only">
+                    {t("Search recipes or ingredients", "খাবার বা উপকরণ খুঁজুন")}
+                  </label>
+                  <input
+                    id="navbar-mobile-search"
+                    type="text"
+                    placeholder={t("Search recipes or ingredients...", "খাবার বা উপকরণ খুঁজুন...")}
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        triggerSearchEnter();
+                        setMobileSearchOpen(false);
+                      }
+                    }}
+                    className="flex-1 bg-transparent outline-none text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)] min-w-0"
+                    autoFocus
+                  />
+                  <button
+                    type="button"
+                    aria-label={t("Submit search", "অনুসন্ধান জমা দিন")}
+                    onClick={() => {
+                      triggerSearchEnter();
+                      setMobileSearchOpen(false);
+                    }}
+                    className="ml-1 min-w-[40px] min-h-[40px] flex items-center justify-center bg-[var(--color-terracotta)] text-white rounded-full active:scale-[0.97] transition-transform"
+                  >
+                    <ArrowRight size={16} weight="bold" />
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Mobile Menu Drawer */}
+          <AnimatePresence>
+            {mobileMenuOpen && (
+              <motion.div
+                variants={DRAWER_TOP_VARIANTS}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className="md:hidden border-t border-[var(--color-border)] py-3 space-y-1.5"
+              >
+                <Link
+                  href="/recipes"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-medium text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] transition-colors"
+                >
+                  <BookOpen size={18} weight="duotone" className="text-[var(--color-ink-soft)]" />
+                  <span>{t("All Recipes", "সব রেসিপি")}</span>
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={handleOpenAI}
+                  className="w-full flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-semibold text-[var(--color-terracotta-text)] bg-[var(--color-terracotta-soft)] text-left transition-colors"
+                >
+                  <Sparkle size={18} weight="duotone" />
+                  <span>{t("AI Chef Studio", "এআই শেফ স্টুডিও")}</span>
+                </button>
+
+                <Link
+                  href="/request-recipe"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-medium text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] transition-colors"
+                >
+                  <NotePencil size={18} weight="duotone" className="text-[var(--color-ink-soft)]" />
+                  <span>{t("Request a Recipe", "রেসিপি অনুরোধ করুন")}</span>
+                </Link>
+
+                <div className="pt-2 border-t border-[var(--color-border)] px-2 sm:hidden flex items-center justify-between">
+                  <span className="text-xs text-[var(--color-ink-muted)] font-medium">
+                    {t("Account", "অ্যাকাউন্ট")}
+                  </span>
+                  <AuthButton inline />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </nav>
+
+      {/* Self-hosted AI Chef Studio modal when parent doesn't supply one */}
+      {!onOpenAIChef && (
+        <AIChefModal
+          isOpen={internalAIChefOpen}
+          onClose={() => setInternalAIChefOpen(false)}
+        />
+      )}
+    </>
   );
 }

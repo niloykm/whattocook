@@ -1,15 +1,105 @@
 "use client";
 
 import React, { useState } from "react";
-import { FEATURED_PANTRY_CATEGORIES, PantryCategoryGroup } from "@/data/recipes";
-import { Check, Plus, X, RotateCcw, Search, ChevronDown, ChevronUp } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Egg,
+  Bird,
+  Cow,
+  Grains,
+  Cheese,
+  FishSimple,
+  BowlSteam,
+  ForkKnife,
+  Plant,
+  Pepper,
+  Flame,
+  Drop,
+  Sparkle,
+  Orange,
+  Jar,
+  Carrot,
+  Bread,
+  Check,
+  Plus,
+  X,
+  ArrowCounterClockwise,
+  MagnifyingGlass,
+  CaretDown,
+  CaretUp,
+} from "@phosphor-icons/react";
+import { FEATURED_PANTRY_CATEGORIES, PantryIconKey } from "@/data/recipes";
 import { useLanguage, toBengaliNumber } from "./LanguageProvider";
+import { SPRING, EASE } from "@/lib/motion";
 
 interface PantryFilterProps {
   selectedPantry: string[];
   onToggleIngredient: (ingredient: string) => void;
   onClearPantry: () => void;
   matchCount?: number;
+}
+
+function PantryIcon({
+  iconKey,
+  active,
+}: {
+  iconKey: PantryIconKey;
+  active: boolean;
+}) {
+  const weight: "duotone" | "regular" = active ? "duotone" : "regular";
+  const cls = active
+    ? "text-[var(--color-terracotta-text)] shrink-0"
+    : "text-[var(--color-ink-soft)] shrink-0";
+  const props = { size: 16, weight, className: cls, "aria-hidden": true as const };
+
+  switch (iconKey) {
+    case "egg":
+      return <Egg {...props} />;
+    case "chicken":
+      return <Bird {...props} />;
+    case "beef":
+      return <Cow {...props} />;
+    case "lentils":
+      return <Grains {...props} />;
+    case "paneer":
+      return <Cheese {...props} />;
+    case "fish":
+      return <FishSimple {...props} />;
+    case "shrimp":
+      return <Flame {...props} />;
+    case "rice":
+      return <BowlSteam {...props} />;
+    case "pasta":
+      return <ForkKnife {...props} />;
+    case "potato":
+      return <Carrot {...props} />;
+    case "onion":
+      return <Plant {...props} />;
+    case "garlic":
+      return <Sparkle {...props} />;
+    case "tomato":
+      return <Orange {...props} />;
+    case "spinach":
+      return <Plant {...props} />;
+    case "flour":
+      return <Bread {...props} />;
+    case "chili":
+      return <Pepper {...props} />;
+    case "cumin":
+      return <Grains {...props} />;
+    case "mustard-oil":
+      return <Drop {...props} />;
+    case "ghee":
+      return <Jar {...props} />;
+    case "yogurt":
+      return <BowlSteam {...props} />;
+    case "soy-sauce":
+      return <Drop {...props} />;
+    case "lemon":
+      return <Orange {...props} />;
+    default:
+      return <Sparkle {...props} />;
+  }
 }
 
 export default function PantryFilter({
@@ -39,70 +129,90 @@ export default function PantryFilter({
 
   const isSelected = (id: string, name_en: string) => {
     const lowerSelected = selectedPantry.map((s) => s.toLowerCase());
-    return lowerSelected.includes(id.toLowerCase()) || lowerSelected.includes(name_en.toLowerCase());
+    return (
+      lowerSelected.includes(id.toLowerCase()) ||
+      lowerSelected.includes(name_en.toLowerCase())
+    );
   };
 
   return (
-    <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-lg p-4 sm:p-5 shadow-xs">
-      {/* Header and Match Counter */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-4 border-b border-stone-200 dark:border-stone-800">
-        <div>
+    <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-4 sm:p-5">
+      {/* Header and Live Count Pill */}
+      <div className="flex items-start justify-between gap-2 pb-4 border-b border-[var(--color-border)]">
+        <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-lime-700" />
-            <h2 className="text-sm font-semibold tracking-tight text-stone-900">
-              {t("What's in Your Kitchen?", "আপনার রান্নাঘরে কী আছে?")}
+            <span className="w-2 h-2 rounded-full bg-[var(--color-coriander)]" />
+            <h2 className="font-display text-base font-semibold text-[var(--color-ink)]">
+              {t("Your Pantry", "আপনার রান্নাঘরে যা আছে")}
             </h2>
+            {selectedPantry.length > 0 && (
+              <span className="px-2 py-0.5 rounded-full font-mono text-[11px] font-semibold bg-[var(--color-terracotta-soft)] text-[var(--color-terracotta-text)] tabular-nums">
+                {locale === "bn"
+                  ? toBengaliNumber(selectedPantry.length)
+                  : selectedPantry.length}
+              </span>
+            )}
           </div>
-          <p className="text-xs text-stone-600 mt-0.5">
+          <p className="text-xs text-[var(--color-ink-soft)] leading-relaxed">
             {t(
-              "Tap items you have on hand to instantly rank cookable meals",
-              "হাতে থাকা উপকরণগুলোতে ট্যাপ করে তাৎক্ষণিক রান্নাযোগ্য খাবার খুঁজুন"
+              "Select ingredients to rank matching recipes live.",
+              "উপকরণ বেছে নিন — সাথে সাথে ম্যাচ শতাংশ দেখাবে।"
             )}
           </p>
         </div>
 
         {selectedPantry.length > 0 && (
-          <div className="flex items-center gap-2 self-start sm:self-auto">
-            {matchCount !== undefined && (
-              <span className="px-2.5 py-1 text-xs font-mono font-medium rounded-md bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 tabular-nums">
-                {locale === "bn"
-                  ? `${toBengaliNumber(matchCount)}টি রেসিপি তৈরি সম্ভব`
-                  : `${matchCount} meals cookable`}
-              </span>
-            )}
-            <button
-              onClick={onClearPantry}
-              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 rounded-md transition-colors"
-              title="Reset selected ingredients"
-            >
-              <RotateCcw size={12} />
-              <span>{t("Reset", "মুছুন")}</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onClearPantry}
+            className="inline-flex items-center gap-1 min-h-[34px] px-2.5 py-1 text-xs font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] rounded-full transition-colors shrink-0"
+            title={t("Reset selected ingredients", "সব উপকরণ মুছুন")}
+          >
+            <ArrowCounterClockwise size={13} weight="bold" />
+            <span>{t("Reset", "মুছুন")}</span>
+          </button>
         )}
       </div>
 
-      {/* Selected Items Summary Strip */}
-      {selectedPantry.length > 0 && (
-        <div className="py-3 border-b border-stone-200 dark:border-stone-800 flex items-center gap-1.5 flex-wrap">
-          <span className="text-[11px] font-medium text-stone-500 dark:text-stone-400 mr-1">
-            {t("Selected:", "বাছাইকৃত:")}
-          </span>
-          {selectedPantry.map((item) => (
-            <button
-              key={item}
-              onClick={() => onToggleIngredient(item)}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 hover:bg-stone-800 transition-colors"
-            >
-              <span>{item}</span>
-              <X size={11} className="opacity-70 hover:opacity-100" />
-            </button>
-          ))}
-        </div>
-      )}
+      {/* Live Match Counter + Selected Chips */}
+      <AnimatePresence initial={false}>
+        {selectedPantry.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.2, ease: EASE }}
+            className="py-3 border-b border-[var(--color-border)] space-y-2.5"
+          >
+            {matchCount !== undefined && (
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--color-coriander-soft)] text-[var(--color-coriander-text)] text-xs font-mono font-semibold tabular-nums">
+                <Check size={12} weight="bold" />
+                <span>
+                  {locale === "bn"
+                    ? `${toBengaliNumber(matchCount)}টি রেসিপি মিলেছে`
+                    : `${matchCount} recipes ranked`}
+                </span>
+              </div>
+            )}
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {selectedPantry.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => onToggleIngredient(item)}
+                  className="inline-flex items-center gap-1 min-h-[30px] px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--color-ink)] text-[var(--color-surface)] hover:opacity-90 active:scale-[0.97] transition-[transform,opacity] duration-150"
+                >
+                  <span>{item}</span>
+                  <X size={11} weight="bold" />
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {/* Categorized Ingredient Pills */}
-      <div className="space-y-4 pt-3.5">
+      {/* Categorized Phosphor Pantry Chips */}
+      <div className="space-y-4 pt-4">
         {FEATURED_PANTRY_CATEGORIES.map((catGroup) => {
           const isCollapsed = collapsedCategories[catGroup.category];
           const selectedInCat = catGroup.items.filter((item) =>
@@ -115,20 +225,24 @@ export default function PantryFilter({
                 type="button"
                 aria-expanded={!isCollapsed}
                 onClick={() => toggleCategoryCollapse(catGroup.category)}
-                className="w-full min-h-[32px] flex items-center justify-between text-left group"
+                className="w-full min-h-[34px] flex items-center justify-between text-left group"
               >
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-stone-700 group-hover:text-stone-900">
+                  <span className="text-xs font-mono uppercase tracking-wider font-semibold text-[var(--color-ink-muted)] group-hover:text-[var(--color-ink)] transition-colors">
                     {locale === "bn" ? catGroup.category_bn : catGroup.category}
                   </span>
                   {selectedInCat > 0 && (
-                    <span className="text-xs px-1.5 py-0.5 rounded bg-stone-100 text-stone-800 font-medium tabular-nums">
-                      {selectedInCat}
+                    <span className="text-[11px] font-mono px-1.5 py-0.5 rounded-full bg-[var(--color-terracotta-soft)] text-[var(--color-terracotta-text)] font-semibold tabular-nums">
+                      {locale === "bn" ? toBengaliNumber(selectedInCat) : selectedInCat}
                     </span>
                   )}
                 </div>
-                <span className="text-stone-600 group-hover:text-stone-900">
-                  {isCollapsed ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
+                <span className="text-[var(--color-ink-muted)] group-hover:text-[var(--color-ink)]">
+                  {isCollapsed ? (
+                    <CaretDown size={14} weight="bold" />
+                  ) : (
+                    <CaretUp size={14} weight="bold" />
+                  )}
                 </span>
               </button>
 
@@ -139,21 +253,23 @@ export default function PantryFilter({
                     const displayName = locale === "bn" ? item.name_bn : item.name_en;
 
                     return (
-                      <button
+                      <motion.button
                         key={item.id}
                         type="button"
                         aria-pressed={active}
-                        onClick={() => onToggleIngredient(item.name_en)}
-                        className={`inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors active:scale-95 ${
+                        whileTap={{ scale: 0.96 }}
+                        transition={SPRING}
+                        onClick={() => onToggleIngredient(item.id)}
+                        className={`inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-full text-xs font-medium border transition-colors duration-150 ${
                           active
-                            ? "bg-stone-900 text-white shadow-xs ring-1 ring-stone-900"
-                            : "bg-stone-100 text-stone-800 hover:bg-stone-200 border border-stone-200"
+                            ? "bg-[var(--color-terracotta-soft)] text-[var(--color-terracotta-text)] border-[var(--color-terracotta)] font-semibold"
+                            : "bg-[var(--color-surface)] text-[var(--color-ink-soft)] border-[var(--color-border)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-ink)]"
                         }`}
                       >
-                        <span className="text-xs select-none">{item.icon}</span>
+                        <PantryIcon iconKey={item.iconKey} active={active} />
                         <span>{displayName}</span>
-                        {active && <Check size={12} className="ml-0.5 text-lime-400" />}
-                      </button>
+                        {active && <Check size={12} weight="bold" />}
+                      </motion.button>
                     );
                   })}
                 </div>
@@ -164,27 +280,34 @@ export default function PantryFilter({
       </div>
 
       {/* Add Custom Ingredient Input */}
-      <form onSubmit={handleAddCustom} className="mt-4 pt-3.5 border-t border-stone-200 dark:border-stone-800">
-        <div className="flex items-center gap-1.5">
-          <div className="relative flex-1">
-            <Search
-              size={13}
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none"
+      <form
+        onSubmit={handleAddCustom}
+        className="mt-5 pt-4 border-t border-[var(--color-border)]"
+      >
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1 min-w-0">
+            <MagnifyingGlass
+              size={14}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-muted)] pointer-events-none"
             />
+            <label htmlFor="pantry-custom-input" className="sr-only">
+              {t("Add custom ingredient", "নতুন উপকরণ যোগ করুন")}
+            </label>
             <input
+              id="pantry-custom-input"
               type="text"
               value={customInput}
               onChange={(e) => setCustomInput(e.target.value)}
-              placeholder={t("Add any other ingredient (e.g. Ginger)...", "অন্য কোনো উপকরণ যোগ করুন...")}
-              className="w-full pl-8 pr-3 py-1.5 text-xs bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 rounded-md text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:ring-1 focus:ring-stone-400"
+              placeholder={t("Add ingredient (e.g. Ginger)", "উপকরণ লিখুন...")}
+              className="w-full min-h-[40px] pl-8 pr-3 py-1.5 text-xs bg-[var(--color-surface)] border border-[var(--color-border)] rounded-full text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)] focus:border-[var(--color-terracotta)] transition-colors"
             />
           </div>
           <button
             type="submit"
             disabled={!customInput.trim()}
-            className="px-2.5 py-1.5 text-xs font-medium bg-stone-800 text-white dark:bg-stone-200 dark:text-stone-900 rounded-md hover:bg-stone-900 dark:hover:bg-white disabled:opacity-40 disabled:pointer-events-none transition-colors shrink-0 flex items-center gap-1"
+            className="min-h-[40px] px-3.5 py-1.5 text-xs font-semibold rounded-full bg-[var(--color-ink)] text-[var(--color-surface)] hover:opacity-90 disabled:opacity-35 disabled:pointer-events-none active:scale-[0.97] transition-[transform,opacity] duration-150 shrink-0 inline-flex items-center gap-1"
           >
-            <Plus size={13} />
+            <Plus size={13} weight="bold" />
             <span>{t("Add", "যোগ")}</span>
           </button>
         </div>

@@ -1,15 +1,15 @@
-import type { Recipe } from "../types";
-import recipeData from "./recipeData.json";
+import { RECIPES, normalizeIngredient } from "@/data/recipes";
+import type { Recipe as CulinaryRecipe } from "@/types/culinary";
 
-// Lightweight normalizers
-const normalizeEN = (s: string) =>
-  s
-    .trim()
-    .toLowerCase()
-    .replace(/[.,;:]+$/g, "");
-const normalizeBN = (s: string) => s.trim().toLowerCase();
-
-export type SimpleRecipe = Recipe;
+export type SimpleRecipe = {
+  id: string;
+  slug: string;
+  youtubeUrl: string;
+  thumbnail: string;
+  title: { en: string; bn: string };
+  ingredients: { en: string[]; bn: string[] };
+  instructions: { en: string; bn: string };
+};
 
 export type MatchResult = {
   recipe: SimpleRecipe;
@@ -19,49 +19,47 @@ export type MatchResult = {
   matchPercent: number;
 };
 
-export function getYoutubeThumbnail(videoId: string) {
-  return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+function toSimple(r: CulinaryRecipe): SimpleRecipe {
+  return {
+    id: String(r.id),
+    slug: r.slug,
+    youtubeUrl: "",
+    thumbnail: r.image,
+    title: r.title,
+    ingredients: {
+      en: r.ingredients.map((i) => i.name_en),
+      bn: r.ingredients.map((i) => i.name_bn),
+    },
+    instructions: {
+      en: r.steps.map((s) => s.instruction_en).join("\n"),
+      bn: r.steps.map((s) => s.instruction_bn).join("\n"),
+    },
+  };
 }
 
-function extractVideoId(url: string) {
-  try {
-    const u = new URL(url);
-    if (u.hostname.includes("youtu.be")) return u.pathname.slice(1);
-    if (u.searchParams.has("v")) return u.searchParams.get("v") || "";
-    const parts = u.pathname.split("/").filter(Boolean);
-    return parts.length ? parts[parts.length - 1] : "";
-  } catch (e) {
-    return "";
-  }
-}
+export const allRecipes: SimpleRecipe[] = RECIPES.map(toSimple);
 
-// High-performance client-side matcher
 export function matchRecipesClient(
   selectedIngredients: string[],
   locale: "en" | "bn" = "en"
 ) {
-  const norm = (s: string) =>
-    locale === "en" ? normalizeEN(s) : normalizeBN(s);
-  const pantry = new Set(selectedIngredients.filter(Boolean).map(norm));
+  const pantry = new Set(selectedIngredients.filter(Boolean).map(normalizeIngredient));
 
-  const results: MatchResult[] = (recipeData as SimpleRecipe[]).map((r) => {
+  const results: MatchResult[] = allRecipes.map((r) => {
     const ingredients = r.ingredients[locale] || [];
     let have = 0;
     const missing: string[] = [];
 
-    for (let i = 0; i < ingredients.length; i++) {
-      const ing = ingredients[i];
-      if (pantry.has(norm(ing))) have++;
+    for (const ing of ingredients) {
+      if (pantry.has(normalizeIngredient(ing))) have++;
       else missing.push(ing);
     }
 
     const need = missing.length;
     const matchPercent =
-      ingredients.length === 0
-        ? 0
-        : Math.round((have / ingredients.length) * 100);
+      ingredients.length === 0 ? 0 : Math.round((have / ingredients.length) * 100);
 
-    return { recipe: r as SimpleRecipe, have, need, missing, matchPercent };
+    return { recipe: r, have, need, missing, matchPercent };
   });
 
   results.sort((a, b) => {
@@ -71,5 +69,3 @@ export function matchRecipesClient(
 
   return results;
 }
-
-export const allRecipes = recipeData as SimpleRecipe[];

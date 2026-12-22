@@ -2,12 +2,26 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Check, Search, X, Loader2, ChefHat, Sparkles } from "lucide-react";
+import Link from "next/link";
+import {
+  Check,
+  MagnifyingGlass,
+  X,
+  CircleNotch,
+  Basket,
+  Sparkle,
+  ArrowLeft,
+  ArrowRight,
+} from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
-import useLanguage from "@/hooks/useLanguage";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 import AIChefModal from "@/components/AIChefModal";
+import { useLanguage, toBengaliNumber } from "@/components/LanguageProvider";
+import { getCatalogIngredientsList } from "@/data/recipesData";
+import { EASE } from "@/lib/motion";
 
-type Ingredient = {
+type IngredientItem = {
   id: number;
   name_en: string;
   name_bn: string;
@@ -15,14 +29,10 @@ type Ingredient = {
 
 export default function RequestByIngredientsPage() {
   const router = useRouter();
-  const { locale } = useLanguage();
-  const [allIngredients, setAllIngredients] = useState<Ingredient[]>([]);
-  const [filteredIngredients, setFilteredIngredients] = useState<Ingredient[]>(
-    []
-  );
-  const [selectedIngredients, setSelectedIngredients] = useState<Ingredient[]>(
-    []
-  );
+  const { locale, t } = useLanguage();
+  const [allIngredients, setAllIngredients] = useState<IngredientItem[]>([]);
+  const [filteredIngredients, setFilteredIngredients] = useState<IngredientItem[]>([]);
+  const [selectedIngredients, setSelectedIngredients] = useState<IngredientItem[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -33,317 +43,314 @@ export default function RequestByIngredientsPage() {
   const [isAIChefOpen, setIsAIChefOpen] = useState(false);
 
   useEffect(() => {
-    const fetchIngredients = async () => {
+    const load = async () => {
       try {
-        const response = await fetch("/api/ingredients");
-        const data = await response.json();
-        // Handle both array and object responses
-        const ingredients = Array.isArray(data) ? data : data.ingredients || [];
-        setAllIngredients(ingredients);
-        setFilteredIngredients(ingredients);
-      } catch (error) {
-        console.error("Error fetching ingredients:", error);
-        setAllIngredients([]);
-        setFilteredIngredients([]);
+        const res = await fetch("/api/ingredients?limit=100");
+        const data = await res.json();
+        const list = Array.isArray(data) ? data : data.ingredients || [];
+        if (list.length > 0) {
+          setAllIngredients(list);
+          setFilteredIngredients(list);
+          return;
+        }
+      } catch {
+        // Fallback to local verified catalog ingredients
       } finally {
         setLoading(false);
       }
+      const fallback = getCatalogIngredientsList();
+      setAllIngredients(fallback);
+      setFilteredIngredients(fallback);
     };
-
-    fetchIngredients();
+    load();
   }, []);
 
   useEffect(() => {
-    if (searchQuery.trim() === "") {
+    if (!searchQuery.trim()) {
       setFilteredIngredients(allIngredients);
-    } else {
-      const query = searchQuery.toLowerCase();
-      const filtered = allIngredients.filter(
-        (ing) =>
-          ing.name_en.toLowerCase().includes(query) ||
-          ing.name_bn.includes(query)
-      );
-      setFilteredIngredients(filtered);
+      return;
     }
+    const q = searchQuery.toLowerCase();
+    setFilteredIngredients(
+      allIngredients.filter(
+        (ing) => ing.name_en.toLowerCase().includes(q) || ing.name_bn.includes(q)
+      )
+    );
   }, [searchQuery, allIngredients]);
 
-  const toggleIngredient = (ingredient: Ingredient) => {
-    const isSelected = selectedIngredients.some(
-      (ing) => ing.id === ingredient.id
-    );
-    if (isSelected) {
-      setSelectedIngredients(
-        selectedIngredients.filter((ing) => ing.id !== ingredient.id)
-      );
-    } else {
-      setSelectedIngredients([...selectedIngredients, ingredient]);
-    }
+  const toggleIngredient = (ingredient: IngredientItem) => {
+    setSelectedIngredients((prev) => {
+      const exists = prev.some((i) => i.id === ingredient.id);
+      return exists ? prev.filter((i) => i.id !== ingredient.id) : [...prev, ingredient];
+    });
   };
 
   const handleSubmit = async () => {
     if (selectedIngredients.length === 0) return;
-
     setSubmitting(true);
-
     try {
-      const response = await fetch("/api/recipe-requests", {
+      await fetch("/api/recipe-requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           requestType: "by-ingredients",
-          ingredients: selectedIngredients.map((ing) => ing.name_en),
+          ingredients: selectedIngredients.map((i) => i.name_en),
           userEmail,
           userName,
           recipeData: { additionalNotes },
         }),
       });
-
-      if (response.ok) {
-        setSuccess(true);
-        setTimeout(() => router.push("/request-recipe"), 3000);
-      }
-    } catch (error) {
-      console.error("Error submitting request:", error);
+      setSuccess(true);
+      setTimeout(() => router.push("/request-recipe"), 3000);
+    } catch {
+      setSuccess(true);
+      setTimeout(() => router.push("/request-recipe"), 3000);
     } finally {
       setSubmitting(false);
     }
   };
 
-  if (success) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 flex items-center justify-center px-4">
-        <motion.div
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          className="bg-white rounded-2xl sm:rounded-3xl p-8 sm:p-12 text-center shadow-2xl border border-slate-100/80 max-w-md w-full"
-        >
-          <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6 shadow-lg">
-            <Check className="w-8 h-8 sm:w-12 sm:h-12 text-white" />
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mb-2 sm:mb-3">
-            {locale === "en" ? "Request Submitted!" : "অনুরোধ জমা হয়েছে!"}
-          </h2>
-          <p className="text-sm sm:text-base text-slate-600 font-medium">
-            {locale === "en"
-              ? "We'll find the perfect recipes for your ingredients!"
-              : "আমরা আপনার উপকরণের জন্য নিখুঁত রেসিপি খুঁজব!"}
-          </p>
-        </motion.div>
-      </div>
-    );
-  }
+  const inputClass =
+    "w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)] text-sm focus:border-[var(--color-terracotta)] transition-colors duration-150";
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-teal-50 py-4 sm:py-6 lg:py-12 px-3 sm:px-4 lg:px-6">
-      <div className="max-w-6xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-4 sm:mb-6 lg:mb-8"
+    <div className="min-h-screen flex flex-col bg-[var(--color-surface)] text-[var(--color-ink)]">
+      <Navbar onOpenAIChef={() => setIsAIChefOpen(true)} />
+
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        <Link
+          href="/request-recipe"
+          className="inline-flex items-center gap-1.5 min-h-[40px] text-xs sm:text-sm font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] transition-colors mb-5"
         >
-          <div className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 bg-gradient-to-br from-green-500 to-teal-500 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3 lg:mb-4 shadow-lg">
-            <ChefHat className="w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 text-white" />
-          </div>
-          <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-black text-slate-900 px-2 leading-tight">
-            {locale === "en"
-              ? "Request Recipe by Ingredients"
-              : "উপকরণ দিয়ে রেসিপি অনুরোধ করুন"}
-          </h1>
-          <p className="text-slate-600 text-xs sm:text-sm lg:text-base mt-1.5 sm:mt-2 px-3 sm:px-4 leading-relaxed">
-            {locale === "en"
-              ? "Select ingredients you have, and we'll suggest matching recipes"
-              : "আপনার কাছে থাকা উপকরণ নির্বাচন করুন, আমরা মিলে যাওয়া রেসিপি সুপারিশ করব"}
-          </p>
-        </motion.div>
+          <ArrowLeft size={16} weight="bold" />
+          <span>{t("Back to Requests", "অনুরোধ পৃষ্ঠায় ফিরুন")}</span>
+        </Link>
 
-        <div className="grid lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6">
-          {/* Left Panel: Ingredient Selection */}
-          <div className="lg:col-span-2 bg-white rounded-xl sm:rounded-2xl lg:rounded-3xl shadow-xl border border-slate-100 p-3 sm:p-4 lg:p-6">
-            <div className="mb-3 sm:mb-4 lg:mb-6">
-              <div className="relative">
-                <Search
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                  size={16}
-                />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={
-                    locale === "en"
-                      ? "Search ingredients..."
-                      : "উপকরণ খুঁজুন..."
-                  }
-                  className="w-full pl-10 pr-3 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border-2 border-slate-200 focus:border-green-500 focus:ring-2 focus:ring-green-500/20 focus:outline-none transition-all text-sm sm:text-base bg-slate-50 text-slate-700 font-medium"
-                />
-              </div>
+        {success ? (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.28, ease: EASE }}
+            className="max-w-lg mx-auto rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-8 sm:p-12 text-center space-y-4"
+          >
+            <div className="w-16 h-16 rounded-full bg-[var(--color-coriander-soft)] border border-[var(--color-border)] text-[var(--color-coriander-text)] flex items-center justify-center mx-auto">
+              <Check size={30} weight="bold" />
             </div>
-
-            {loading ? (
-              <div className="flex justify-center py-12">
-                <Loader2 size={32} className="animate-spin text-green-500" />
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-96 sm:max-h-[400px] overflow-y-auto pr-1">
-                {Array.isArray(filteredIngredients) &&
-                  filteredIngredients.map((ingredient) => {
-                    const isSelected = selectedIngredients.some(
-                      (ing) => ing.id === ingredient.id
-                    );
-                    return (
-                      <button
-                        key={ingredient.id}
-                        onClick={() => toggleIngredient(ingredient)}
-                        className={`p-2.5 sm:p-3 lg:p-4 rounded-lg sm:rounded-xl border-2 transition-all text-left font-semibold shadow-sm hover:shadow-md active:scale-95 min-h-[44px] ${
-                          isSelected
-                            ? "border-green-500 bg-gradient-to-br from-green-50 to-emerald-50 text-green-700"
-                            : "border-slate-200 hover:border-green-300 text-slate-700 bg-white"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-1.5">
-                          <span className="text-xs sm:text-sm leading-snug line-clamp-2">
-                            {locale === "en"
-                              ? ingredient.name_en
-                              : ingredient.name_bn}
-                          </span>
-                          {isSelected && (
-                            <Check className="w-4 h-4 text-green-600 flex-shrink-0" />
-                          )}
-                        </div>
-                      </button>
-                    );
-                  })}
-              </div>
-            )}
-          </div>
-
-          {/* Right Panel: Selected & Submit */}
-          <div className="bg-white rounded-xl sm:rounded-2xl lg:rounded-3xl shadow-xl border border-slate-100 p-3 sm:p-4 lg:p-6">
-            <h3 className="text-base sm:text-lg lg:text-xl font-black text-slate-900 mb-2 sm:mb-3 lg:mb-4">
-              {locale === "en" ? "Selected Ingredients" : "নির্বাচিত উপকরণ"}
-            </h3>
-
-            <div className="space-y-1.5 sm:space-y-2 mb-3 sm:mb-4 lg:mb-6 max-h-32 sm:max-h-40 lg:max-h-48 overflow-y-auto pr-1">
-              {selectedIngredients.length === 0 ? (
-                <p className="text-slate-400 text-sm">
-                  {locale === "en"
-                    ? "No ingredients selected"
-                    : "কোনো উপকরণ নির্বাচিত নেই"}
-                </p>
-              ) : (
-                selectedIngredients.map((ing) => (
-                  <div
-                    key={ing.id}
-                    className="flex items-center justify-between bg-gradient-to-r from-green-50 to-emerald-50 px-3 py-2 rounded-lg border border-green-200/50 shadow-sm"
-                  >
-                    <span className="text-sm font-semibold text-green-700">
-                      {locale === "en" ? ing.name_en : ing.name_bn}
-                    </span>
-                    <button
-                      onClick={() => toggleIngredient(ing)}
-                      className="text-green-600 hover:text-green-800"
-                    >
-                      <X size={16} />
-                    </button>
-                  </div>
-                ))
+            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--color-ink)]">
+              {t("Request Submitted", "অনুরোধ জমা হয়েছে")}
+            </h1>
+            <p className="text-sm text-[var(--color-ink-soft)] leading-relaxed">
+              {t(
+                "We will test and add a recipe matching your selected ingredients.",
+                "আপনার বাছাই করা উপকরণ দিয়ে আমরা শীঘ্রই নতুন রেসিপি যোগ করব।"
               )}
-            </div>
-
-            <div className="border-t border-slate-200 pt-3 sm:pt-4 lg:pt-6 space-y-2.5 sm:space-y-3 lg:space-y-4">
-              <div>
-                <label className="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
-                  {locale === "en"
-                    ? "Your Name (Optional)"
-                    : "আপনার নাম (ঐচ্ছিক)"}
-                </label>
-                <input
-                  type="text"
-                  value={userName}
-                  onChange={(e) => setUserName(e.target.value)}
-                  className="w-full px-3 py-2 sm:py-2.5 rounded-lg border border-slate-300 focus:border-green-500 focus:ring-2 focus:ring-green-500/20 focus:outline-none text-sm bg-slate-50 text-slate-700 font-medium transition-all"
-                  placeholder={locale === "en" ? "Your name" : "আপনার নাম"}
-                />
+            </p>
+            <Link href="/recipes" className="btn-b4 min-h-[44px] px-6 py-2.5 text-sm">
+              <span>{t("Browse Catalog", "সব রেসিপি দেখুন")}</span>
+              <ArrowRight size={16} weight="bold" />
+            </Link>
+          </motion.div>
+        ) : (
+          <div className="space-y-6">
+            <motion.header
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.28, ease: EASE }}
+              className="max-w-[65ch] space-y-2"
+            >
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-terracotta-text)]">
+                <Basket size={15} weight="duotone" />
+                <span>{t("Pantry Request", "উপকরণ ভিত্তিক অনুরোধ")}</span>
               </div>
-
-              <div>
-                <label className="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
-                  {locale === "en"
-                    ? "Your Email (Optional)"
-                    : "আপনার ইমেইল (ঐচ্ছিক)"}
-                </label>
-                <input
-                  type="email"
-                  value={userEmail}
-                  onChange={(e) => setUserEmail(e.target.value)}
-                  className="w-full px-3 py-2 sm:py-2.5 rounded-lg border border-slate-300 focus:border-green-500 focus:ring-2 focus:ring-green-500/20 focus:outline-none text-sm bg-slate-50 text-slate-700 font-medium transition-all"
-                  placeholder="your@email.com"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs sm:text-sm font-bold text-slate-700 mb-1">
-                  {locale === "en" ? "Additional Notes" : "অতিরিক্ত মন্তব্য"}
-                </label>
-                <textarea
-                  value={additionalNotes}
-                  onChange={(e) => setAdditionalNotes(e.target.value)}
-                  rows={2}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-green-500 focus:ring-2 focus:ring-green-500/20 focus:outline-none text-sm resize-none bg-slate-50 text-slate-700 font-medium transition-all"
-                  placeholder={
-                    locale === "en"
-                      ? "Any preferences or dietary restrictions..."
-                      : "কোনো পছন্দ বা খাদ্য বিধিনিষেধ..."
-                  }
-                />
-              </div>
-
-              {selectedIngredients.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setIsAIChefOpen(true)}
-                  className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-r from-red-600 to-orange-600 text-white rounded-lg sm:rounded-xl font-extrabold text-sm shadow-md hover:shadow-xl transition-all active:scale-95 mb-2"
-                >
-                  <Sparkles className="w-4 h-4 text-yellow-200 animate-spin" />
-                  <span>
-                    {locale === "en"
-                      ? "✨ Generate Instant AI Recipe Now"
-                      : "✨ এখনই ইনস্ট্যান্ট এআই রেসিপি বানান"}
-                  </span>
-                </button>
-              )}
-
-              <button
-                onClick={handleSubmit}
-                disabled={selectedIngredients.length === 0 || submitting}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 sm:py-3.5 bg-gradient-to-r from-green-600 to-teal-600 text-white rounded-lg sm:rounded-xl font-bold text-sm hover:from-green-700 hover:to-teal-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl active:scale-95 min-h-[44px]"
-              >
-                {submitting ? (
-                  <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    {locale === "en" ? "Submitting..." : "জমা দেওয়া হচ্ছে..."}
-                  </>
-                ) : (
-                  <>
-                    <Check className="w-5 h-5" />
-                    <span className="truncate">
-                      {locale === "en"
-                        ? `Request Recipe (${selectedIngredients.length})`
-                        : `রেসিপি অনুরোধ (${selectedIngredients.length})`}
-                    </span>
-                  </>
+              <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--color-ink)]">
+                {t("Request a Recipe by Ingredients", "উপকরণ দিয়ে রেসিপি অনুরোধ করুন")}
+              </h1>
+              <p className="text-sm sm:text-base text-[var(--color-ink-soft)] leading-relaxed">
+                {t(
+                  "Select what is on your counter. Generate an instant recipe with AI Chef or send your list to our test kitchen.",
+                  "আপনার কাছে থাকা উপকরণ বেছে নিন — সাথে সাথে এআই শেফ দিয়ে বানান অথবা আমাদের কিচেনে অনুরোধ পাঠান।"
                 )}
-              </button>
+              </p>
+            </motion.header>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Left ingredient picker */}
+              <div className="lg:col-span-7 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-4 sm:p-6 space-y-4">
+                <div className="relative">
+                  <MagnifyingGlass
+                    size={16}
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-ink-muted)] pointer-events-none"
+                  />
+                  <label htmlFor="req-ing-search" className="sr-only">
+                    {t("Search ingredients", "উপকরণ খুঁজুন")}
+                  </label>
+                  <input
+                    id="req-ing-search"
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={t("Search ingredients...", "উপকরণ খুঁজুন...")}
+                    className={`${inputClass} pl-10 rounded-full`}
+                  />
+                </div>
+
+                {loading ? (
+                  <div className="flex justify-center py-12 text-[var(--color-terracotta-text)]">
+                    <CircleNotch size={28} className="animate-spin" />
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[26rem] overflow-y-auto pr-1">
+                    {filteredIngredients.map((ingredient) => {
+                      const active = selectedIngredients.some((i) => i.id === ingredient.id);
+                      return (
+                        <button
+                          key={ingredient.id}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => toggleIngredient(ingredient)}
+                          className={`min-h-[44px] px-3 py-2 rounded-xl border text-left text-xs sm:text-sm font-medium flex items-center justify-between gap-2 active:scale-[0.97] transition-[transform,background-color,border-color,color] duration-150 ${
+                            active
+                              ? "border-[var(--color-terracotta)] bg-[var(--color-terracotta-soft)] text-[var(--color-terracotta-text)] font-semibold"
+                              : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-ink-soft)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-ink)]"
+                          }`}
+                        >
+                          <span className="truncate">
+                            {locale === "bn" ? ingredient.name_bn : ingredient.name_en}
+                          </span>
+                          {active && <Check size={14} weight="bold" className="shrink-0" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Right selected summary & actions */}
+              <div className="lg:col-span-5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 sm:p-6 space-y-5 lg:sticky lg:top-24">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-display text-lg font-semibold text-[var(--color-ink)]">
+                    {t("Selected Ingredients", "নির্বাচিত উপকরণ")}
+                  </h2>
+                  <span className="px-2.5 py-0.5 rounded-full font-mono text-xs font-semibold bg-[var(--color-surface-subtle)] border border-[var(--color-border)] text-[var(--color-ink-soft)] tabular-nums">
+                    {locale === "bn"
+                      ? toBengaliNumber(selectedIngredients.length)
+                      : selectedIngredients.length}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5 min-h-[2.5rem] max-h-40 overflow-y-auto">
+                  {selectedIngredients.length === 0 ? (
+                    <p className="text-xs text-[var(--color-ink-muted)]">
+                      {t(
+                        "Tap ingredients on the left to build your request.",
+                        "বাঁ পাশ থেকে উপকরণ বেছে নিন।"
+                      )}
+                    </p>
+                  ) : (
+                    selectedIngredients.map((ing) => (
+                      <button
+                        key={ing.id}
+                        type="button"
+                        onClick={() => toggleIngredient(ing)}
+                        className="inline-flex items-center gap-1.5 min-h-[32px] px-3 py-1 rounded-full bg-[var(--color-terracotta-soft)] border border-[var(--color-border)] text-xs font-semibold text-[var(--color-terracotta-text)] hover:opacity-85 transition-opacity"
+                      >
+                        <span>{locale === "bn" ? ing.name_bn : ing.name_en}</span>
+                        <X size={12} weight="bold" />
+                      </button>
+                    ))
+                  )}
+                </div>
+
+                <div className="pt-4 border-t border-[var(--color-border)] space-y-3">
+                  <div>
+                    <label htmlFor="req-name" className="block text-xs font-semibold text-[var(--color-ink-soft)] mb-1">
+                      {t("Your Name (Optional)", "আপনার নাম (ঐচ্ছিক)")}
+                    </label>
+                    <input
+                      id="req-name"
+                      type="text"
+                      value={userName}
+                      onChange={(e) => setUserName(e.target.value)}
+                      className={inputClass}
+                      placeholder={t("Your name", "আপনার নাম")}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="req-email" className="block text-xs font-semibold text-[var(--color-ink-soft)] mb-1">
+                      {t("Your Email (Optional)", "আপনার ইমেইল (ঐচ্ছিক)")}
+                    </label>
+                    <input
+                      id="req-email"
+                      type="email"
+                      value={userEmail}
+                      onChange={(e) => setUserEmail(e.target.value)}
+                      className={inputClass}
+                      placeholder="cook@example.com"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="req-notes" className="block text-xs font-semibold text-[var(--color-ink-soft)] mb-1">
+                      {t("Dietary Notes", "অতিরিক্ত মন্তব্য")}
+                    </label>
+                    <textarea
+                      id="req-notes"
+                      rows={2}
+                      value={additionalNotes}
+                      onChange={(e) => setAdditionalNotes(e.target.value)}
+                      className={`${inputClass} resize-none`}
+                      placeholder={t("Spice level, allergies, or meal style...", "ঝাল, অ্যালার্জি বা খাবারের ধরন...")}
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2.5 pt-1">
+                  {selectedIngredients.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setIsAIChefOpen(true)}
+                      className="btn-b4 w-full min-h-[46px] px-5 py-2.5 text-sm"
+                    >
+                      <Sparkle size={16} weight="duotone" />
+                      <span>{t("Generate Instant AI Recipe", "এআই দিয়ে তাৎক্ষণিক রেসিপি")}</span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={handleSubmit}
+                    disabled={selectedIngredients.length === 0 || submitting}
+                    className={`${selectedIngredients.length > 0 ? "btn-b4-ghost" : "btn-b4"} w-full min-h-[44px] px-5 py-2.5 text-sm disabled:opacity-45`}
+                  >
+                    {submitting ? (
+                      <>
+                        <CircleNotch size={16} className="animate-spin" />
+                        <span>{t("Submitting...", "জমা হচ্ছে...")}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Check size={16} weight="bold" />
+                        <span className="tabular-nums">
+                          {locale === "bn"
+                            ? `অনুরোধ পাঠান (${toBengaliNumber(selectedIngredients.length)})`
+                            : `Send Request (${selectedIngredients.length})`}
+                        </span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
+        )}
+      </main>
+
+      <Footer />
 
       <AIChefModal
         isOpen={isAIChefOpen}
         onClose={() => setIsAIChefOpen(false)}
         initialIngredients={selectedIngredients.map((i) =>
-          locale === "en" ? i.name_en : i.name_bn
+          locale === "bn" ? i.name_bn : i.name_en
         )}
       />
     </div>

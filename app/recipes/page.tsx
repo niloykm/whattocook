@@ -1,23 +1,26 @@
 import React from "react";
 import AllRecipesClient from "../../components/AllRecipesClient";
-import { getRecipeCategories, getRecipes } from "../actions/recipes";
+import { getRecipes } from "../actions/recipes";
+import { getCatalogFacetStats } from "@/data/recipesData";
 
 export const dynamic = "force-dynamic";
 
 export default async function AllRecipesPage() {
-  const [{ categories, foodCategories }, recipesData] = await Promise.all([
-    getRecipeCategories(),
-    getRecipes({ limit: 12, page: 1 }),
-  ]);
+  const facets = getCatalogFacetStats();
+  const recipesData = await getRecipes({ limit: 12, page: 1, sort: "featured" });
 
-  // Combine categories and foodCategories for the filter buttons
-  const allCategories = [...categories, ...foodCategories];
+  const allCategories = facets.categories.map((c) => ({
+    name: c.name,
+    count: c.count,
+    type: "category" as const,
+  }));
 
   return (
     <AllRecipesClient
       initialRecipes={recipesData.recipes}
       initialCategories={allCategories}
       initialTotal={recipesData.pagination.total}
+      facets={facets}
     />
   );
 }

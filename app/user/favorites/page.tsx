@@ -66,7 +66,7 @@ export default function MyFavoritesPage() {
         </p>
         <Link
           href="/"
-          className="bg-gradient-to-r from-red-600 to-orange-600 text-white px-8 py-4 rounded-2xl font-bold shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all"
+          className="bg-gradient-to-r from-red-600 to-orange-600 text-white px-8 py-4 rounded-2xl font-bold shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-[transform,opacity,background-color,border-color]"
         >
           Go Back Home
         </Link>
@@ -112,7 +112,7 @@ export default function MyFavoritesPage() {
             </p>
             <Link
               href="/recipes"
-              className="inline-flex items-center gap-2 bg-gradient-to-r from-red-600 to-orange-600 text-white px-6 py-3 rounded-xl font-bold shadow-md hover:shadow-lg hover:scale-105 active:scale-95 transition-all"
+              className="inline-flex items-center gap-2 bg-gradient-to-r from-red-600 to-orange-600 text-white px-6 py-3 rounded-xl font-bold shadow-md hover:shadow-lg hover:scale-105 active:scale-95 transition-[transform,opacity,background-color,border-color]"
             >
               Browse Recipes
             </Link>
@@ -128,7 +128,7 @@ export default function MyFavoritesPage() {
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.9, y: -20 }}
                   transition={{ duration: 0.3, delay: index * 0.05 }}
-                  className="relative group bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-2xl border border-slate-100/80 transition-all duration-300"
+                  className="relative group bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-2xl border border-slate-100/80 transition-[transform,opacity,background-color,border-color] duration-300"
                 >
                   <Link href={`/recipes/${recipe.slug}`} className="block">
                     <div className="h-48 bg-gradient-to-br from-slate-100 to-slate-200 overflow-hidden">
@@ -155,7 +155,7 @@ export default function MyFavoritesPage() {
                   </Link>
                   <button
                     onClick={() => handleRemove(recipe.id)}
-                    className="absolute top-4 right-4 z-10 w-10 h-10 bg-white/95 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg hover:bg-red-50 hover:scale-110 active:scale-95 transition-all"
+                    className="absolute top-4 right-4 z-10 w-10 h-10 bg-white/95 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg hover:bg-red-50 hover:scale-110 active:scale-95 transition-[transform,opacity,background-color,border-color]"
                     title="Remove from favorites"
                   >
                     <Heart size={20} className="text-red-600 fill-red-600" />

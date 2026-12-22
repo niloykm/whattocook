@@ -1,15 +1,14 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
-import { motion } from "framer-motion";
-import { Clock, Users, ChefHat, Check, AlertCircle, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { Clock, Check, WarningCircle, ArrowRight } from "@phosphor-icons/react";
+import RecipeImage from "./RecipeImage";
 import { toBengaliNumber } from "./LanguageProvider";
 
 type Locale = "en" | "bn";
 
-interface Recipe {
+interface RecipeSummary {
   id: number;
   slug: string;
   title_en: string;
@@ -34,11 +33,10 @@ export default function IngredientMatchRecipeCard({
   recipe,
   matchPercent,
   matchedCount,
-  totalIngredients,
   missingCount,
   locale = "en",
 }: {
-  recipe: Recipe;
+  recipe: RecipeSummary;
   matchPercent: number;
   matchedCount: number;
   totalIngredients: number;
@@ -48,80 +46,56 @@ export default function IngredientMatchRecipeCard({
   const isComplete = matchPercent >= 0.99;
   const totalTime = (recipe.prep_time || 15) + (recipe.cook_time || 20);
   const percentInt = Math.round(matchPercent * 100);
+  const title = locale === "bn" ? recipe.title_bn || recipe.title_en : recipe.title_en;
 
   return (
     <Link href={`/recipes/${recipe.slug}`} className="block h-full group">
-      <motion.article
-        initial={{ opacity: 0, scale: 0.98 }}
-        animate={{ opacity: 1, scale: 1 }}
-        whileHover={{ y: -3 }}
-        transition={{ duration: 0.2 }}
-        className="relative bg-white dark:bg-stone-900 rounded-lg overflow-hidden shadow-xs hover:shadow-md border border-stone-200 dark:border-stone-800 transition-all flex flex-col h-full font-bangla"
-      >
-        {/* Match Badge Overlay */}
-        <div className="absolute top-2.5 left-2.5 z-10 pointer-events-none">
-          {isComplete ? (
-            <div className="flex items-center gap-1 bg-emerald-600 text-white px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold uppercase tracking-tight shadow-xs backdrop-blur-md">
-              <Check size={12} className="stroke-[3]" />
-              <span>{locale === "en" ? "100% Ready to Cook" : "১০০% রেডি"}</span>
-            </div>
-          ) : (
-            <div className="flex items-center gap-1 bg-amber-600 text-white px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold uppercase tracking-tight shadow-xs backdrop-blur-md tabular-nums">
-              <AlertCircle size={12} />
-              <span>
-                {locale === "bn"
-                  ? `${toBengaliNumber(percentInt)}% মিল`
-                  : `${percentInt}% Match`}
-              </span>
-            </div>
-          )}
-        </div>
-
-        {/* 16:10 Image */}
-        <div className="relative aspect-[16/10] overflow-hidden bg-stone-100 dark:bg-stone-800">
-          <Image
-            src={recipe.image || "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=1200&q=80"}
-            alt={locale === "en" ? recipe.title_en : recipe.title_bn}
-            fill
+      <article className="wtc-card bg-[var(--color-card)] rounded-2xl overflow-hidden border border-[var(--color-border)] hover:border-[var(--color-border-strong)] flex flex-col h-full">
+        <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--color-surface-subtle)]">
+          <RecipeImage
+            src={recipe.image}
+            alt={title}
             sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover group-hover:scale-103 transition-transform duration-500 ease-out"
+            className="wtc-card-img"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-stone-950/60 via-transparent to-transparent pointer-events-none" />
-
-          {/* Time badge */}
-          <div className="absolute bottom-2.5 right-2.5 pointer-events-none">
-            <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-stone-900/80 text-white shadow-xs flex items-center gap-1 tabular-nums backdrop-blur-xs">
-              <Clock size={11} className="text-amber-400" />
-              <span>
-                {locale === "bn" ? toBengaliNumber(totalTime) + " মি." : `${totalTime}m`}
-              </span>
+          <span
+            className={`absolute top-3 left-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-mono text-[11px] font-semibold tabular-nums backdrop-blur-sm ${
+              isComplete
+                ? "bg-[var(--color-coriander)] text-white"
+                : "bg-[#14110F]/80 text-[#F5EFE8]"
+            }`}
+          >
+            {isComplete ? <Check size={11} weight="bold" /> : <WarningCircle size={12} weight="fill" />}
+            <span>
+              {locale === "bn"
+                ? `${toBengaliNumber(percentInt)}% মিল`
+                : `${percentInt}% match`}
             </span>
-          </div>
+          </span>
         </div>
 
-        {/* Content */}
-        <div className="p-3.5 flex-1 flex flex-col justify-between gap-3">
-          <div>
-            <div className="flex items-center justify-between text-[11px] font-mono text-stone-500 mb-1">
+        <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-xs font-mono text-[var(--color-ink-muted)] tabular-nums">
               <span>{recipe.cuisine}</span>
-              <span className="text-stone-700 dark:text-stone-300 font-medium">
-                {recipe.difficulty}
+              <span className="inline-flex items-center gap-1">
+                <Clock size={12} weight="duotone" />
+                {locale === "bn" ? `${toBengaliNumber(totalTime)} মি.` : `${totalTime}m`}
               </span>
             </div>
 
-            <h3 className="text-sm sm:text-base font-semibold text-stone-900 dark:text-stone-100 line-clamp-1 group-hover:text-orange-600 transition-colors tracking-tight">
-              {locale === "en" ? recipe.title_en : recipe.title_bn}
+            <h3 className="font-display text-[17px] font-semibold leading-snug text-[var(--color-ink)] line-clamp-2 group-hover:text-[var(--color-terracotta-text)] transition-colors">
+              {title}
             </h3>
 
-            {/* Match info row */}
-            <div className="mt-2 text-xs font-mono text-stone-600 dark:text-stone-400 flex items-center gap-2">
-              <span className="text-emerald-600 dark:text-emerald-400 font-semibold tabular-nums">
+            <div className="text-xs font-mono flex items-center gap-2 tabular-nums">
+              <span className="text-[var(--color-coriander-text)] font-semibold">
                 {locale === "bn"
                   ? `${toBengaliNumber(matchedCount)}টি আছে`
                   : `${matchedCount} on hand`}
               </span>
-              <span>·</span>
-              <span className="text-amber-600 dark:text-amber-400 tabular-nums">
+              <span className="text-[var(--color-ink-muted)]">·</span>
+              <span className="text-[var(--color-ink-muted)]">
                 {locale === "bn"
                   ? `${toBengaliNumber(missingCount)}টি নেই`
                   : `${missingCount} missing`}
@@ -129,17 +103,17 @@ export default function IngredientMatchRecipeCard({
             </div>
           </div>
 
-          <div className="pt-2 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between text-xs">
-            <span className="text-stone-500 font-mono text-[11px] tabular-nums">
-              {recipe.macros?.calories ? `${recipe.macros.calories} kcal` : ""}
+          <div className="pt-3 border-t border-[var(--color-border)] flex items-center justify-between text-xs">
+            <span className="text-[var(--color-ink-muted)] font-mono tabular-nums">
+              {recipe.macros?.calories ? `${recipe.macros.calories} kcal` : recipe.difficulty}
             </span>
-            <span className="font-semibold text-orange-600 dark:text-orange-400 flex items-center gap-0.5">
-              <span>{locale === "bn" ? "রান্না শুরু" : "Cook"}</span>
-              <ArrowRight size={11} />
+            <span className="inline-flex items-center gap-1 font-semibold text-[var(--color-terracotta-text)]">
+              <span>{locale === "bn" ? "রান্না" : "Cook"}</span>
+              <ArrowRight size={12} weight="bold" />
             </span>
           </div>
         </div>
-      </motion.article>
+      </article>
     </Link>
   );
 }

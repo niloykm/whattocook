@@ -1,43 +1,72 @@
 "use client";
 
 import React from "react";
+import { motion } from "framer-motion";
+import { Globe } from "@phosphor-icons/react";
 import { useLanguage } from "./LanguageProvider";
-import { Globe } from "lucide-react";
+import { SPRING } from "@/lib/motion";
 
 export default function LanguageToggle({ className = "" }: { className?: string }) {
   const { locale, setLocale } = useLanguage();
 
   return (
-    <div
-      className={`inline-flex items-center bg-slate-100/90 backdrop-blur-sm p-1 rounded-xl border border-slate-200/80 shadow-sm ${className}`}
-      role="group"
-      aria-label="Language Selector"
-    >
-      <Globe className="w-3.5 h-3.5 text-slate-400 ml-1.5 mr-1" />
+    <>
+      {/* Ultra-compact single-pill toggle on narrow phones (<480px) to prevent 320px overflow */}
       <button
         type="button"
-        onClick={() => setLocale("en")}
-        aria-pressed={locale === "en"}
-        className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all duration-200 ${
-          locale === "en"
-            ? "bg-white text-red-600 shadow-sm font-extrabold"
-            : "text-slate-500 hover:text-slate-800"
-        }`}
+        onClick={() => setLocale(locale === "en" ? "bn" : "en")}
+        aria-label={locale === "en" ? "Switch language to Bangla" : "Switch language to English"}
+        className={`sm:hidden min-w-[44px] min-h-[40px] px-2.5 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-xs font-semibold text-[var(--color-terracotta-text)] active:scale-[0.97] transition-transform ${
+          locale === "bn" ? "font-bangla" : ""
+        } ${className}`}
       >
-        EN
+        {locale === "en" ? "বাং" : "EN"}
       </button>
-      <button
-        type="button"
-        onClick={() => setLocale("bn")}
-        aria-pressed={locale === "bn"}
-        className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all duration-200 font-bangla ${
-          locale === "bn"
-            ? "bg-white text-red-600 shadow-sm font-extrabold"
-            : "text-slate-500 hover:text-slate-800"
-        }`}
+
+      {/* Full dual pill on sm+ screens */}
+      <div
+        className={`hidden sm:inline-flex items-center p-1 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-subtle)] ${className}`}
+        role="group"
+        aria-label="Language Selector"
       >
-        বাংলা
-      </button>
-    </div>
+        <Globe
+          size={15}
+          weight="duotone"
+          className="text-[var(--color-ink-muted)] ml-1.5 mr-1 shrink-0"
+          aria-hidden="true"
+        />
+        {(
+          [
+            { id: "en", label: "EN", extra: "" },
+            { id: "bn", label: "বাংলা", extra: "font-bangla" },
+          ] as const
+        ).map((opt) => {
+          const active = locale === opt.id;
+          return (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => setLocale(opt.id)}
+              aria-pressed={active}
+              className={`relative min-h-[34px] px-3 py-1 rounded-full text-xs font-semibold transition-colors duration-150 ${opt.extra} ${
+                active
+                  ? "text-[var(--color-terracotta-text)]"
+                  : "text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]"
+              }`}
+            >
+              {active && (
+                <motion.span
+                  layoutId="wtc-lang-pill"
+                  transition={SPRING}
+                  className="absolute inset-0 rounded-full bg-[var(--color-card)] border border-[var(--color-border)] shadow-xs"
+                  aria-hidden="true"
+                />
+              )}
+              <span className="relative z-10">{opt.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </>
   );
 }

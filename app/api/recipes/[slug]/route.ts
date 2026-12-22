@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { checkAdminAuth, unauthorizedResponse } from "@/lib/adminAuth";
+import { getSeedRecipeBySlug } from "@/data/recipesData";
 
 // GET /api/recipes/[slug] - Get a single recipe by slug
 export async function GET(
@@ -8,6 +9,28 @@ export async function GET(
   { params }: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await params;
+
+  const seed = getSeedRecipeBySlug(slug);
+  if (seed) {
+    return NextResponse.json({
+      ...seed,
+      ingredients: seed.ingredients.map((ing, idx) => ({
+        id: idx + 1,
+        ingredient_id: idx + 1,
+        quantity: String(ing.quantity),
+        unit_en: ing.unit_en,
+        unit_bn: ing.unit_bn,
+        notes_en: ing.notes?.en || null,
+        notes_bn: ing.notes?.bn || null,
+        ingredient: {
+          id: idx + 1,
+          name_en: ing.name.en,
+          name_bn: ing.name.bn,
+          img: "/images/placeholder-ingredient.svg",
+        },
+      })),
+    });
+  }
 
   try {
     // Use an explicit select to avoid querying columns that may be missing in the DB (e.g. viewCount)

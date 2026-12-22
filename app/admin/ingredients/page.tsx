@@ -278,7 +278,7 @@ export default function IngredientsManagement() {
           {selectedIds.length > 0 && (
             <button
               onClick={() => setShowBulkDeleteConfirm(true)}
-              className="flex items-center gap-2 px-6 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold transition-all shadow-lg shadow-red-600/20"
+              className="flex items-center gap-2 px-6 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold transition-[transform,opacity,background-color,border-color] shadow-lg shadow-red-600/20"
             >
               <Trash2 size={20} />
               Delete {selectedIds.length} Selected
@@ -393,7 +393,7 @@ export default function IngredientsManagement() {
                 selectedIds.includes(ingredient.id)
                   ? "border-green-500 bg-green-50/10"
                   : "border-gray-200"
-              } hover:border-gray-300 transition-all shadow-sm hover:shadow-md cursor-pointer relative`}
+              } hover:border-gray-300 transition-[transform,opacity,background-color,border-color] shadow-sm hover:shadow-md cursor-pointer relative`}
             >
               <div className="flex items-start gap-4">
                 <div onClick={(e) => e.stopPropagation()} className="mt-1">

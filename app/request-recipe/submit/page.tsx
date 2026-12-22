@@ -2,126 +2,116 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ArrowRight, Check, Plus, Trash2, Loader2 } from "lucide-react";
+import Link from "next/link";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Plus,
+  Trash,
+  CircleNotch,
+  NotePencil,
+} from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
-import useLanguage from "@/hooks/useLanguage";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { useLanguage, toBengaliNumber } from "@/components/LanguageProvider";
+import { EASE } from "@/lib/motion";
 
-type Ingredient = {
+type IngredientInput = {
   name_en: string;
   name_bn: string;
   quantity: string;
   unit_en: string;
   unit_bn: string;
-  notes_en?: string;
-  notes_bn?: string;
 };
 
-type Step = {
+type StepInput = {
   step_number: number;
   instruction_en: string;
   instruction_bn: string;
-  timestamp?: string;
 };
 
 const FOOD_CATEGORIES = [
-  { value: "Savory", label_en: "Savory", label_bn: "ঝাল/নোনতা" },
-  { value: "Sweet", label_en: "Sweet", label_bn: "মিষ্টি" },
-  { value: "Spicy", label_en: "Spicy", label_bn: "ঝাল" },
-  { value: "Sour", label_en: "Sour", label_bn: "টক" },
+  { value: "Savory", label_en: "Savory", label_bn: "ঝাল / নোনতা" },
+  { value: "Lunch", label_en: "Lunch", label_bn: "দুপুরের খাবার" },
+  { value: "Dinner", label_en: "Dinner", label_bn: "রাতের খাবার" },
+  { value: "Breakfast", label_en: "Breakfast", label_bn: "নাস্তা" },
+  { value: "Snack", label_en: "Snack", label_bn: "স্ন্যাকস" },
   { value: "Dessert", label_en: "Dessert", label_bn: "ডেজার্ট" },
-  { value: "Drinks", label_en: "Drinks", label_bn: "পানীয়" },
-  { value: "Appetizer", label_en: "Appetizer", label_bn: "অ্যাপেটাইজার" },
-  { value: "Soup", label_en: "Soup", label_bn: "স্যুপ" },
-  { value: "Salad", label_en: "Salad", label_bn: "সালাদ" },
+  { value: "Side Dish", label_en: "Side Dish", label_bn: "সাইড ডিশ" },
 ];
 
 export default function SubmitRecipePage() {
   const router = useRouter();
-  const { locale } = useLanguage();
+  const { locale, t } = useLanguage();
   const [currentStep, setCurrentStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
 
-  // Form data
   const [formData, setFormData] = useState({
     title_en: "",
     title_bn: "",
     cuisine: "",
     category: "",
-    foodCategory: "Savory",
+    foodCategory: "Dinner",
     difficulty: "Medium",
-    prep_time: 30,
+    prep_time: 20,
     cook_time: 30,
     servings: 4,
     userEmail: "",
     userName: "",
   });
 
-  const [ingredients, setIngredients] = useState<Ingredient[]>([
+  const [ingredients, setIngredients] = useState<IngredientInput[]>([
     { name_en: "", name_bn: "", quantity: "", unit_en: "", unit_bn: "" },
   ]);
 
-  const [steps, setSteps] = useState<Step[]>([
+  const [steps, setSteps] = useState<StepInput[]>([
     { step_number: 1, instruction_en: "", instruction_bn: "" },
   ]);
 
   const addIngredient = () => {
-    setIngredients([
-      ...ingredients,
+    setIngredients((prev) => [
+      ...prev,
       { name_en: "", name_bn: "", quantity: "", unit_en: "", unit_bn: "" },
     ]);
   };
 
   const removeIngredient = (index: number) => {
-    setIngredients(ingredients.filter((_, i) => i !== index));
+    setIngredients((prev) => prev.filter((_, i) => i !== index));
   };
 
   const addStep = () => {
-    setSteps([
-      ...steps,
-      {
-        step_number: steps.length + 1,
-        instruction_en: "",
-        instruction_bn: "",
-      },
+    setSteps((prev) => [
+      ...prev,
+      { step_number: prev.length + 1, instruction_en: "", instruction_bn: "" },
     ]);
   };
 
   const removeStep = (index: number) => {
-    const newSteps = steps.filter((_, i) => i !== index);
-    setSteps(newSteps.map((s, i) => ({ ...s, step_number: i + 1 })));
+    setSteps((prev) =>
+      prev.filter((_, i) => i !== index).map((s, i) => ({ ...s, step_number: i + 1 }))
+    );
   };
 
   const handleSubmit = async () => {
     setSubmitting(true);
-
-    const recipeData = {
-      ...formData,
-      ingredients,
-      steps,
-    };
+    const recipeData = { ...formData, ingredients, steps };
 
     try {
-      // Save locally to localStorage so it is never lost
       try {
-        const savedUserRecipes = JSON.parse(
-          localStorage.getItem("wtc_user_submitted_recipes") || "[]"
-        );
-        savedUserRecipes.unshift({ id: Date.now(), ...recipeData });
-        localStorage.setItem(
-          "wtc_user_submitted_recipes",
-          JSON.stringify(savedUserRecipes)
-        );
-      } catch {
-        // ignore
-      }
+        const saved = JSON.parse(localStorage.getItem("wtc_user_submitted_recipes") || "[]");
+        saved.unshift({ id: Date.now(), ...recipeData });
+        localStorage.setItem("wtc_user_submitted_recipes", JSON.stringify(saved));
+      } catch {}
 
       await fetch("/api/recipe-requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           requestType: "submit",
-          title: formData.title_en,
+          title: formData.title_en || formData.title_bn,
           recipeData,
           userEmail: formData.userEmail,
           userName: formData.userName,
@@ -130,8 +120,7 @@ export default function SubmitRecipePage() {
 
       setSuccess(true);
       setTimeout(() => router.push("/request-recipe"), 3000);
-    } catch (error) {
-      console.error("Error submitting recipe:", error);
+    } catch {
       setSuccess(true);
       setTimeout(() => router.push("/request-recipe"), 3000);
     } finally {
@@ -139,449 +128,492 @@ export default function SubmitRecipePage() {
     }
   };
 
+  const inputClass =
+    "w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)] text-sm focus:border-[var(--color-terracotta)] transition-colors duration-150";
+  const labelClass = "block text-xs font-semibold text-[var(--color-ink-soft)] mb-1.5";
   const totalSteps = 4;
 
-  if (success) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 flex items-center justify-center px-4">
-        <motion.div
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          className="bg-white rounded-3xl p-12 text-center shadow-2xl border border-slate-100/80 max-w-md"
-        >
-          <div className="w-20 h-20 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
-            <Check size={48} className="text-white" />
-          </div>
-          <h2 className="text-3xl font-black text-slate-900 mb-3">
-            {locale === "en" ? "Recipe Submitted!" : "রেসিপি জমা হয়েছে!"}
-          </h2>
-          <p className="text-slate-600 font-medium">
-            {locale === "en"
-              ? "Thank you for sharing! We'll review and add it soon."
-              : "শেয়ার করার জন্য ধন্যবাদ! আমরা শীঘ্রই পর্যালোচনা করে যোগ করব।"}
-          </p>
-        </motion.div>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 py-12 px-4">
-      <div className="max-w-4xl mx-auto">
-        {/* Progress Bar */}
-        <div className="mb-8">
-          <div className="flex justify-between items-center mb-2 gap-2">
-            {[1, 2, 3, 4].map((step) => (
-              <div
-                key={step}
-                className={`flex-1 h-2.5 rounded-full transition-all duration-300 ${
-                  step <= currentStep
-                    ? "bg-gradient-to-r from-red-600 to-orange-600 shadow-md"
-                    : "bg-slate-200"
-                }`}
-              />
-            ))}
-          </div>
-          <p className="text-sm text-slate-600 text-center font-bold">
-            {locale === "en" ? "Step" : "ধাপ"} {currentStep} {locale === "en" ? "of" : "এর"} {totalSteps}
-          </p>
-        </div>
+    <div className="min-h-screen flex flex-col bg-[var(--color-surface)] text-[var(--color-ink)]">
+      <Navbar />
 
-        {/* Form Card */}
-        <div className="bg-white rounded-3xl shadow-2xl border border-slate-100/80 p-8">
-          <AnimatePresence mode="wait">
-            {/* Step 1: Basic Info */}
-            {currentStep === 1 && (
-              <motion.div
-                key="step1"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-              >
-                <h2 className="text-3xl font-black text-slate-900 mb-6">
-                  {locale === "en" ? "Basic Information" : "মৌলিক তথ্য"}
-                </h2>
+      <main className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <Link
+          href="/request-recipe"
+          className="inline-flex items-center gap-1.5 min-h-[40px] text-xs sm:text-sm font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] transition-colors mb-5"
+        >
+          <ArrowLeft size={16} weight="bold" />
+          <span>{t("Back to Requests", "অনুরোধ পৃষ্ঠায় ফিরুন")}</span>
+        </Link>
 
-                <div className="space-y-6">
-                  <div className="grid md:grid-cols-2 gap-6">
-                    <div>
-                      <label className="block text-sm font-bold text-slate-700 mb-2">
-                        {locale === "en" ? "Recipe Name (English)" : "রেসিপির নাম (ইংরেজি)"}
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.title_en}
-                        onChange={(e) => setFormData({ ...formData, title_en: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 focus:outline-none transition-all bg-slate-50 text-slate-700 font-medium"
-                        placeholder="Chicken Curry"
-                      />
-                    </div>
+        {success ? (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.28, ease: EASE }}
+            className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-8 sm:p-12 text-center space-y-4"
+          >
+            <div className="w-16 h-16 rounded-full bg-[var(--color-coriander-soft)] border border-[var(--color-border)] text-[var(--color-coriander-text)] flex items-center justify-center mx-auto">
+              <Check size={30} weight="bold" />
+            </div>
+            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--color-ink)]">
+              {t("Recipe Submitted", "রেসিপি জমা হয়েছে")}
+            </h1>
+            <p className="text-sm sm:text-base text-[var(--color-ink-soft)] max-w-md mx-auto leading-relaxed">
+              {t(
+                "Thank you for sharing your dish. We saved a local copy and will review it for the catalog shortly.",
+                "আপনার রেসিপি শেয়ার করার জন্য ধন্যবাদ! আমরা এটি সংরক্ষণ করেছি এবং শীঘ্রই যাচাই করব।"
+              )}
+            </p>
+            <div className="pt-2">
+              <Link href="/recipes" className="btn-b4 min-h-[44px] px-6 py-2.5 text-sm">
+                <span>{t("Browse Catalog", "সব রেসিপি দেখুন")}</span>
+                <ArrowRight size={16} weight="bold" />
+              </Link>
+            </div>
+          </motion.div>
+        ) : (
+          <div className="space-y-6">
+            <header className="space-y-2">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-terracotta-text)]">
+                <NotePencil size={15} weight="duotone" />
+                <span>{t("Community Submission", "কমিউনিটি রেসিপি")}</span>
+              </div>
+              <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--color-ink)]">
+                {t("Submit Your Recipe", "আপনার রেসিপি জমা দিন")}
+              </h1>
+            </header>
 
-                    <div>
-                      <label className="block text-sm font-bold text-slate-700 mb-2">
-                        {locale === "en" ? "Recipe Name (Bangla)" : "রেসিপির নাম (বাংলা)"}
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.title_bn}
-                        onChange={(e) => setFormData({ ...formData, title_bn: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 focus:outline-none transition-all bg-slate-50 text-slate-700 font-medium"
-                        placeholder="চিকেন কারি"
-                      />
-                    </div>
-                  </div>
+            {/* Step Progress Ledger */}
+            <div className="space-y-2">
+              <div className="grid grid-cols-4 gap-2">
+                {[1, 2, 3, 4].map((step) => (
+                  <div
+                    key={step}
+                    className={`h-1.5 rounded-full transition-colors duration-200 ${
+                      step <= currentStep
+                        ? "bg-[var(--color-terracotta)]"
+                        : "bg-[var(--color-border)]"
+                    }`}
+                  />
+                ))}
+              </div>
+              <p className="text-xs font-mono text-[var(--color-ink-muted)] tabular-nums">
+                {locale === "bn"
+                  ? `ধাপ ${toBengaliNumber(currentStep)} / ${toBengaliNumber(totalSteps)}`
+                  : `Step ${currentStep} of ${totalSteps}`}
+              </p>
+            </div>
 
-                  <div className="grid md:grid-cols-2 gap-6">
-                    <div>
-                      <label className="block text-sm font-bold text-slate-700 mb-2">
-                        {locale === "en" ? "Cuisine" : "খাবারের ধরন"}
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.cuisine}
-                        onChange={(e) => setFormData({ ...formData, cuisine: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 focus:outline-none transition-all bg-slate-50 text-slate-700 font-medium"
-                        placeholder="Indian, Bengali, etc."
-                      />
-                    </div>
+            {/* Warm Form Card */}
+            <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 sm:p-8">
+              <AnimatePresence mode="wait">
+                {currentStep === 1 && (
+                  <motion.div
+                    key="step1"
+                    initial={{ opacity: 0, x: 14 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -14 }}
+                    transition={{ duration: 0.22, ease: EASE }}
+                    className="space-y-5"
+                  >
+                    <h2 className="font-display text-xl font-semibold text-[var(--color-ink)]">
+                      {t("Basic Information", "মৌলিক তথ্য")}
+                    </h2>
 
-                    <div>
-                      <label className="block text-sm font-bold text-slate-700 mb-2">
-                        {locale === "en" ? "Category" : "শ্রেণী"}
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.category}
-                        onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 focus:outline-none transition-all bg-slate-50 text-slate-700 font-medium"
-                        placeholder="Main Course, Snack, etc."
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-bold text-slate-700 mb-2">
-                      {locale === "en" ? "Food Category" : "খাবারের বিভাগ"}
-                    </label>
-                    <select
-                      value={formData.foodCategory}
-                      onChange={(e) => setFormData({ ...formData, foodCategory: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 focus:outline-none transition-all bg-slate-50 text-slate-700 font-medium"
-                    >
-                      {FOOD_CATEGORIES.map((cat) => (
-                        <option key={cat.value} value={cat.value}>
-                          {locale === "en" ? cat.label_en : cat.label_bn}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div>
-                      <label className="block text-sm font-bold text-slate-700 mb-2">
-                        {locale === "en" ? "Prep Time (min)" : "প্রস্তুতি (মিনিট)"}
-                      </label>
-                      <input
-                        type="number"
-                        value={formData.prep_time}
-                        onChange={(e) => setFormData({ ...formData, prep_time: parseInt(e.target.value) })}
-                        className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 focus:outline-none transition-all bg-slate-50 text-slate-700 font-medium"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-bold text-slate-700 mb-2">
-                        {locale === "en" ? "Cook Time (min)" : "রান্না (মিনিট)"}
-                      </label>
-                      <input
-                        type="number"
-                        value={formData.cook_time}
-                        onChange={(e) => setFormData({ ...formData, cook_time: parseInt(e.target.value) })}
-                        className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 focus:outline-none transition-all bg-slate-50 text-slate-700 font-medium"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-bold text-slate-700 mb-2">
-                        {locale === "en" ? "Servings" : "পরিমাণ"}
-                      </label>
-                      <input
-                        type="number"
-                        value={formData.servings}
-                        onChange={(e) => setFormData({ ...formData, servings: parseInt(e.target.value) })}
-                        className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 focus:outline-none transition-all bg-slate-50 text-slate-700 font-medium"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-bold text-slate-700 mb-2">
-                        {locale === "en" ? "Difficulty" : "কঠিনতা"}
-                      </label>
-                      <select
-                        value={formData.difficulty}
-                        onChange={(e) => setFormData({ ...formData, difficulty: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 focus:outline-none transition-all bg-slate-50 text-slate-700 font-medium"
-                      >
-                        <option value="Easy">{locale === "en" ? "Easy" : "সহজ"}</option>
-                        <option value="Medium">{locale === "en" ? "Medium" : "মাঝারি"}</option>
-                        <option value="Hard">{locale === "en" ? "Hard" : "কঠিন"}</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            )}
-
-            {/* Step 2: Ingredients */}
-            {currentStep === 2 && (
-              <motion.div
-                key="step2"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-              >
-                <h2 className="text-3xl font-black text-slate-900 mb-6">
-                  {locale === "en" ? "Ingredients" : "উপকরণ"}
-                </h2>
-
-                <div className="space-y-4 max-h-96 overflow-y-auto pr-2">
-                  {ingredients.map((ing, index) => (
-                    <div key={index} className="bg-slate-50 rounded-xl p-4">
-                      <div className="flex justify-between items-center mb-3">
-                        <span className="text-sm font-bold text-slate-700">
-                          {locale === "en" ? "Ingredient" : "উপকরণ"} #{index + 1}
-                        </span>
-                        {ingredients.length > 1 && (
-                          <button
-                            onClick={() => removeIngredient(index)}
-                            className="text-red-500 hover:text-red-700"
-                          >
-                            <Trash2 size={18} />
-                          </button>
-                        )}
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div>
+                        <label htmlFor="sub-title-en" className={labelClass}>
+                          {t("Recipe Name (English)", "রেসিপির নাম (ইংরেজি)")}
+                        </label>
+                        <input
+                          id="sub-title-en"
+                          type="text"
+                          value={formData.title_en}
+                          onChange={(e) => setFormData({ ...formData, title_en: e.target.value })}
+                          className={inputClass}
+                          placeholder="e.g., Shorshe Ilish"
+                        />
                       </div>
-
-                      <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label htmlFor="sub-title-bn" className={labelClass}>
+                          {t("Recipe Name (Bangla)", "রেসিপির নাম (বাংলা)")}
+                        </label>
                         <input
+                          id="sub-title-bn"
                           type="text"
-                          placeholder={locale === "en" ? "Name (English)" : "নাম (ইংরেজি)"}
-                          value={ing.name_en}
-                          onChange={(e) => {
-                            const newIng = [...ingredients];
-                            newIng[index].name_en = e.target.value;
-                            setIngredients(newIng);
-                          }}
-                          className="px-3 py-2 rounded-lg border border-slate-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 focus:outline-none text-sm bg-slate-50 text-slate-700 font-medium transition-all"
-                        />
-
-                        <input
-                          type="text"
-                          placeholder={locale === "en" ? "Name (Bangla)" : "নাম (বাংলা)"}
-                          value={ing.name_bn}
-                          onChange={(e) => {
-                            const newIng = [...ingredients];
-                            newIng[index].name_bn = e.target.value;
-                            setIngredients(newIng);
-                          }}
-                          className="px-3 py-2 rounded-lg border border-slate-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 focus:outline-none text-sm bg-slate-50 text-slate-700 font-medium transition-all"
-                        />
-
-                        <input
-                          type="text"
-                          placeholder={locale === "en" ? "Quantity" : "পরিমাণ"}
-                          value={ing.quantity}
-                          onChange={(e) => {
-                            const newIng = [...ingredients];
-                            newIng[index].quantity = e.target.value;
-                            setIngredients(newIng);
-                          }}
-                          className="px-3 py-2 rounded-lg border border-slate-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 focus:outline-none text-sm bg-slate-50 text-slate-700 font-medium transition-all"
-                        />
-
-                        <input
-                          type="text"
-                          placeholder={locale === "en" ? "Unit" : "একক"}
-                          value={ing.unit_en}
-                          onChange={(e) => {
-                            const newIng = [...ingredients];
-                            newIng[index].unit_en = e.target.value;
-                            newIng[index].unit_bn = e.target.value;
-                            setIngredients(newIng);
-                          }}
-                          className="px-3 py-2 rounded-lg border border-slate-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 focus:outline-none text-sm bg-slate-50 text-slate-700 font-medium transition-all"
+                          value={formData.title_bn}
+                          onChange={(e) => setFormData({ ...formData, title_bn: e.target.value })}
+                          className={`${inputClass} font-bangla`}
+                          placeholder="যেমন: সর্ষে ইলিশ"
                         />
                       </div>
                     </div>
-                  ))}
-                </div>
 
-                <button
-                  onClick={addIngredient}
-                  className="mt-4 flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-red-50 to-orange-50 text-red-600 rounded-xl font-bold hover:from-red-100 hover:to-orange-100 border border-red-200/50 transition-all shadow-sm hover:shadow-md active:scale-95"
-                >
-                  <Plus size={20} />
-                  {locale === "en" ? "Add Ingredient" : "উপকরণ যোগ করুন"}
-                </button>
-              </motion.div>
-            )}
-
-            {/* Step 3: Instructions */}
-            {currentStep === 3 && (
-              <motion.div
-                key="step3"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-              >
-                <h2 className="text-3xl font-black text-slate-900 mb-6">
-                  {locale === "en" ? "Cooking Steps" : "রান্নার ধাপ"}
-                </h2>
-
-                <div className="space-y-4 max-h-96 overflow-y-auto pr-2">
-                  {steps.map((step, index) => (
-                    <div key={index} className="bg-slate-50 rounded-xl p-4">
-                      <div className="flex justify-between items-center mb-3">
-                        <span className="text-sm font-bold text-slate-700">
-                          {locale === "en" ? "Step" : "ধাপ"} {step.step_number}
-                        </span>
-                        {steps.length > 1 && (
-                          <button
-                            onClick={() => removeStep(index)}
-                            className="text-red-500 hover:text-red-700"
-                          >
-                            <Trash2 size={18} />
-                          </button>
-                        )}
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div>
+                        <label htmlFor="sub-cuisine" className={labelClass}>
+                          {t("Cuisine", "খাবারের ধরন")}
+                        </label>
+                        <input
+                          id="sub-cuisine"
+                          type="text"
+                          value={formData.cuisine}
+                          onChange={(e) => setFormData({ ...formData, cuisine: e.target.value })}
+                          className={inputClass}
+                          placeholder="Bangladeshi, Indian, Italian..."
+                        />
                       </div>
-
-                      <div className="space-y-3">
-                        <textarea
-                          placeholder={locale === "en" ? "Instruction (English)" : "নির্দেশনা (ইংরেজি)"}
-                          value={step.instruction_en}
-                          onChange={(e) => {
-                            const newSteps = [...steps];
-                            newSteps[index].instruction_en = e.target.value;
-                            setSteps(newSteps);
-                          }}
-                          rows={2}
-                          className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 focus:outline-none text-sm resize-none bg-slate-50 text-slate-700 font-medium transition-all"
-                        />
-
-                        <textarea
-                          placeholder={locale === "en" ? "Instruction (Bangla)" : "নির্দেশনা (বাংলা)"}
-                          value={step.instruction_bn}
-                          onChange={(e) => {
-                            const newSteps = [...steps];
-                            newSteps[index].instruction_bn = e.target.value;
-                            setSteps(newSteps);
-                          }}
-                          rows={2}
-                          className="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 focus:outline-none text-sm resize-none bg-slate-50 text-slate-700 font-medium transition-all"
-                        />
+                      <div>
+                        <label htmlFor="sub-meal" className={labelClass}>
+                          {t("Meal Category", "খাবারের বিভাগ")}
+                        </label>
+                        <select
+                          id="sub-meal"
+                          value={formData.foodCategory}
+                          onChange={(e) => setFormData({ ...formData, foodCategory: e.target.value })}
+                          className={inputClass}
+                        >
+                          {FOOD_CATEGORIES.map((cat) => (
+                            <option key={cat.value} value={cat.value}>
+                              {locale === "bn" ? cat.label_bn : cat.label_en}
+                            </option>
+                          ))}
+                        </select>
                       </div>
                     </div>
-                  ))}
-                </div>
 
-                <button
-                  onClick={addStep}
-                  className="mt-4 flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-red-50 to-orange-50 text-red-600 rounded-xl font-bold hover:from-red-100 hover:to-orange-100 border border-red-200/50 transition-all shadow-sm hover:shadow-md active:scale-95"
-                >
-                  <Plus size={20} />
-                  {locale === "en" ? "Add Step" : "ধাপ যোগ করুন"}
-                </button>
-              </motion.div>
-            )}
-
-            {/* Step 4: Contact Info */}
-            {currentStep === 4 && (
-              <motion.div
-                key="step4"
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-              >
-                <h2 className="text-3xl font-black text-slate-900 mb-6">
-                  {locale === "en" ? "Your Information (Optional)" : "আপনার তথ্য (ঐচ্ছিক)"}
-                </h2>
-
-                <div className="space-y-6">
-                  <div>
-                    <label className="block text-sm font-bold text-slate-700 mb-2">
-                      {locale === "en" ? "Your Name" : "আপনার নাম"}
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.userName}
-                      onChange={(e) => setFormData({ ...formData, userName: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 focus:outline-none transition-all bg-slate-50 text-slate-700 font-medium"
-                      placeholder={locale === "en" ? "John Doe" : "আপনার নাম"}
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-bold text-slate-700 mb-2">
-                      {locale === "en" ? "Your Email" : "আপনার ইমেইল"}
-                    </label>
-                    <input
-                      type="email"
-                      value={formData.userEmail}
-                      onChange={(e) => setFormData({ ...formData, userEmail: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 focus:outline-none transition-all bg-slate-50 text-slate-700 font-medium"
-                      placeholder="john@example.com"
-                    />
-                    <p className="text-xs text-slate-500 mt-2">
-                      {locale === "en"
-                        ? "We'll notify you when your recipe is approved"
-                        : "আপনার রেসিপি অনুমোদিত হলে আমরা আপনাকে জানাব"}
-                    </p>
-                  </div>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Navigation Buttons */}
-          <div className="flex justify-between mt-8 pt-6 border-t border-slate-200">
-            <button
-              onClick={() => setCurrentStep(Math.max(1, currentStep - 1))}
-              disabled={currentStep === 1}
-              className="flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-slate-600 hover:bg-slate-100 border-2 border-slate-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-95"
-            >
-              <ArrowLeft size={20} />
-              {locale === "en" ? "Previous" : "পূর্ববর্তী"}
-            </button>
-
-            {currentStep < totalSteps ? (
-              <button
-                onClick={() => setCurrentStep(currentStep + 1)}
-                className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-red-600 to-orange-600 text-white rounded-xl font-bold hover:from-red-700 hover:to-orange-700 transition-all shadow-md hover:shadow-lg active:scale-95"
-              >
-                {locale === "en" ? "Next" : "পরবর্তী"}
-                <ArrowRight size={20} />
-              </button>
-            ) : (
-              <button
-                onClick={handleSubmit}
-                disabled={submitting}
-                className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl font-bold hover:from-green-700 hover:to-emerald-700 transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed active:scale-95"
-              >
-                {submitting ? (
-                  <>
-                    <Loader2 size={20} className="animate-spin" />
-                    {locale === "en" ? "Submitting..." : "জমা দেওয়া হচ্ছে..."}
-                  </>
-                ) : (
-                  <>
-                    <Check size={20} />
-                    {locale === "en" ? "Submit Recipe" : "রেসিপি জমা দিন"}
-                  </>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      <div>
+                        <label htmlFor="sub-prep" className={labelClass}>
+                          {t("Prep (min)", "প্রস্তুতি (মি.)")}
+                        </label>
+                        <input
+                          id="sub-prep"
+                          type="number"
+                          min={0}
+                          value={formData.prep_time}
+                          onChange={(e) =>
+                            setFormData({ ...formData, prep_time: Number(e.target.value) || 0 })
+                          }
+                          className={`${inputClass} font-mono tabular-nums`}
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="sub-cook" className={labelClass}>
+                          {t("Cook (min)", "রান্না (মি.)")}
+                        </label>
+                        <input
+                          id="sub-cook"
+                          type="number"
+                          min={0}
+                          value={formData.cook_time}
+                          onChange={(e) =>
+                            setFormData({ ...formData, cook_time: Number(e.target.value) || 0 })
+                          }
+                          className={`${inputClass} font-mono tabular-nums`}
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="sub-serv" className={labelClass}>
+                          {t("Servings", "পরিবেশন")}
+                        </label>
+                        <input
+                          id="sub-serv"
+                          type="number"
+                          min={1}
+                          value={formData.servings}
+                          onChange={(e) =>
+                            setFormData({ ...formData, servings: Number(e.target.value) || 1 })
+                          }
+                          className={`${inputClass} font-mono tabular-nums`}
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="sub-diff" className={labelClass}>
+                          {t("Difficulty", "কঠিনতা")}
+                        </label>
+                        <select
+                          id="sub-diff"
+                          value={formData.difficulty}
+                          onChange={(e) => setFormData({ ...formData, difficulty: e.target.value })}
+                          className={inputClass}
+                        >
+                          <option value="Easy">{t("Easy", "সহজ")}</option>
+                          <option value="Medium">{t("Medium", "মাঝারি")}</option>
+                          <option value="Hard">{t("Hard", "কঠিন")}</option>
+                        </select>
+                      </div>
+                    </div>
+                  </motion.div>
                 )}
-              </button>
-            )}
+
+                {currentStep === 2 && (
+                  <motion.div
+                    key="step2"
+                    initial={{ opacity: 0, x: 14 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -14 }}
+                    transition={{ duration: 0.22, ease: EASE }}
+                    className="space-y-4"
+                  >
+                    <h2 className="font-display text-xl font-semibold text-[var(--color-ink)]">
+                      {t("Ingredients", "উপকরণসমূহ")}
+                    </h2>
+
+                    <div className="space-y-3 max-h-[26rem] overflow-y-auto pr-1">
+                      {ingredients.map((ing, index) => (
+                        <div
+                          key={index}
+                          className="p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] space-y-3"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-mono font-semibold text-[var(--color-ink-soft)] tabular-nums">
+                              {t("Ingredient", "উপকরণ")} #{index + 1}
+                            </span>
+                            {ingredients.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => removeIngredient(index)}
+                                aria-label={t("Remove ingredient", "উপকরণ সরান")}
+                                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-[var(--color-terracotta-text)] hover:bg-[var(--color-terracotta-soft)] transition-colors"
+                              >
+                                <Trash size={16} />
+                              </button>
+                            )}
+                          </div>
+                          <div className="grid sm:grid-cols-2 gap-2.5">
+                            <input
+                              type="text"
+                              placeholder={t("Name (English)", "নাম (ইংরেজি)")}
+                              value={ing.name_en}
+                              onChange={(e) => {
+                                const next = [...ingredients];
+                                next[index] = { ...next[index], name_en: e.target.value };
+                                setIngredients(next);
+                              }}
+                              className={inputClass}
+                            />
+                            <input
+                              type="text"
+                              placeholder={t("Name (Bangla)", "নাম (বাংলা)")}
+                              value={ing.name_bn}
+                              onChange={(e) => {
+                                const next = [...ingredients];
+                                next[index] = { ...next[index], name_bn: e.target.value };
+                                setIngredients(next);
+                              }}
+                              className={`${inputClass} font-bangla`}
+                            />
+                            <input
+                              type="text"
+                              placeholder={t("Quantity (e.g. 2)", "পরিমাণ (যেমন: ২)")}
+                              value={ing.quantity}
+                              onChange={(e) => {
+                                const next = [...ingredients];
+                                next[index] = { ...next[index], quantity: e.target.value };
+                                setIngredients(next);
+                              }}
+                              className={`${inputClass} font-mono tabular-nums`}
+                            />
+                            <input
+                              type="text"
+                              placeholder={t("Unit (cups, tbsp, g)", "একক (কাপ, চামচ, গ্রাম)")}
+                              value={ing.unit_en}
+                              onChange={(e) => {
+                                const next = [...ingredients];
+                                next[index] = {
+                                  ...next[index],
+                                  unit_en: e.target.value,
+                                  unit_bn: e.target.value,
+                                };
+                                setIngredients(next);
+                              }}
+                              className={inputClass}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={addIngredient}
+                      className="btn-b4-ghost min-h-[44px] px-4 py-2 text-xs sm:text-sm"
+                    >
+                      <Plus size={16} weight="bold" />
+                      <span>{t("Add Ingredient", "আরও উপকরণ যোগ করুন")}</span>
+                    </button>
+                  </motion.div>
+                )}
+
+                {currentStep === 3 && (
+                  <motion.div
+                    key="step3"
+                    initial={{ opacity: 0, x: 14 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -14 }}
+                    transition={{ duration: 0.22, ease: EASE }}
+                    className="space-y-4"
+                  >
+                    <h2 className="font-display text-xl font-semibold text-[var(--color-ink)]">
+                      {t("Cooking Steps", "রান্নার ধাপসমূহ")}
+                    </h2>
+
+                    <div className="space-y-3 max-h-[26rem] overflow-y-auto pr-1">
+                      {steps.map((step, index) => (
+                        <div
+                          key={index}
+                          className="p-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] space-y-2.5"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-mono font-semibold text-[var(--color-ink-soft)] tabular-nums">
+                              {t("Step", "ধাপ")} {step.step_number}
+                            </span>
+                            {steps.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => removeStep(index)}
+                                aria-label={t("Remove step", "ধাপ সরান")}
+                                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-[var(--color-terracotta-text)] hover:bg-[var(--color-terracotta-soft)] transition-colors"
+                              >
+                                <Trash size={16} />
+                              </button>
+                            )}
+                          </div>
+                          <textarea
+                            rows={2}
+                            placeholder={t("Instruction (English)", "নির্দেশনা (ইংরেজি)")}
+                            value={step.instruction_en}
+                            onChange={(e) => {
+                              const next = [...steps];
+                              next[index] = { ...next[index], instruction_en: e.target.value };
+                              setSteps(next);
+                            }}
+                            className={`${inputClass} resize-none`}
+                          />
+                          <textarea
+                            rows={2}
+                            placeholder={t("Instruction (Bangla)", "নির্দেশনা (বাংলা)")}
+                            value={step.instruction_bn}
+                            onChange={(e) => {
+                              const next = [...steps];
+                              next[index] = { ...next[index], instruction_bn: e.target.value };
+                              setSteps(next);
+                            }}
+                            className={`${inputClass} font-bangla resize-none`}
+                          />
+                        </div>
+                      ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={addStep}
+                      className="btn-b4-ghost min-h-[44px] px-4 py-2 text-xs sm:text-sm"
+                    >
+                      <Plus size={16} weight="bold" />
+                      <span>{t("Add Step", "নতুন ধাপ যোগ করুন")}</span>
+                    </button>
+                  </motion.div>
+                )}
+
+                {currentStep === 4 && (
+                  <motion.div
+                    key="step4"
+                    initial={{ opacity: 0, x: 14 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -14 }}
+                    transition={{ duration: 0.22, ease: EASE }}
+                    className="space-y-4"
+                  >
+                    <h2 className="font-display text-xl font-semibold text-[var(--color-ink)]">
+                      {t("Your Details (Optional)", "আপনার তথ্য (ঐচ্ছিক)")}
+                    </h2>
+                    <div>
+                      <label htmlFor="sub-name" className={labelClass}>
+                        {t("Your Name", "আপনার নাম")}
+                      </label>
+                      <input
+                        id="sub-name"
+                        type="text"
+                        value={formData.userName}
+                        onChange={(e) => setFormData({ ...formData, userName: e.target.value })}
+                        className={inputClass}
+                        placeholder={t("Name for credit", "কৃতজ্ঞতা প্রকাশের জন্য নাম")}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="sub-email" className={labelClass}>
+                        {t("Your Email", "আপনার ইমেইল")}
+                      </label>
+                      <input
+                        id="sub-email"
+                        type="email"
+                        value={formData.userEmail}
+                        onChange={(e) => setFormData({ ...formData, userEmail: e.target.value })}
+                        className={inputClass}
+                        placeholder="cook@example.com"
+                      />
+                      <p className="text-xs text-[var(--color-ink-muted)] mt-1.5">
+                        {t(
+                          "We will notify you when your recipe goes live.",
+                          "রেসিপি প্রকাশিত হলে আপনাকে জানানো হবে।"
+                        )}
+                      </p>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Controls */}
+              <div className="flex items-center justify-between gap-3 mt-8 pt-6 border-t border-[var(--color-border)]">
+                <button
+                  type="button"
+                  onClick={() => setCurrentStep((s) => Math.max(1, s - 1))}
+                  disabled={currentStep === 1}
+                  className="btn-b4-ghost min-h-[44px] px-5 py-2.5 text-sm disabled:opacity-40"
+                >
+                  <ArrowLeft size={16} weight="bold" />
+                  <span>{t("Previous", "পূর্ববর্তী")}</span>
+                </button>
+
+                {currentStep < totalSteps ? (
+                  <button
+                    type="button"
+                    onClick={() => setCurrentStep((s) => s + 1)}
+                    className="btn-b4 min-h-[44px] px-6 py-2.5 text-sm"
+                  >
+                    <span>{t("Next", "পরবর্তী")}</span>
+                    <ArrowRight size={16} weight="bold" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleSubmit}
+                    disabled={submitting}
+                    className="btn-b4 min-h-[44px] px-6 py-2.5 text-sm"
+                  >
+                    {submitting ? (
+                      <>
+                        <CircleNotch size={16} className="animate-spin" />
+                        <span>{t("Submitting...", "জমা হচ্ছে...")}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Check size={16} weight="bold" />
+                        <span>{t("Submit Recipe", "রেসিপি জমা দিন")}</span>
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
+        )}
+      </main>
+
+      <Footer />
     </div>
   );
 }

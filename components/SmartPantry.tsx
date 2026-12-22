@@ -108,7 +108,7 @@ export default function SmartPantry({
           {pantry.length > 0 && (
             <button
               onClick={onClear}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 text-xs font-bold transition-all self-start sm:self-auto"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 text-xs font-bold transition-[transform,opacity,background-color,border-color] self-start sm:self-auto"
             >
               <RotateCcw size={12} />
               <span>{t("Clear All", "সব মুছুন")}</span>
@@ -133,7 +133,7 @@ export default function SmartPantry({
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
                 onClick={() => handleToggleChip(chip.id)}
-                className={`group px-3 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 shadow-2xs ${
+                className={`group px-3 py-2 rounded-2xl text-xs sm:text-sm font-bold transition-[transform,opacity,background-color,border-color] flex items-center gap-1.5 shadow-2xs ${
                   isSelected
                     ? "bg-red-600 text-white shadow-md shadow-red-600/30 ring-2 ring-red-500/30"
                     : "bg-slate-50 hover:bg-white text-slate-700 border border-slate-200/90 hover:border-red-300 hover:shadow-sm"
@@ -155,7 +155,7 @@ export default function SmartPantry({
 
         {/* Custom Ingredient Input Bar */}
         <form onSubmit={handleAddTyped} className="relative mb-5">
-          <div className="relative flex items-center bg-slate-50/80 border border-slate-200 rounded-2xl px-4 py-3 focus-within:ring-2 focus-within:ring-red-500/20 focus-within:border-red-400 focus-within:bg-white transition-all shadow-inner">
+          <div className="relative flex items-center bg-slate-50/80 border border-slate-200 rounded-2xl px-4 py-3 focus-within:ring-2 focus-within:ring-red-500/20 focus-within:border-red-400 focus-within:bg-white transition-[transform,opacity,background-color,border-color] shadow-inner">
             <Search size={18} className="text-slate-400 mr-3 shrink-0" />
             <input
               type="text"
@@ -170,7 +170,7 @@ export default function SmartPantry({
             <button
               type="submit"
               disabled={!typedInput.trim()}
-              className="ml-2 px-3.5 py-1.5 bg-red-600 hover:bg-red-700 disabled:bg-slate-200 text-white rounded-xl text-xs font-bold transition-all shrink-0 active:scale-95 shadow-sm"
+              className="ml-2 px-3.5 py-1.5 bg-red-600 hover:bg-red-700 disabled:bg-slate-200 text-white rounded-xl text-xs font-bold transition-[transform,opacity,background-color,border-color] shrink-0 active:scale-95 shadow-sm"
             >
               {t("Add", "যোগ করুন")}
             </button>
@@ -240,7 +240,7 @@ export default function SmartPantry({
                       <div
                         key={r.id}
                         onClick={() => onSelectRecipe && onSelectRecipe(r.slug)}
-                        className="p-3.5 rounded-2xl bg-slate-50 hover:bg-red-50/50 border border-slate-200/80 hover:border-red-300 transition-all cursor-pointer group flex flex-col justify-between"
+                        className="p-3.5 rounded-2xl bg-slate-50 hover:bg-red-50/50 border border-slate-200/80 hover:border-red-300 transition-[transform,opacity,background-color,border-color] cursor-pointer group flex flex-col justify-between"
                       >
                         <div>
                           <div className="flex items-center justify-between gap-1.5 mb-1.5">
@@ -303,7 +303,7 @@ export default function SmartPantry({
               <button
                 type="button"
                 onClick={onFindRecipes}
-                className="py-3.5 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs sm:text-sm shadow-md hover:shadow-xl transition-all flex items-center justify-center gap-2 active:scale-95"
+                className="py-3.5 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs sm:text-sm shadow-md hover:shadow-xl transition-[transform,opacity,background-color,border-color] flex items-center justify-center gap-2 active:scale-95"
               >
                 <Search size={16} />
                 <span>
@@ -318,7 +318,7 @@ export default function SmartPantry({
               <button
                 type="button"
                 onClick={() => onOpenAIChef(pantry)}
-                className="py-3.5 px-5 rounded-2xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-red-600/30 hover:shadow-xl transition-all flex items-center justify-center gap-2 active:scale-95"
+                className="py-3.5 px-5 rounded-2xl bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-red-600/30 hover:shadow-xl transition-[transform,opacity,background-color,border-color] flex items-center justify-center gap-2 active:scale-95"
               >
                 <Sparkles size={16} className="text-yellow-200 animate-pulse" />
                 <span>

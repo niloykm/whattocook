@@ -1,9 +1,11 @@
 "use client";
 
 import React from "react";
+import { motion } from "framer-motion";
+import { Sparkle, Clock, CookingPot, Heart, Flame } from "@phosphor-icons/react";
 import { DecisionMode } from "@/types/culinary";
-import { Sparkles, Clock, Utensils, Heart, Flame } from "lucide-react";
 import { useLanguage } from "./LanguageProvider";
+import { SPRING } from "@/lib/motion";
 
 interface ModeSwitcherProps {
   currentMode: DecisionMode;
@@ -11,84 +13,59 @@ interface ModeSwitcherProps {
 }
 
 export default function ModeSwitcher({ currentMode, onSelectMode }: ModeSwitcherProps) {
-  const { locale, t } = useLanguage();
+  const { locale } = useLanguage();
 
   const modes: {
     id: DecisionMode;
     label_en: string;
     label_bn: string;
-    icon: React.ReactNode;
-    hint_en: string;
-    hint_bn: string;
+    Icon: React.ElementType;
   }[] = [
-    {
-      id: "pantry-match",
-      label_en: "Pantry Match",
-      label_bn: "প্যান্ট্রি ম্যাচ",
-      icon: <Sparkles size={14} className="text-emerald-600 dark:text-emerald-400" />,
-      hint_en: "Cook with what I have",
-      hint_bn: "ঘরে যা আছে তা দিয়ে",
-    },
-    {
-      id: "quick-20",
-      label_en: "Under 20 Mins",
-      label_bn: "২০ মিনিটের কম",
-      icon: <Clock size={14} className="text-amber-600 dark:text-amber-400" />,
-      hint_en: "Fast weeknight prep",
-      hint_bn: "ঝটপট রাতের রান্না",
-    },
-    {
-      id: "one-pot",
-      label_en: "One-Pot",
-      label_bn: "এক পাত্রে",
-      icon: <Utensils size={14} className="text-stone-600 dark:text-stone-400" />,
-      hint_en: "Minimal dishes",
-      hint_bn: "সহজ পরিচ্ছন্ন রান্না",
-    },
-    {
-      id: "comfort-desi",
-      label_en: "Desi Comfort",
-      label_bn: "বাঙালিয়ানা",
-      icon: <Heart size={14} className="text-orange-600 dark:text-orange-400" />,
-      hint_en: "Homestyle classics",
-      hint_bn: "চিরায়ত বাংলা স্বাদ",
-    },
-    {
-      id: "high-protein",
-      label_en: "High Protein",
-      label_bn: "উচ্চ প্রোটিন",
-      icon: <Flame size={14} className="text-rose-600 dark:text-rose-400" />,
-      hint_en: "Clean fuel & healthy",
-      hint_bn: "ফিটনেস ও সুস্বাস্থ্য",
-    },
+    { id: "pantry-match", label_en: "Pantry Match", label_bn: "প্যান্ট্রি ম্যাচ", Icon: Sparkle },
+    { id: "quick-20", label_en: "Under 20m", label_bn: "২০ মি. কম", Icon: Clock },
+    { id: "one-pot", label_en: "One-Pot", label_bn: "এক পাত্রে", Icon: CookingPot },
+    { id: "comfort-desi", label_en: "Desi Classics", label_bn: "দেশীয় স্বাদ", Icon: Heart },
+    { id: "high-protein", label_en: "High Protein", label_bn: "উচ্চ প্রোটিন", Icon: Flame },
   ];
 
   return (
-    <div className="w-full bg-stone-100 p-1 rounded-lg border border-stone-200 flex items-center gap-1 overflow-x-auto scrollbar-hidden">
-      {modes.map((mode) => {
-        const active = currentMode === mode.id;
-        const label = locale === "bn" ? mode.label_bn : mode.label_en;
-        const hint = locale === "bn" ? mode.hint_bn : mode.hint_en;
+    <div
+      role="tablist"
+      aria-label={locale === "bn" ? "রান্নার মোড" : "Meal discovery modes"}
+      className="w-full p-1 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-subtle)] flex items-center gap-1 overflow-x-auto scrollbar-hidden"
+    >
+      {modes.map(({ id, label_en, label_bn, Icon }) => {
+        const active = currentMode === id;
+        const label = locale === "bn" ? label_bn : label_en;
 
         return (
           <button
-            key={mode.id}
+            key={id}
+            role="tab"
             type="button"
-            aria-pressed={active}
-            onClick={() => onSelectMode(mode.id)}
-            className={`flex-1 min-w-[120px] sm:min-w-0 min-h-[44px] py-2 px-2.5 rounded-md text-left transition-colors flex flex-col justify-center ${
+            aria-selected={active}
+            onClick={() => onSelectMode(id)}
+            className={`relative shrink-0 sm:flex-1 min-h-[42px] px-3.5 py-2 rounded-full text-xs sm:text-[13px] font-medium flex items-center justify-center gap-1.5 transition-colors duration-150 ${
               active
-                ? "bg-white text-stone-900 shadow-xs border border-stone-200 font-semibold"
-                : "text-stone-700 hover:text-stone-900 hover:bg-stone-200/50 font-medium"
+                ? "text-[var(--color-terracotta-text)] font-semibold"
+                : "text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]"
             }`}
           >
-            <div className="flex items-center gap-1.5 leading-none">
-              {mode.icon}
-              <span className="text-xs truncate">{label}</span>
-            </div>
-            <span className="text-xs text-stone-600 truncate mt-1">
-              {hint}
-            </span>
+            {active && (
+              <motion.span
+                layoutId="active-decision-mode"
+                transition={SPRING}
+                className="absolute inset-0 rounded-full bg-[var(--color-card)] border border-[var(--color-border)] shadow-xs"
+                aria-hidden="true"
+              />
+            )}
+            <Icon
+              size={15}
+              weight={active ? "duotone" : "regular"}
+              className="relative z-10 shrink-0"
+              aria-hidden="true"
+            />
+            <span className="relative z-10 whitespace-nowrap">{label}</span>
           </button>
         );
       })}

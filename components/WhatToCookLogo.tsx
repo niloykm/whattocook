@@ -26,11 +26,11 @@ export function WhatToCookLogo({
     >
       <path
         d="M4 16H28C27.6 22.4 23.4 26.5 18.8 27.2L19.5 28.5H12.5L13.2 27.2C8.6 26.5 4.4 22.4 4 16Z"
-        className="fill-stone-900 dark:fill-stone-100"
+        className="fill-[var(--color-ink)]"
       />
       <path
         d="M17.4 3.5C16.2 6.8 19.6 8.6 17.8 13.5C16.6 13.9 14.4 13.6 14 12.4C12.8 9.2 16.2 7.2 17.4 3.5Z"
-        className="fill-[#c2410c] dark:fill-orange-400"
+        className="fill-[var(--color-terracotta)]"
       />
     </svg>
   );
@@ -43,9 +43,9 @@ export function WhatToCookLogo({
     <span className={`inline-flex items-center gap-2 ${className}`.trim()}>
       {mark}
       <span
-        className={`font-display font-semibold text-base sm:text-lg leading-none tracking-[-0.025em] text-stone-900 dark:text-stone-100 ${wordmarkClassName}`.trim()}
+        className={`font-display font-semibold text-base sm:text-lg leading-none tracking-[-0.025em] text-[var(--color-ink)] ${wordmarkClassName}`.trim()}
       >
-        whatto<span className="text-[#c2410c] dark:text-orange-400">Cook</span>
+        whatto<span className="text-[var(--color-terracotta-text)]">Cook</span>
       </span>
     </span>
   );

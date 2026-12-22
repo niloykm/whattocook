@@ -475,7 +475,7 @@ export default function ChatBot() {
                     }`}
                   >
                     <div
-                      className={`px-4 py-3 rounded-2xl relative group transition-all duration-200 hover:scale-[1.02] hover:shadow-xl ${
+                      className={`px-4 py-3 rounded-2xl relative group transition-[transform,box-shadow] duration-200 hover:shadow-lg ${
                         m.role === "user"
                           ? "bg-gradient-to-br from-red-500 via-red-600 to-orange-500 text-white rounded-tr-sm shadow-lg shadow-red-500/25 backdrop-blur-sm"
                           : "bg-white border border-slate-200/60 rounded-tl-sm shadow-md hover:shadow-lg backdrop-blur-sm"

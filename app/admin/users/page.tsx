@@ -227,7 +227,7 @@ export default function UsersManagement() {
               key={user.id}
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="bg-white rounded-2xl p-6 border border-gray-200 hover:border-gray-300 transition-all shadow-sm hover:shadow-md"
+              className="bg-white rounded-2xl p-6 border border-gray-200 hover:border-gray-300 transition-[transform,opacity,background-color,border-color] shadow-sm hover:shadow-md"
             >
               <div className="flex items-start justify-between mb-4">
                 <div className="p-3 bg-blue-100 rounded-xl">

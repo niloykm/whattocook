@@ -184,7 +184,7 @@ export default function IngredientSearch({
                     }
                   }
                 }}
-                className="w-full pl-10 sm:pl-12 lg:pl-16 pr-3 sm:pr-4 lg:pr-6 py-2.5 sm:py-3 lg:py-4 bg-white/80 backdrop-blur-sm rounded-xl sm:rounded-2xl border-2 border-transparent focus:border-red-300 focus:bg-white focus:ring-2 sm:focus:ring-4 focus:ring-red-500/10 outline-none transition-all duration-300 text-sm sm:text-base font-medium text-slate-700 placeholder:text-slate-400 placeholder:font-normal min-h-[44px]"
+                className="w-full pl-10 sm:pl-12 lg:pl-16 pr-3 sm:pr-4 lg:pr-6 py-2.5 sm:py-3 lg:py-4 bg-white/80 backdrop-blur-sm rounded-xl sm:rounded-2xl border-2 border-transparent focus:border-red-300 focus:bg-white focus:ring-2 sm:focus:ring-4 focus:ring-red-500/10 outline-none transition-[transform,opacity,background-color,border-color] duration-300 text-sm sm:text-base font-medium text-slate-700 placeholder:text-slate-400 placeholder:font-normal min-h-[44px]"
                 placeholder={
                   locale === "en"
                     ? "Add ingredients you have..."
@@ -276,7 +276,7 @@ export default function IngredientSearch({
                               setInput("");
                               setOpen(false);
                             }}
-                            className={`group px-3 sm:px-4 lg:px-5 py-2.5 sm:py-3 lg:py-4 hover:bg-gradient-to-r hover:from-red-50 hover:to-orange-50 active:bg-red-100 transition-all duration-200 cursor-pointer border-b border-slate-50/50 last:border-0 relative ${
+                            className={`group px-3 sm:px-4 lg:px-5 py-2.5 sm:py-3 lg:py-4 hover:bg-gradient-to-r hover:from-red-50 hover:to-orange-50 active:bg-red-100 transition-[transform,opacity,background-color,border-color] duration-200 cursor-pointer border-b border-slate-50/50 last:border-0 relative ${
                               isGuess
                                 ? "border-l-4 border-orange-400 bg-gradient-to-r from-orange-50/30 to-transparent"
                                 : ""
@@ -341,7 +341,7 @@ export default function IngredientSearch({
                               <motion.div
                                 whileHover={{ scale: 1.1, rotate: 90 }}
                                 whileTap={{ scale: 0.9 }}
-                                className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full bg-gradient-to-br from-red-500 to-orange-500 text-white flex items-center justify-center shadow-md sm:shadow-lg shadow-red-500/30 group-hover:shadow-red-500/50 transition-all duration-200"
+                                className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full bg-gradient-to-br from-red-500 to-orange-500 text-white flex items-center justify-center shadow-md sm:shadow-lg shadow-red-500/30 group-hover:shadow-red-500/50 transition-[transform,opacity,background-color,border-color] duration-200"
                               >
                                 <Plus className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
                               </motion.div>
@@ -392,7 +392,7 @@ export default function IngredientSearch({
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.8 }}
                       transition={{ duration: 0.2 }}
-                      className="group flex items-center gap-2 sm:gap-3 bg-white/90 backdrop-blur-sm border border-slate-200/60 rounded-xl sm:rounded-2xl px-2.5 sm:px-3 lg:px-4 py-2 sm:py-2.5 lg:py-3 shadow-sm hover:shadow-md hover:border-red-200 transition-all duration-200"
+                      className="group flex items-center gap-2 sm:gap-3 bg-white/90 backdrop-blur-sm border border-slate-200/60 rounded-xl sm:rounded-2xl px-2.5 sm:px-3 lg:px-4 py-2 sm:py-2.5 lg:py-3 shadow-sm hover:shadow-md hover:border-red-200 transition-[transform,opacity,background-color,border-color] duration-200"
                     >
                       <div className="w-7 h-7 sm:w-8 sm:h-8 bg-gradient-to-br from-slate-50 to-slate-100 rounded-lg flex items-center justify-center shrink-0">
                         <img
@@ -445,7 +445,7 @@ export default function IngredientSearch({
           onClick={onFind}
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
-          className="w-full py-3.5 sm:py-4 rounded-xl sm:rounded-2xl font-bold text-base sm:text-lg transition-all duration-300 shadow-lg flex items-center justify-center gap-2.5 sm:gap-3 min-h-[48px] bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white shadow-red-500/30"
+          className="w-full py-3.5 sm:py-4 rounded-xl sm:rounded-2xl font-bold text-base sm:text-lg transition-[transform,opacity,background-color,border-color] duration-300 shadow-lg flex items-center justify-center gap-2.5 sm:gap-3 min-h-[48px] bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white shadow-red-500/30"
         >
           <ChefHat className="w-5 h-5" />
           <span>{locale === "en" ? "Find My Recipes" : "আমার রেসিপি খুঁজুন"}</span>

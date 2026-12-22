@@ -1,7 +1,8 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { X } from "lucide-react";
+import { X } from "@phosphor-icons/react";
+import { BACKDROP_VARIANTS, MODAL_VARIANTS } from "@/lib/motion";
 
 interface ConfirmModalProps {
   isOpen: boolean;
@@ -26,42 +27,52 @@ export default function ConfirmModal({
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[100] flex items-center justify-center p-4"
+          variants={BACKDROP_VARIANTS}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+          className="fixed inset-0 bg-[#14110F]/65 backdrop-blur-xs z-[180] flex items-center justify-center p-4"
           onClick={onCancel}
         >
           <motion.div
-            initial={{ scale: 0.95, opacity: 0, y: 10 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.95, opacity: 0, y: 10 }}
+            role="dialog"
+            aria-modal="true"
+            variants={MODAL_VARIANTS}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
             onClick={(e) => e.stopPropagation()}
-            className="bg-white rounded-3xl shadow-2xl border border-slate-100/80 p-6 max-w-md w-full"
+            className="bg-[var(--color-card)] rounded-2xl shadow-2xl border border-[var(--color-border)] p-6 max-w-md w-full space-y-5"
           >
-            <div className="flex items-start justify-between mb-4">
-              <div className="flex-1">
-                <h3 className="text-xl font-black text-slate-900 mb-2">{title}</h3>
-                <p className="text-sm text-slate-600 font-medium">{message}</p>
+            <div className="flex items-start justify-between gap-3">
+              <div className="space-y-1.5">
+                <h3 className="font-display text-xl font-semibold text-[var(--color-ink)]">
+                  {title}
+                </h3>
+                <p className="text-sm text-[var(--color-ink-soft)] leading-relaxed">{message}</p>
               </div>
               <button
+                type="button"
                 onClick={onCancel}
-                className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-all ml-4"
+                aria-label="Close"
+                className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-full text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] transition-colors shrink-0"
               >
-                <X size={18} />
+                <X size={18} weight="bold" />
               </button>
             </div>
 
-            <div className="mt-6 flex gap-3">
+            <div className="flex gap-3">
               <button
+                type="button"
                 onClick={onCancel}
-                className="flex-1 py-3 rounded-xl border-2 border-slate-200 text-slate-700 font-bold hover:bg-slate-50 transition-all active:scale-95"
+                className="btn-b4-ghost flex-1 min-h-[44px] text-sm"
               >
                 {cancelLabel}
               </button>
               <button
+                type="button"
                 onClick={onConfirm}
-                className="flex-1 py-3 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold hover:from-red-700 hover:to-orange-700 transition-all shadow-md hover:shadow-lg active:scale-95"
+                className="btn-b4 flex-1 min-h-[44px] text-sm"
               >
                 {confirmLabel}
               </button>

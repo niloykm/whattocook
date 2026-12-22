@@ -189,7 +189,7 @@ export default function CookingModeModal({
                   key={i}
                   type="button"
                   onClick={() => setCurrentStepIndex(i)}
-                  className={`flex-1 h-full transition-all duration-300 rounded-xs ${
+                  className={`flex-1 h-full transition-colors duration-300 rounded-xs ${
                     i === currentStepIndex
                       ? "bg-orange-500"
                       : completedSteps[i]
@@ -218,7 +218,7 @@ export default function CookingModeModal({
             </div>
 
             <p
-              className={`text-2xl sm:text-3xl md:text-4xl font-semibold leading-relaxed tracking-tight transition-all ${
+              className={`text-2xl sm:text-3xl md:text-4xl font-semibold leading-relaxed tracking-tight transition-colors ${
                 isCurrentCompleted ? "line-through text-stone-500" : "text-stone-100"
               }`}
             >
@@ -306,7 +306,7 @@ export default function CookingModeModal({
             <button
               type="button"
               onClick={() => toggleStepCompleted(currentStepIndex)}
-              className={`py-3 px-6 rounded-md text-sm font-semibold flex items-center gap-2 transition-all active:scale-95 ${
+              className={`py-3 px-6 rounded-md text-sm font-semibold flex items-center gap-2 transition-[transform,background-color] active:scale-95 ${
                 isCurrentCompleted
                   ? "bg-emerald-700 text-white ring-2 ring-emerald-500/50"
                   : "bg-stone-800 hover:bg-stone-700 text-stone-200"

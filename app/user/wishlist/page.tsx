@@ -73,7 +73,7 @@ export default function WishlistPage() {
         </p>
         <Link
           href="/"
-          className="bg-gradient-to-r from-orange-600 to-amber-600 text-white px-8 py-4 rounded-2xl font-bold shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all"
+          className="bg-gradient-to-r from-orange-600 to-amber-600 text-white px-8 py-4 rounded-2xl font-bold shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-[transform,opacity,background-color,border-color]"
         >
           Go Back Home
         </Link>
@@ -119,7 +119,7 @@ export default function WishlistPage() {
             </p>
             <Link
               href="/recipes"
-              className="inline-flex items-center gap-2 bg-gradient-to-r from-orange-600 to-amber-600 text-white px-6 py-3 rounded-xl font-bold shadow-md hover:shadow-lg hover:scale-105 active:scale-95 transition-all"
+              className="inline-flex items-center gap-2 bg-gradient-to-r from-orange-600 to-amber-600 text-white px-6 py-3 rounded-xl font-bold shadow-md hover:shadow-lg hover:scale-105 active:scale-95 transition-[transform,opacity,background-color,border-color]"
             >
               Browse Recipes
             </Link>
@@ -135,7 +135,7 @@ export default function WishlistPage() {
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: 20 }}
                   transition={{ duration: 0.3, delay: index * 0.05 }}
-                  className="bg-white rounded-2xl p-5 shadow-md hover:shadow-lg border border-slate-100/80 transition-all duration-300 flex items-center justify-between group"
+                  className="bg-white rounded-2xl p-5 shadow-md hover:shadow-lg border border-slate-100/80 transition-[transform,opacity,background-color,border-color] duration-300 flex items-center justify-between group"
                 >
                   <div className="flex items-center gap-4 flex-1 min-w-0">
                     {item.ingredient?.img ? (
@@ -162,7 +162,7 @@ export default function WishlistPage() {
                   </div>
                   <button
                     onClick={() => handleRemove(item)}
-                    className="p-3 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all active:scale-95 ml-4"
+                    className="p-3 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-[transform,opacity,background-color,border-color] active:scale-95 ml-4"
                     title="Remove from wishlist"
                   >
                     <Trash2 size={20} />

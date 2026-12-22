@@ -317,7 +317,7 @@ export default function RecipeCardClean({
       animate={{ opacity: 1, scale: 1 }}
       whileHover={{ y: -8, scale: 1.02 }}
       transition={{ duration: 0.2 }}
-      className="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-2xl border border-slate-100/80 transition-all duration-300 group"
+      className="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-2xl border border-slate-100/80 transition-[transform,opacity,background-color,border-color] duration-300 group"
     >
       <div className="relative h-56 overflow-hidden bg-slate-50">
         {thumbnail ? (
@@ -335,7 +335,7 @@ export default function RecipeCardClean({
         {/* Match Badge Overlay */}
         <div className="absolute top-4 left-4 z-10">
           <div
-            className={`px-3 py-1.5 rounded-full font-black text-[10px] uppercase tracking-wider shadow-lg transition-all duration-500 ${
+            className={`px-3 py-1.5 rounded-full font-black text-[10px] uppercase tracking-wider shadow-lg transition-[transform,opacity,background-color,border-color] duration-500 ${
               pct > 80
                 ? "bg-emerald-500 text-white"
                 : pct > 50
@@ -467,7 +467,7 @@ export default function RecipeCardClean({
               <button
                 onClick={toggleFavorite}
                 disabled={isFavLoading}
-                className="p-2 rounded-xl hover:bg-red-50 transition-all active:scale-95 border-2 border-transparent hover:border-red-200 disabled:opacity-70"
+                className="p-2 rounded-xl hover:bg-red-50 transition-[transform,opacity,background-color,border-color] active:scale-95 border-2 border-transparent hover:border-red-200 disabled:opacity-70"
                 title={
                   locale === "en" ? "Add to favorites" : "প্রিয়তে যোগ করুন"
                 }
@@ -488,7 +488,7 @@ export default function RecipeCardClean({
                 <a
                   href={recipe.youtubeUrl}
                   target="_blank"
-                  className="p-2 rounded-xl hover:bg-red-50 text-slate-400 hover:text-red-600 transition-all active:scale-95 border-2 border-transparent hover:border-red-200"
+                  className="p-2 rounded-xl hover:bg-red-50 text-slate-400 hover:text-red-600 transition-[transform,opacity,background-color,border-color] active:scale-95 border-2 border-transparent hover:border-red-200"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <ExternalLink size={16} />

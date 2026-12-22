@@ -1,0 +1,22 @@
+[
+  {
+    "date": "2026-12-22",
+    "project": "whattocook",
+    "mode": "Operate",
+    "macrostructure": "M7",
+    "nav": "N7",
+    "hero": "H1",
+    "button": "B4",
+    "footer": "Ft3",
+    "iconLibrary": "phosphor",
+    "fonts": [
+      "Fraunces",
+      "DM Sans",
+      "Hind Siliguri",
+      "JetBrains Mono"
+    ],
+    "logoAction": "KEEP (49d1187)",
+    "motionStack": "framer-motion + GPU-only CSS",
+    "dominantHueOklch": 38
+  }
+]

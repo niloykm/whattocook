@@ -1,38 +1,36 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
-  Sparkles,
+  Sparkle,
   X,
-  ChefHat,
+  CookingPot,
   Flame,
   Clock,
   Users,
-  CheckCircle2,
+  CheckCircle,
   Copy,
   Check,
   Play,
   Pause,
-  RotateCcw,
-  Scale,
+  ArrowCounterClockwise,
+  Scales,
   ArrowRight,
-  Bookmark,
+  BookmarkSimple,
   Plus,
-  Dumbbell,
-  Zap,
-  Utensils,
-  Wallet,
   Leaf,
-  Sprout,
+  Wallet,
+  Lightning,
   Lightbulb,
   Bell,
-  AlertCircle,
-  Loader2,
-} from "lucide-react";
+  WarningCircle,
+  CircleNotch,
+} from "@phosphor-icons/react";
 import { useLanguage, toBengaliNumber } from "./LanguageProvider";
 import { GeneratedRecipe } from "@/lib/aiChefEngine";
 import { scaleIngredientQuantity } from "@/lib/quantity";
+import { BACKDROP_VARIANTS, MODAL_VARIANTS, EASE } from "@/lib/motion";
 
 interface AIChefModalProps {
   isOpen: boolean;
@@ -54,48 +52,32 @@ export default function AIChefModal({
   const [targetServings, setTargetServings] = useState<number>(2);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [loadingMessageIndex, setLoadingMessageIndex] = useState(0);
   const [recipe, setRecipe] = useState<GeneratedRecipe | null>(null);
   const [engineUsed, setEngineUsed] = useState<string | null>(null);
   const [checkedSteps, setCheckedSteps] = useState<Record<number, boolean>>({});
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
-
-  // Active timers per step: stepNumber -> remaining seconds
   const [activeTimers, setActiveTimers] = useState<Record<number, number>>({});
   const [timerRunning, setTimerRunning] = useState<Record<number, boolean>>({});
 
+  // Pre-sync selected pantry ingredients whenever modal opens or changes
   useEffect(() => {
-    if (initialIngredients.length > 0) {
+    if (isOpen && initialIngredients.length > 0) {
       setIngredients(initialIngredients);
     }
-  }, [initialIngredients]);
+  }, [isOpen, initialIngredients]);
 
   useEffect(() => {
     if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [isOpen, onClose]);
 
-  const loadingMessages = [
-    t("Analyzing ingredient flavor affinities...", "উপকরণগুলোর স্বাদের সামঞ্জস্য বিশ্লেষণ করা হচ্ছে..."),
-    t("Balancing macronutrients per serving...", "প্রতি পরিবেশনে পুষ্টিমান ও ক্যালোরি হিসাব করা হচ্ছে..."),
-    t("Crafting step-by-step culinary method...", "ধাপে ধাপে রান্নার পদ্ধতি রচনা করা হচ্ছে..."),
-    t("Finalizing chef notes & pro tips...", "শেফের স্পেশাল টিপস যুক্ত করা হচ্ছে..."),
-  ];
-
   useEffect(() => {
-    if (!loading) return;
-    const interval = setInterval(() => {
-      setLoadingMessageIndex((prev) => (prev + 1) % loadingMessages.length);
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [loading, loadingMessages.length]);
-
-  useEffect(() => {
+    if (!Object.values(timerRunning).some(Boolean)) return;
     const timerInterval = setInterval(() => {
       setActiveTimers((prev) => {
         const next = { ...prev };
@@ -110,7 +92,6 @@ export default function AIChefModal({
         return updated ? next : prev;
       });
     }, 1000);
-
     return () => clearInterval(timerInterval);
   }, [timerRunning]);
 
@@ -146,7 +127,6 @@ export default function AIChefModal({
           servings: targetServings,
         }),
       });
-
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.recipe) {
         throw new Error(
@@ -159,9 +139,7 @@ export default function AIChefModal({
       }
       setRecipe(data.recipe);
       setEngineUsed(data.engine || null);
-      if (data.recipe.servings) {
-        setTargetServings(data.recipe.servings);
-      }
+      if (data.recipe.servings) setTargetServings(data.recipe.servings);
     } catch (err) {
       setError(
         err instanceof Error
@@ -173,33 +151,10 @@ export default function AIChefModal({
     }
   };
 
-  const startTimer = (stepNum: number, minutes: number) => {
-    setActiveTimers((prev) => ({
-      ...prev,
-      [stepNum]: prev[stepNum] ?? minutes * 60,
-    }));
-    setTimerRunning((prev) => ({
-      ...prev,
-      [stepNum]: true,
-    }));
-  };
-
-  const toggleTimer = (stepNum: number) => {
-    setTimerRunning((prev) => ({
-      ...prev,
-      [stepNum]: !prev[stepNum],
-    }));
-  };
-
-  const resetTimer = (stepNum: number, originalMinutes: number) => {
-    setTimerRunning((prev) => ({ ...prev, [stepNum]: false }));
-    setActiveTimers((prev) => ({ ...prev, [stepNum]: originalMinutes * 60 }));
-  };
-
-  const formatTimer = (totalSeconds: number) => {
-    const mins = Math.floor(totalSeconds / 60);
-    const secs = totalSeconds % 60;
-    return `${mins}:${secs.toString().padStart(2, "0")}`;
+  const formatTimer = (sec: number) => {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${m}:${s.toString().padStart(2, "0")}`;
   };
 
   const baseServings = recipe?.servings || 2;
@@ -212,664 +167,464 @@ export default function AIChefModal({
       "উপকরণসমূহ"
     )}:\n${recipe.ingredients
       .map((i) => {
-        const unitLabel = locale === "bn" ? i.unit.bn : i.unit.en;
-        const qtyStr = scaleIngredientQuantity(i.quantity, scaleRatio, i.unit.en || unitLabel, locale);
-        return `• ${qtyStr} ${unitLabel} ${i.name[locale] || i.name.en}`;
+        const u = locale === "bn" ? i.unit.bn : i.unit.en;
+        const q = scaleIngredientQuantity(i.quantity, scaleRatio, i.unit.en || u, locale);
+        return `• ${q} ${u} ${i.name[locale] || i.name.en}`;
       })
-      .join("\n")}\n\n${t("Steps", "রান্নার ধাপসমূহ")}:\n${recipe.steps
+      .join("\n")}\n\n${t("Steps", "ধাপসমূহ")}:\n${recipe.steps
       .map((s) => `${s.step_number}. ${s.instruction[locale] || s.instruction.en}`)
       .join("\n")}`;
-
     navigator.clipboard.writeText(text);
     setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+    setTimeout(() => setCopied(false), 2200);
   };
 
-  const handleSaveToCatalog = () => {
+  const handleSave = () => {
     if (!recipe) return;
     try {
-      const existingStr = localStorage.getItem("wtc_saved_ai_recipes") || "[]";
-      const existing: GeneratedRecipe[] = JSON.parse(existingStr);
-      const updated = [recipe, ...existing.filter((r) => r.id !== recipe.id)];
-      localStorage.setItem("wtc_saved_ai_recipes", JSON.stringify(updated));
+      const prev: GeneratedRecipe[] = JSON.parse(
+        localStorage.getItem("wtc_saved_ai_recipes") || "[]"
+      );
+      localStorage.setItem(
+        "wtc_saved_ai_recipes",
+        JSON.stringify([recipe, ...prev.filter((r) => r.id !== recipe.id)])
+      );
       setSaved(true);
-      window.dispatchEvent(new CustomEvent("wtc_ai_recipe_saved", { detail: recipe }));
-      if (onRecipeSaved) onRecipeSaved(recipe);
-    } catch {
-      // Ignore storage failures in private browsing
-    }
+      onRecipeSaved?.(recipe);
+    } catch {}
   };
 
-  if (!isOpen) return null;
-
   const dietOptions = [
-    { id: "High Protein", label: t("High Protein", "হাই প্রোটিন"), Icon: Dumbbell },
-    { id: "Quick < 20m", label: t("Quick < 20m", "ঝটপট < ২০মি"), Icon: Zap },
-    { id: "Deshi Comfort", label: t("Deshi Comfort", "দেশি কমফোর্ট"), Icon: Utensils },
-    { id: "Budget Friendly", label: t("Budget Friendly", "বাজেট ফ্রেন্ডলি"), Icon: Wallet },
-    { id: "Low Carb", label: t("Low Carb / Keto", "লো কার্ব / কিটো"), Icon: Leaf },
-    { id: "Vegetarian", label: t("Vegetarian", "নিরামিষ"), Icon: Sprout },
+    { id: "High Protein", label: t("High Protein", "উচ্চ প্রোটিন"), Icon: Flame },
+    { id: "Quick < 20m", label: t("Quick < 20m", "দ্রুত < ২০মি."), Icon: Lightning },
+    { id: "Deshi Comfort", label: t("Deshi Comfort", "দেশীয় স্বাদ"), Icon: CookingPot },
+    { id: "Budget Friendly", label: t("Budget", "সাশ্রয়ী"), Icon: Wallet },
+    { id: "Low Carb", label: t("Low Carb", "লো কার্ব"), Icon: Leaf },
+    { id: "Vegetarian", label: t("Vegetarian", "নিরামিষ"), Icon: Leaf },
   ];
 
   return (
-    <div
-      className="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-stone-950/70 backdrop-blur-sm"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <motion.div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="ai-chef-dialog-title"
-        initial={{ opacity: 0, scale: 0.97, y: 12 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.97, y: 12 }}
-        transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-        className="relative w-full max-w-4xl bg-white rounded-xl shadow-2xl border border-stone-200 overflow-hidden flex flex-col max-h-[92vh]"
-      >
-        {/* Header */}
-        <div className="relative p-5 sm:p-6 bg-stone-900 text-white border-b border-stone-800 shrink-0">
-          <button
-            type="button"
-            onClick={onClose}
-            className="absolute top-4 right-4 min-w-[44px] min-h-[44px] rounded-lg bg-stone-800 hover:bg-stone-700 flex items-center justify-center text-stone-200 transition-colors active:scale-95"
-            aria-label={t("Close AI Chef Studio", "এআই শেফ স্টুডিও বন্ধ করুন")}
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          variants={BACKDROP_VARIANTS}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+          className="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-[#14110F]/70 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) onClose();
+          }}
+        >
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ai-chef-dialog-title"
+            variants={MODAL_VARIANTS}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="relative w-full max-w-4xl bg-[var(--color-card)] rounded-2xl shadow-2xl border border-[var(--color-border)] overflow-hidden flex flex-col max-h-[92vh]"
           >
-            <X size={18} />
-          </button>
-          <div className="flex items-center gap-3 pr-12">
-            <div className="w-11 h-11 rounded-lg bg-orange-700/20 border border-orange-600/40 flex items-center justify-center shrink-0">
-              <Sparkles className="w-5 h-5 text-orange-400" />
-            </div>
-            <div>
-              <h2 id="ai-chef-dialog-title" className="text-xl sm:text-2xl font-bold tracking-tight">
-                {t("AI Chef Studio", "এআই শেফ স্টুডিও")}
-              </h2>
-              <p className="text-xs sm:text-sm text-stone-300 mt-0.5 max-w-[65ch]">
-                {t(
-                  "Tell the kitchen engine what you have on hand — get a practical, scaled recipe with per-serving nutrition.",
-                  "আপনার কিচেনে থাকা উপাদান দিন — সাথে সাথে পাবেন সঠিক মাপের কাস্টম রেসিপি ও পুষ্টির হিসাব।"
-                )}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Body Content */}
-        <div className="flex-1 overflow-y-auto p-5 sm:p-7 space-y-6 bg-stone-50/50">
-          {/* Pantry Input Section */}
-          <div className="bg-white rounded-lg p-4 sm:p-5 border border-stone-200 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div className="text-xs sm:text-sm font-semibold text-stone-900 flex items-center gap-2">
-                <ChefHat className="w-4 h-4 text-orange-700" />
-                <span>{t("Selected Pantry Ingredients", "আপনার নির্বাচিত উপকরণসমূহ")}</span>
-                <span className="text-stone-600 text-xs font-mono tabular-nums">({ingredients.length})</span>
-              </div>
-              <div className="text-xs text-stone-600">
-                {t("Click an ingredient to remove, or type to add", "মুছতে ক্লিক করুন, নতুন যোগ করতে লিখুন")}
-              </div>
-            </div>
-
-            {/* Chips */}
-            <div className="flex flex-wrap gap-2 min-h-[38px]">
-              {ingredients.map((ing, idx) => (
-                <button
-                  key={`${ing}-${idx}`}
-                  type="button"
-                  onClick={() => removeIngredient(idx)}
-                  aria-label={t(`Remove ${ing}`, `${ing} সরান`)}
-                  className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-md bg-stone-50 border border-stone-200 text-stone-800 text-xs sm:text-sm font-medium hover:border-orange-400 hover:bg-orange-50 hover:text-orange-800 transition-colors active:scale-95 group"
-                >
-                  <span>{ing}</span>
-                  <X className="w-3.5 h-3.5 text-stone-500 group-hover:text-orange-700" />
-                </button>
-              ))}
-
-              {/* Add custom input */}
-              <div className="inline-flex items-center bg-white border border-dashed border-stone-300 rounded-md px-2.5 py-1 focus-within:border-orange-700">
-                <label htmlFor="ai-chef-add-ingredient" className="sr-only">
-                  {t("Add ingredient", "উপকরণ যোগ করুন")}
-                </label>
-                <input
-                  id="ai-chef-add-ingredient"
-                  type="text"
-                  placeholder={t("+ Add ingredient...", "+ উপকরণ লিখুন...")}
-                  value={newIngredient}
-                  onChange={(e) => setNewIngredient(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      addIngredient(newIngredient);
-                    }
-                  }}
-                  className="text-xs sm:text-sm outline-none bg-transparent w-32 sm:w-40 text-stone-800 placeholder-stone-500"
-                />
-                <button
-                  type="button"
-                  onClick={() => addIngredient(newIngredient)}
-                  aria-label={t("Add ingredient", "উপকরণ যোগ করুন")}
-                  className="p-1.5 text-stone-600 hover:text-orange-700 rounded transition-colors"
-                >
-                  <Plus size={14} />
-                </button>
-              </div>
-            </div>
-
-            {/* Dietary Preference & Servings */}
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-stone-700">
-                  {t("Dietary & culinary goal", "খাবারের ধরন ও গোল")}
-                </span>
-                <div className="flex items-center gap-1.5 text-xs">
-                  <span className="text-stone-600 font-medium">{t("Servings:", "পরিবেশন:")}</span>
-                  {[2, 4, 6].map((srv) => (
-                    <button
-                      key={srv}
-                      type="button"
-                      onClick={() => setTargetServings(srv)}
-                      className={`min-h-[32px] px-2.5 py-1 rounded-md font-semibold tabular-nums transition-colors border ${
-                        targetServings === srv
-                          ? "bg-stone-900 text-white border-stone-900"
-                          : "bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100"
-                      }`}
-                    >
-                      {locale === "bn" ? toBengaliNumber(srv) : srv}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
-                {dietOptions.map(({ id, label, Icon }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    aria-pressed={diet === id}
-                    onClick={() => setDiet(id)}
-                    className={`min-h-[48px] px-2.5 py-2 rounded-md text-xs font-semibold transition-colors flex flex-col items-center justify-center gap-1 text-center border active:scale-[0.98] ${
-                      diet === id
-                        ? "bg-orange-700 text-white border-orange-700"
-                        : "bg-white text-stone-700 border-stone-200 hover:border-stone-300 hover:bg-stone-50"
-                    }`}
-                  >
-                    <Icon className="w-4 h-4" />
-                    <span className="truncate w-full">{label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Generate Action Button */}
-            <button
-              type="button"
-              onClick={handleGenerate}
-              disabled={loading || ingredients.length === 0}
-              className="w-full min-h-[48px] py-3 px-6 rounded-lg bg-orange-700 hover:bg-orange-800 text-white font-semibold text-sm sm:text-base transition-colors disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2.5 active:scale-[0.99]"
-            >
-              {loading ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
-              ) : (
-                <Sparkles className="w-4 h-4" />
-              )}
-              <span>
-                {loading
-                  ? loadingMessages[loadingMessageIndex]
-                  : t("Generate Custom Recipe", "কাস্টম রেসিপি তৈরি করুন")}
-              </span>
-              {!loading && <ArrowRight className="w-4 h-4" />}
-            </button>
-          </div>
-
-          {/* Error State with Retry */}
-          {error && (
-            <div
-              role="alert"
-              className="p-4 rounded-lg bg-red-50 border border-red-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-            >
-              <div className="flex items-start gap-2.5 text-sm text-red-900">
-                <AlertCircle className="w-5 h-5 text-red-700 shrink-0 mt-0.5" />
-                <span>{error}</span>
-              </div>
+            {/* Warm Cast-Iron Header */}
+            <div className="relative p-5 sm:p-6 bg-[#1C1714] text-[#F5EFE8] border-b border-[#3E352F] shrink-0">
               <button
                 type="button"
-                onClick={handleGenerate}
-                disabled={loading || ingredients.length === 0}
-                className="min-h-[40px] px-4 py-2 rounded-md bg-red-700 hover:bg-red-800 text-white text-xs font-semibold shrink-0 transition-colors"
+                onClick={onClose}
+                aria-label={t("Close AI Chef Studio", "এআই শেফ বন্ধ করুন")}
+                className="absolute top-4 right-4 min-w-[44px] min-h-[44px] rounded-full bg-[#2B2420] hover:bg-[#3A312B] flex items-center justify-center text-[#F5EFE8] active:scale-[0.97] transition-[transform,background-color] duration-150"
               >
-                {t("Retry", "আবার চেষ্টা করুন")}
+                <X size={18} weight="bold" />
               </button>
-            </div>
-          )}
-
-          {/* Loading Skeleton */}
-          {loading && !recipe && (
-            <div className="bg-white rounded-xl border border-stone-200 p-6 space-y-4 animate-pulse">
-              <div className="h-6 w-2/3 bg-stone-200 rounded" />
-              <div className="h-4 w-full bg-stone-100 rounded" />
-              <div className="grid grid-cols-4 gap-3 pt-2">
-                <div className="h-14 bg-stone-100 rounded-md" />
-                <div className="h-14 bg-stone-100 rounded-md" />
-                <div className="h-14 bg-stone-100 rounded-md" />
-                <div className="h-14 bg-stone-100 rounded-md" />
-              </div>
-            </div>
-          )}
-
-          {/* Render Result Card */}
-          {recipe && (
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
-              className="bg-white rounded-xl border border-stone-200 shadow-sm overflow-hidden"
-            >
-              {/* Recipe Top Banner */}
-              <div className="p-5 sm:p-7 bg-stone-900 text-white">
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-orange-700 text-white">
-                      {recipe.cuisine}
-                    </span>
-                    <span className="px-2.5 py-1 rounded-md text-xs font-medium bg-stone-800 text-stone-200 border border-stone-700">
-                      {recipe.diet}
-                    </span>
-                    {engineUsed && (
-                      <span className="px-2.5 py-1 rounded-md text-xs font-mono bg-stone-800 text-stone-300 border border-stone-700">
-                        {engineUsed === "gemini"
-                          ? "Gemini AI"
-                          : t("Culinary Engine", "শেফ ইঞ্জিন")}
-                      </span>
+              <div className="flex items-center gap-3.5 pr-12">
+                <div className="w-11 h-11 rounded-2xl bg-[var(--color-terracotta)]/25 border border-[var(--color-terracotta)]/50 flex items-center justify-center shrink-0">
+                  <Sparkle size={22} weight="duotone" className="text-[#F09368]" />
+                </div>
+                <div>
+                  <h2 id="ai-chef-dialog-title" className="font-display text-xl sm:text-2xl font-semibold">
+                    {t("AI Chef Studio", "এআই শেফ স্টুডিও")}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#C4B9AB] mt-0.5 max-w-[60ch]">
+                    {t(
+                      "Synced with your pantry items — generate a practical bilingual recipe with timers and macros.",
+                      "আপনার নির্বাচিত উপকরণ দিয়ে তাৎক্ষণিক দ্বিভাষিক রেসিপি, টাইমার ও পুষ্টিমান তৈরি করুন।"
                     )}
-                  </div>
+                  </p>
+                </div>
+              </div>
+            </div>
 
-                  {/* Single-Scaling Servings Selector */}
-                  <div className="flex items-center bg-stone-800 rounded-md p-1 text-xs border border-stone-700">
-                    <span className="px-2 text-stone-300 font-medium">
-                      {t("Scale:", "পরিমাণ:")}
+            {/* Scrollable Body */}
+            <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6 bg-[var(--color-surface)]">
+              {/* Pantry Builder Card */}
+              <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-4 sm:p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--color-ink)]">
+                    <CookingPot size={17} weight="duotone" className="text-[var(--color-terracotta-text)]" />
+                    <span>{t("Ingredients on Hand", "আপনার উপকরণসমূহ")}</span>
+                    <span className="font-mono text-xs text-[var(--color-ink-muted)] tabular-nums">
+                      ({locale === "bn" ? toBengaliNumber(ingredients.length) : ingredients.length})
                     </span>
-                    {[1, 2, 4].map((mult) => {
-                      const nextServings = baseServings * mult;
-                      const isActive = targetServings === nextServings;
-                      return (
-                        <button
-                          key={mult}
-                          type="button"
-                          onClick={() => setTargetServings(nextServings)}
-                          className={`min-h-[32px] px-2.5 py-1 rounded font-semibold tabular-nums transition-colors ${
-                            isActive
-                              ? "bg-orange-700 text-white"
-                              : "text-stone-300 hover:text-white"
-                          }`}
-                        >
-                          {mult}x
-                        </button>
-                      );
-                    })}
+                  </div>
+                  <div className="flex items-center gap-1.5 text-xs">
+                    <span className="text-[var(--color-ink-muted)]">{t("Servings:", "পরিবেশন:")}</span>
+                    {[2, 4, 6].map((srv) => (
+                      <button
+                        key={srv}
+                        type="button"
+                        onClick={() => setTargetServings(srv)}
+                        className={`min-w-[34px] min-h-[32px] px-2.5 rounded-full font-mono text-xs font-semibold tabular-nums border transition-colors ${
+                          targetServings === srv
+                            ? "bg-[var(--color-ink)] text-[var(--color-surface)] border-[var(--color-ink)]"
+                            : "bg-[var(--color-surface)] text-[var(--color-ink-soft)] border-[var(--color-border)]"
+                        }`}
+                      >
+                        {locale === "bn" ? toBengaliNumber(srv) : srv}
+                      </button>
+                    ))}
                   </div>
                 </div>
 
-                <h3
-                  className={`text-2xl sm:text-3xl font-bold tracking-tight text-white mb-2 ${
-                    locale === "bn" ? "font-bangla" : ""
-                  }`}
-                >
-                  {locale === "bn" ? recipe.title.bn || recipe.title_bn : recipe.title.en || recipe.title_en}
-                </h3>
-                <p
-                  className={`text-sm sm:text-base text-stone-300 leading-relaxed max-w-[65ch] ${
-                    locale === "bn" ? "font-bangla" : ""
-                  }`}
-                >
-                  {locale === "bn" ? recipe.tagline.bn : recipe.tagline.en}
-                </p>
-
-                {/* Key Stats Bar */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-5 border-t border-stone-800 text-xs">
-                  <div className="flex items-center gap-2.5">
-                    <Clock className="w-4 h-4 text-orange-400 shrink-0" />
-                    <div>
-                      <div className="text-stone-300 text-xs">{t("Total Time", "মোট সময়")}</div>
-                      <div className="font-semibold text-white tabular-nums">
-                        {locale === "bn"
-                          ? toBengaliNumber(recipe.totalTime) + " মিনিট"
-                          : `${recipe.totalTime} mins`}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2.5">
-                    <Users className="w-4 h-4 text-stone-300 shrink-0" />
-                    <div>
-                      <div className="text-stone-300 text-xs">{t("Serves", "পরিবেশন")}</div>
-                      <div className="font-semibold text-white tabular-nums">
-                        {locale === "bn"
-                          ? toBengaliNumber(targetServings) + " জন"
-                          : `${targetServings} servings`}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2.5">
-                    <Flame className="w-4 h-4 text-orange-400 shrink-0" />
-                    <div>
-                      <div className="text-stone-300 text-xs">{t("Spice Level", "ঝাল")}</div>
-                      <div className={`font-semibold text-white ${locale === "bn" ? "font-bangla" : ""}`}>
-                        {locale === "bn" ? recipe.spiceLevel.bn : recipe.spiceLevel.en}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2.5">
-                    <Scale className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <div>
-                      <div className="text-stone-300 text-xs">{t("Difficulty", "কঠিনতা")}</div>
-                      <div className="font-semibold text-white">{recipe.difficulty}</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Nutrition Macro Bar (Strictly Per Serving) */}
-              <div className="p-5 sm:p-6 bg-stone-50 border-b border-stone-200">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-semibold text-stone-800 flex items-center gap-2">
-                    <Flame className="w-4 h-4 text-orange-700" />
-                    {t("Nutritional Macros (per serving)", "পুষ্টিমান (প্রতি পরিবেশন)")}
-                  </span>
-                  <span className="text-xs font-medium text-stone-600 tabular-nums">
-                    {locale === "bn"
-                      ? `${toBengaliNumber(recipe.macros.calories)} কিলোক্যালরি / পরিবেশন`
-                      : `${recipe.macros.calories} kcal / serving`}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
-                  <div className="bg-white p-3 rounded-lg border border-stone-200">
-                    <div className="text-xs text-stone-600 font-medium">
-                      {t("Calories", "ক্যালোরি")}
-                    </div>
-                    <div className="text-base sm:text-lg font-bold text-stone-900 mt-0.5 tabular-nums">
-                      {locale === "bn" ? toBengaliNumber(recipe.macros.calories) : recipe.macros.calories}
-                    </div>
-                  </div>
-
-                  <div className="bg-white p-3 rounded-lg border border-stone-200">
-                    <div className="text-xs text-stone-600 font-medium">
-                      {t("Protein", "প্রোটিন")}
-                    </div>
-                    <div className="text-base sm:text-lg font-bold text-orange-700 mt-0.5 tabular-nums">
-                      {locale === "bn"
-                        ? toBengaliNumber(recipe.macros.protein) + " গ্রাম"
-                        : `${recipe.macros.protein}g`}
-                    </div>
-                  </div>
-
-                  <div className="bg-white p-3 rounded-lg border border-stone-200">
-                    <div className="text-xs text-stone-600 font-medium">
-                      {t("Carbs", "কার্বস")}
-                    </div>
-                    <div className="text-base sm:text-lg font-bold text-stone-900 mt-0.5 tabular-nums">
-                      {locale === "bn"
-                        ? toBengaliNumber(recipe.macros.carbs) + " গ্রাম"
-                        : `${recipe.macros.carbs}g`}
-                    </div>
-                  </div>
-
-                  <div className="bg-white p-3 rounded-lg border border-stone-200">
-                    <div className="text-xs text-stone-600 font-medium">
-                      {t("Fats", "ফ্যাট")}
-                    </div>
-                    <div className="text-base sm:text-lg font-bold text-stone-900 mt-0.5 tabular-nums">
-                      {locale === "bn"
-                        ? toBengaliNumber(recipe.macros.fats) + " গ্রাম"
-                        : `${recipe.macros.fats}g`}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Ingredients & Steps Layout */}
-              <div className="p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-7">
-                {/* Ingredients Left Column */}
-                <div className="lg:col-span-5 space-y-4">
-                  <h4 className="text-sm font-bold text-stone-900 flex items-center gap-2">
-                    <ChefHat className="w-4 h-4 text-orange-700" />
-                    <span>{t("Ingredients Required", "প্রয়োজনীয় উপকরণ")}</span>
-                  </h4>
-                  <ul className="divide-y divide-stone-200 border border-stone-200 rounded-lg overflow-hidden bg-stone-50/50">
-                    {recipe.ingredients.map((ing, i) => {
-                      const unitLabel = locale === "bn" ? ing.unit.bn : ing.unit.en;
-                      const scaledQty = scaleIngredientQuantity(
-                        ing.quantity,
-                        scaleRatio,
-                        ing.unit.en || unitLabel,
-                        locale
-                      );
-                      return (
-                        <li
-                          key={i}
-                          className={`px-4 py-3 flex items-center justify-between gap-2 text-xs sm:text-sm font-medium hover:bg-white transition-colors ${
-                            locale === "bn" ? "font-bangla" : ""
-                          }`}
-                        >
-                          <span className="text-stone-800 font-semibold">
-                            {locale === "bn" ? ing.name.bn : ing.name.en}
-                          </span>
-                          <span className="px-2.5 py-1 rounded-md bg-white border border-stone-200 font-semibold text-orange-700 text-xs shrink-0 tabular-nums">
-                            {scaledQty} {unitLabel}
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-
-                  {/* Smart Substitutions Box */}
-                  {recipe.substitutions.length > 0 && (
-                    <div
-                      className={`p-4 rounded-lg bg-amber-50/70 border border-amber-200 text-xs space-y-2 ${
-                        locale === "bn" ? "font-bangla" : ""
-                      }`}
+                {/* Chips */}
+                <div className="flex flex-wrap gap-2">
+                  {ingredients.map((ing, idx) => (
+                    <button
+                      key={`${ing}-${idx}`}
+                      type="button"
+                      onClick={() => removeIngredient(idx)}
+                      className="inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1 rounded-full bg-[var(--color-terracotta-soft)] border border-[var(--color-border)] text-xs font-semibold text-[var(--color-terracotta-text)] hover:opacity-85 transition-opacity"
                     >
-                      <div className="font-semibold text-amber-900 flex items-center gap-1.5">
-                        <Lightbulb className="w-4 h-4 text-amber-700 shrink-0" />
-                        <span>{t("Smart Substitutions", "বিকল্প উপকরণ")}</span>
-                      </div>
-                      {recipe.substitutions.map((sub, sIdx) => (
-                        <div key={sIdx} className="text-amber-900 leading-relaxed">
-                          <span className="font-semibold">
-                            {locale === "bn" ? sub.ingredient.bn : sub.ingredient.en}:
-                          </span>{" "}
-                          {locale === "bn"
-                            ? `${sub.substitute.bn} ব্যবহার করতে পারেন (${sub.reason.bn})`
-                            : `Use ${sub.substitute.en} instead (${sub.reason.en})`}
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                      <span>{ing}</span>
+                      <X size={12} weight="bold" />
+                    </button>
+                  ))}
+
+                  <div className="inline-flex items-center bg-[var(--color-surface)] border border-dashed border-[var(--color-border-strong)] rounded-full pl-3 pr-1 py-0.5 focus-within:border-[var(--color-terracotta)]">
+                    <label htmlFor="ai-chef-add-ing" className="sr-only">
+                      {t("Add ingredient", "উপকরণ যোগ করুন")}
+                    </label>
+                    <input
+                      id="ai-chef-add-ing"
+                      type="text"
+                      value={newIngredient}
+                      onChange={(e) => setNewIngredient(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          addIngredient(newIngredient);
+                        }
+                      }}
+                      placeholder={t("+ Add item...", "+ উপকরণ...")}
+                      className="bg-transparent outline-none text-xs w-28 sm:w-36 text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => addIngredient(newIngredient)}
+                      aria-label={t("Add ingredient", "যোগ করুন")}
+                      className="min-w-[28px] min-h-[28px] flex items-center justify-center rounded-full text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)]"
+                    >
+                      <Plus size={14} weight="bold" />
+                    </button>
+                  </div>
                 </div>
 
-                {/* Steps Right Column with Interactive Timers */}
-                <div className="lg:col-span-7 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h4 className="text-sm font-bold text-stone-900 flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-lime-700" />
-                      <span>{t("Interactive Cooking Steps", "রান্নার পদ্ধতি ও টাইমার")}</span>
-                    </h4>
-                    <span className="text-xs text-stone-600 font-semibold tabular-nums">
-                      {Object.values(checkedSteps).filter(Boolean).length} / {recipe.steps.length}{" "}
-                      {t("done", "সম্পন্ন")}
-                    </span>
+                {/* Diet Options */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
+                  {dietOptions.map(({ id, label, Icon }) => {
+                    const active = diet === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setDiet(id)}
+                        className={`min-h-[48px] px-2.5 py-2 rounded-xl border text-xs font-semibold flex flex-col items-center justify-center gap-1 active:scale-[0.97] transition-[transform,background-color,border-color,color] duration-150 ${
+                          active
+                            ? "bg-[var(--color-terracotta)] text-white border-[var(--color-terracotta)]"
+                            : "bg-[var(--color-surface)] text-[var(--color-ink-soft)] border-[var(--color-border)] hover:border-[var(--color-border-strong)]"
+                        }`}
+                      >
+                        <Icon size={16} weight={active ? "fill" : "duotone"} />
+                        <span className="truncate w-full text-center">{label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleGenerate}
+                  disabled={loading || ingredients.length === 0}
+                  className="btn-b4 w-full min-h-[48px] px-6 py-2.5 text-sm"
+                >
+                  {loading ? (
+                    <>
+                      <CircleNotch size={17} className="animate-spin" />
+                      <span>{t("Crafting your recipe...", "রেসিপি তৈরি হচ্ছে...")}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkle size={17} weight="duotone" />
+                      <span>{t("Generate Custom Recipe", "কাস্টম রেসিপি বানান")}</span>
+                      <ArrowRight size={15} weight="bold" />
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {/* Error */}
+              {error && (
+                <div
+                  role="alert"
+                  className="p-4 rounded-2xl bg-[var(--color-terracotta-soft)] border border-[var(--color-terracotta)]/40 flex flex-wrap items-center justify-between gap-3 text-sm text-[var(--color-terracotta-text)]"
+                >
+                  <div className="flex items-center gap-2">
+                    <WarningCircle size={18} weight="duotone" className="shrink-0" />
+                    <span>{error}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleGenerate}
+                    className="btn-b4 min-h-[38px] px-4 py-1.5 text-xs"
+                  >
+                    {t("Retry", "আবার চেষ্টা")}
+                  </button>
+                </div>
+              )}
+
+              {/* Loading Skeleton */}
+              {loading && !recipe && (
+                <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 space-y-4 animate-pulse">
+                  <div className="h-6 w-2/3 bg-[var(--color-surface-subtle)] rounded-full" />
+                  <div className="h-4 w-full bg-[var(--color-surface-subtle)] rounded-full" />
+                  <div className="grid grid-cols-4 gap-3 pt-2">
+                    {[0, 1, 2, 3].map((k) => (
+                      <div key={k} className="h-14 bg-[var(--color-surface-subtle)] rounded-xl" />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Generated Recipe Output */}
+              {recipe && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.26, ease: EASE }}
+                  className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] overflow-hidden"
+                >
+                  <div className="p-5 sm:p-6 bg-[#1C1714] text-[#F5EFE8] space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[var(--color-terracotta)] text-white">
+                          {recipe.cuisine}
+                        </span>
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#2B2420] text-[#F5EFE8]">
+                          {recipe.diet}
+                        </span>
+                        {engineUsed && (
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#2B2420] text-[#C4B9AB]">
+                            {engineUsed === "gemini" ? "Gemini AI" : "Chef Engine"}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={handleCopyList}
+                          className="min-h-[34px] px-3 rounded-full bg-[#2B2420] hover:bg-[#3A312B] text-[#F5EFE8] text-xs font-medium inline-flex items-center gap-1.5"
+                        >
+                          {copied ? <Check size={13} weight="bold" /> : <Copy size={13} />}
+                          <span>{copied ? t("Copied", "কপি হয়েছে") : t("Copy", "কপি")}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleSave}
+                          className="min-h-[34px] px-3 rounded-full bg-[var(--color-terracotta)] hover:bg-[var(--color-terracotta-hover)] text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                        >
+                          <BookmarkSimple size={13} weight={saved ? "fill" : "regular"} />
+                          <span>{saved ? t("Saved", "সংরক্ষিত") : t("Save", "সংরক্ষণ")}</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <h3 className="font-display text-2xl font-semibold">
+                      {locale === "bn" ? recipe.title.bn || recipe.title_bn : recipe.title.en || recipe.title_en}
+                    </h3>
+                    <p className="text-sm text-[#C4B9AB] max-w-[60ch]">
+                      {locale === "bn" ? recipe.tagline.bn : recipe.tagline.en}
+                    </p>
+
+                    <div className="flex flex-wrap gap-4 pt-2 font-mono text-xs text-[#E3D9CE] tabular-nums">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock size={14} weight="duotone" className="text-[#F0BD42]" />
+                        {recipe.totalTime}m
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Users size={14} weight="duotone" />
+                        {targetServings} srv
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Flame size={14} weight="duotone" className="text-[#F09368]" />
+                        {recipe.macros.calories} kcal · {recipe.macros.protein}g P
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Scales size={14} weight="duotone" className="text-[#85CFA4]" />
+                        {recipe.difficulty}
+                      </span>
+                    </div>
                   </div>
 
-                  <div className={`space-y-3 ${locale === "bn" ? "font-bangla" : ""}`}>
-                    {recipe.steps.map((st) => {
-                      const isChecked = !!checkedSteps[st.step_number];
-                      const hasTimer = typeof st.timerMinutes === "number" && st.timerMinutes > 0;
-                      const timerSeconds = activeTimers[st.step_number] ?? (st.timerMinutes || 0) * 60;
-                      const isRunning = !!timerRunning[st.step_number];
+                  <div className="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6">
+                    <div className="md:col-span-5 space-y-3">
+                      <h4 className="font-display text-base font-semibold text-[var(--color-ink)]">
+                        {t("Ingredients", "উপকরণসমূহ")}
+                      </h4>
+                      <ul className="space-y-1.5">
+                        {recipe.ingredients.map((i, idx) => {
+                          const u = locale === "bn" ? i.unit.bn : i.unit.en;
+                          const q = scaleIngredientQuantity(
+                            i.quantity,
+                            scaleRatio,
+                            i.unit.en || u,
+                            locale
+                          );
+                          return (
+                            <li
+                              key={idx}
+                              className="px-3 py-2 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-between gap-2 text-xs"
+                            >
+                              <span className="font-medium text-[var(--color-ink)]">
+                                {locale === "bn" ? i.name.bn : i.name.en}
+                              </span>
+                              <span className="font-mono font-semibold text-[var(--color-terracotta-text)] tabular-nums shrink-0">
+                                {q} {u}
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                      {recipe.substitutions.length > 0 && (
+                        <div className="p-3 rounded-xl bg-[var(--color-turmeric-soft)] text-[var(--color-turmeric-text)] text-xs space-y-1">
+                          <div className="font-semibold inline-flex items-center gap-1.5">
+                            <Lightbulb size={14} weight="duotone" />
+                            <span>{t("Smart Swaps", "বিকল্প")}</span>
+                          </div>
+                          {recipe.substitutions.map((s, si) => (
+                            <p key={si}>
+                              <strong>{locale === "bn" ? s.ingredient.bn : s.ingredient.en}:</strong>{" "}
+                              {locale === "bn" ? s.substitute.bn : s.substitute.en}
+                            </p>
+                          ))}
+                        </div>
+                      )}
+                    </div>
 
-                      return (
-                        <div
-                          key={st.step_number}
-                          className={`p-4 rounded-lg border transition-colors ${
-                            isChecked
-                              ? "bg-lime-50/50 border-lime-200 opacity-85"
-                              : "bg-white border-stone-200 hover:border-stone-300"
-                          }`}
-                        >
-                          <div className="flex items-start gap-3">
-                            <button
-                              type="button"
-                              aria-label={t(`Mark step ${st.step_number} done`, `ধাপ ${st.step_number} সম্পন্ন`)}
-                              aria-pressed={isChecked}
-                              onClick={() =>
-                                setCheckedSteps((prev) => ({
-                                  ...prev,
-                                  [st.step_number]: !prev[st.step_number],
-                                }))
-                              }
-                              className={`w-7 h-7 rounded-md mt-0.5 flex items-center justify-center shrink-0 transition-colors ${
-                                isChecked
-                                  ? "bg-lime-700 text-white"
-                                  : "border-2 border-stone-300 hover:border-orange-700 text-transparent"
+                    <div className="md:col-span-7 space-y-3">
+                      <h4 className="font-display text-base font-semibold text-[var(--color-ink)] flex items-center gap-2">
+                        <CheckCircle size={17} weight="duotone" className="text-[var(--color-coriander-text)]" />
+                        <span>{t("Steps & Timers", "ধাপ ও টাইমার")}</span>
+                      </h4>
+                      <ol className="space-y-2.5">
+                        {recipe.steps.map((st) => {
+                          const isDone = Boolean(checkedSteps[st.step_number]);
+                          const hasTimer = typeof st.timerMinutes === "number" && st.timerMinutes > 0;
+                          const secs = activeTimers[st.step_number] ?? (st.timerMinutes || 0) * 60;
+                          const running = Boolean(timerRunning[st.step_number]);
+
+                          return (
+                            <li
+                              key={st.step_number}
+                              className={`p-3.5 rounded-xl border ${
+                                isDone
+                                  ? "bg-[var(--color-coriander-soft)]/50 border-[var(--color-coriander)]/35"
+                                  : "bg-[var(--color-surface)] border-[var(--color-border)]"
                               }`}
                             >
-                              <Check size={14} strokeWidth={3} />
-                            </button>
-
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center justify-between gap-2 mb-1">
-                                <span className="text-xs font-semibold text-stone-600 tabular-nums">
-                                  {t("Step", "ধাপ")}{" "}
-                                  {locale === "bn"
-                                    ? toBengaliNumber(st.step_number)
-                                    : st.step_number}
-                                </span>
-                              </div>
-
-                              <p
-                                className={`text-sm leading-relaxed max-w-[65ch] ${
-                                  isChecked
-                                    ? "line-through text-stone-500"
-                                    : "text-stone-800"
-                                }`}
-                              >
-                                {locale === "bn"
-                                  ? st.instruction.bn
-                                  : st.instruction.en}
-                              </p>
-
-                              {/* Built-in Countdown Timer Widget */}
-                              {hasTimer && (
-                                <div className="mt-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-orange-50 border border-orange-200 text-orange-900 text-xs font-semibold">
-                                  <Clock className="w-3.5 h-3.5 text-orange-700 shrink-0" />
-                                  <span className="tabular-nums flex items-center gap-1">
-                                    {timerSeconds > 0 ? (
-                                      formatTimer(timerSeconds)
-                                    ) : (
-                                      <>
-                                        <Bell className="w-3.5 h-3.5 text-orange-700" />
-                                        <span>{t("Done!", "সময় শেষ!")}</span>
-                                      </>
-                                    )}
-                                  </span>
-
-                                  {activeTimers[st.step_number] === undefined ? (
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        startTimer(st.step_number, st.timerMinutes!)
-                                      }
-                                      className="ml-2 px-2.5 py-1 rounded bg-orange-700 text-white text-xs font-semibold hover:bg-orange-800 active:scale-95 transition-colors"
-                                    >
-                                      {t("Start Timer", "টাইমার শুরু")}
-                                    </button>
-                                  ) : (
-                                    <div className="flex items-center gap-1 ml-2">
-                                      <button
-                                        type="button"
-                                        aria-label={isRunning ? t("Pause timer", "বিরতি") : t("Resume timer", "চালু")}
-                                        onClick={() => toggleTimer(st.step_number)}
-                                        className="p-1.5 rounded bg-orange-200 hover:bg-orange-300 text-orange-900 transition-colors"
-                                      >
-                                        {isRunning ? <Pause size={12} /> : <Play size={12} />}
-                                      </button>
-                                      <button
-                                        type="button"
-                                        aria-label={t("Reset timer", "রিসেট")}
-                                        onClick={() =>
-                                          resetTimer(st.step_number, st.timerMinutes!)
-                                        }
-                                        className="p-1.5 rounded bg-orange-200 hover:bg-orange-300 text-orange-900 transition-colors"
-                                      >
-                                        <RotateCcw size={12} />
-                                      </button>
+                              <div className="flex items-start gap-2.5">
+                                <button
+                                  type="button"
+                                  aria-pressed={isDone}
+                                  onClick={() =>
+                                    setCheckedSteps((p) => ({
+                                      ...p,
+                                      [st.step_number]: !p[st.step_number],
+                                    }))
+                                  }
+                                  className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 ${
+                                    isDone
+                                      ? "bg-[var(--color-coriander)] border-[var(--color-coriander)] text-white"
+                                      : "border-[var(--color-border-strong)]"
+                                  }`}
+                                >
+                                  {isDone && <Check size={12} weight="bold" />}
+                                </button>
+                                <div className="space-y-1.5 flex-1">
+                                  <p
+                                    className={`text-xs sm:text-sm leading-relaxed ${
+                                      isDone ? "line-through text-[var(--color-ink-muted)]" : "text-[var(--color-ink)]"
+                                    }`}
+                                  >
+                                    {locale === "bn" ? st.instruction.bn : st.instruction.en}
+                                  </p>
+                                  {hasTimer && (
+                                    <div className="flex items-center gap-1.5">
+                                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[var(--color-terracotta-soft)] text-[var(--color-terracotta-text)] font-mono text-[11px] font-semibold tabular-nums">
+                                        {secs > 0 ? formatTimer(secs) : <Bell size={12} weight="fill" />}
+                                      </span>
+                                      {activeTimers[st.step_number] === undefined ? (
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setActiveTimers((p) => ({ ...p, [st.step_number]: st.timerMinutes! * 60 }));
+                                            setTimerRunning((p) => ({ ...p, [st.step_number]: true }));
+                                          }}
+                                          className="px-2.5 py-0.5 rounded-full bg-[var(--color-terracotta)] text-white text-[11px] font-semibold"
+                                        >
+                                          {t("Start", "শুরু")}
+                                        </button>
+                                      ) : (
+                                        <>
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              setTimerRunning((p) => ({ ...p, [st.step_number]: !p[st.step_number] }))
+                                            }
+                                            className="p-1 rounded-full bg-[var(--color-card)] border border-[var(--color-border)] text-[var(--color-ink)]"
+                                            aria-label="Toggle timer"
+                                          >
+                                            {running ? <Pause size={11} weight="fill" /> : <Play size={11} weight="fill" />}
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              setTimerRunning((p) => ({ ...p, [st.step_number]: false }));
+                                              setActiveTimers((p) => ({ ...p, [st.step_number]: st.timerMinutes! * 60 }));
+                                            }}
+                                            className="p-1 rounded-full bg-[var(--color-card)] border border-[var(--color-border)] text-[var(--color-ink)]"
+                                            aria-label="Reset timer"
+                                          >
+                                            <ArrowCounterClockwise size={11} weight="bold" />
+                                          </button>
+                                        </>
+                                      )}
                                     </div>
                                   )}
                                 </div>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
+                              </div>
+                            </li>
+                          );
+                        })}
+                      </ol>
+                    </div>
                   </div>
-                </div>
-              </div>
-
-              {/* Action Buttons Bar */}
-              <div className="p-4 sm:p-6 bg-stone-50 border-t border-stone-200 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <button
-                    type="button"
-                    onClick={handleCopyList}
-                    className="min-h-[44px] px-4 py-2 rounded-lg bg-white border border-stone-200 hover:border-stone-300 text-stone-800 font-semibold text-xs sm:text-sm flex items-center gap-2 transition-colors active:scale-95"
-                  >
-                    {copied ? (
-                      <>
-                        <Check size={16} className="text-lime-700" />
-                        <span className="text-lime-800">{t("Copied!", "কপি হয়েছে!")}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy size={16} />
-                        <span>{t("Copy Grocery List", "বাজারের তালিকা কপি করুন")}</span>
-                      </>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleSaveToCatalog}
-                    className={`min-h-[44px] px-4 py-2 rounded-lg font-semibold text-xs sm:text-sm flex items-center gap-2 transition-colors active:scale-95 ${
-                      saved
-                        ? "bg-lime-700 text-white"
-                        : "bg-white border border-stone-200 hover:border-stone-300 text-stone-800"
-                    }`}
-                  >
-                    <Bookmark size={16} />
-                    <span>
-                      {saved
-                        ? t("Saved to My Recipes!", "সংরক্ষণ করা হয়েছে!")
-                        : t("Save Recipe", "সংরক্ষণ করুন")}
-                    </span>
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="min-h-[44px] px-6 py-2 rounded-lg bg-stone-900 text-white font-semibold text-xs sm:text-sm hover:bg-stone-800 transition-colors active:scale-95"
-                >
-                  {t("Done", "সম্পন্ন")}
-                </button>
-              </div>
-            </motion.div>
-          )}
-        </div>
-      </motion.div>
-    </div>
+                </motion.div>
+              )}
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

@@ -1,181 +1,199 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ChefHat, Utensils, Youtube, ClipboardList } from "lucide-react";
 import Link from "next/link";
-import useLanguage from "@/hooks/useLanguage";
+import {
+  NotePencil,
+  Basket,
+  VideoCamera,
+  ArrowRight,
+  CookingPot,
+} from "@phosphor-icons/react";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { useLanguage, toBengaliNumber } from "@/components/LanguageProvider";
+import { EASE } from "@/lib/motion";
 
 export default function RequestRecipePage() {
-  const { locale } = useLanguage();
+  const { locale, t } = useLanguage();
 
   const requestTypes = [
     {
-      icon: ClipboardList,
-      title: locale === "en" ? "Submit Your Recipe" : "আপনার রেসিপি জমা দিন",
-      description:
-        locale === "en"
-          ? "Share your favorite recipe with our community. Step-by-step guide to submit your culinary creation."
-          : "আপনার প্রিয় রেসিপি আমাদের সাথে শেয়ার করুন। ধাপে ধাপে আপনার রান্নার সৃষ্টি জমা দিন।",
+      Icon: NotePencil,
+      title: t("Submit Your Recipe", "আপনার রেসিপি জমা দিন"),
+      description: t(
+        "Share a cherished family dish or everyday favorite with structured ingredients, Bangla & English notes, and cooking steps.",
+        "আপনার পরিবারের প্রিয় বা প্রতিদিনের যেকোনো রেসিপি উপকরণ ও ধাপসহ বাংলা ও ইংরেজিতে আমাদের সাথে শেয়ার করুন।"
+      ),
       href: "/request-recipe/submit",
-      color: "from-red-500 to-orange-500",
+      cta: t("Start Writing", "লিখা শুরু করুন"),
+      badge: t("Community", "কমিউনিটি"),
     },
     {
-      icon: Utensils,
-      title:
-        locale === "en"
-          ? "Request by Ingredients"
-          : "উপকরণ দিয়ে রেসিপি চাই",
-      description:
-        locale === "en"
-          ? "Have ingredients but don't know what to cook? Tell us what you have and we'll find or create a recipe for you."
-          : "উপকরণ আছে কিন্তু কী রান্না করবেন জানেন না? আমাদের জানান এবং আমরা আপনার জন্য রেসিপি খুঁজে দেব।",
+      Icon: Basket,
+      title: t("Request by Ingredients", "উপকরণ দিয়ে রেসিপি চাই"),
+      description: t(
+        "Tell us what is sitting in your kitchen right now. Generate a recipe immediately with AI Chef or send a request for our curators.",
+        "আপনার রান্নাঘরে এখন যা আছে তা নির্বাচন করুন — সাথে সাথে এআই শেফ দিয়ে বানান অথবা আমাদের টিমের কাছে অনুরোধ পাঠান।"
+      ),
       href: "/request-recipe/by-ingredients",
-      color: "from-green-500 to-teal-500",
+      cta: t("Pick Ingredients", "উপকরণ বাছাই করুন"),
+      badge: t("Fastest", "সবচেয়ে দ্রুত"),
     },
     {
-      icon: Youtube,
-      title:
-        locale === "en" ? "Request by Name/Video" : "নাম বা ভিডিও দিয়ে চাই",
-      description:
-        locale === "en"
-          ? "Know a recipe name or have a YouTube video? Request us to add it to our collection."
-          : "কোনো রেসিপির নাম জানেন বা ইউটিউব ভিডিও আছে? আমাদের জানান এবং আমরা এটি যোগ করব।",
+      Icon: VideoCamera,
+      title: t("Request by Name or Video", "নাম বা ভিডিও দিয়ে চাই"),
+      description: t(
+        "Missing a classic dish or a favorite cooking tutorial? Share the recipe name or video link and we will verify and add it.",
+        "কোনো পছন্দের রান্না বা ভিডিও খুঁজে পাচ্ছেন না? নাম অথবা ভিডিও লিংক দিন — আমরা যাচাই করে ক্যাটালগে যোগ করব।"
+      ),
       href: "/request-recipe/by-name",
-      color: "from-blue-500 to-purple-500",
+      cta: t("Send Request", "অনুরোধ পাঠান"),
+      badge: t("Curated", "কিউরেটেড"),
+    },
+  ];
+
+  const steps = [
+    {
+      num: "01",
+      title: t("Choose a path", "ধরন নির্বাচন করুন"),
+      desc: t(
+        "Submit a complete recipe, pick pantry items, or share a dish title.",
+        "সম্পূর্ণ রেসিপি জমা দিন, উপকরণ বেছে নিন, অথবা খাবারের নাম লিখুন।"
+      ),
+    },
+    {
+      num: "02",
+      title: t("Editorial review", "যাচাই ও পরিমার্জনা"),
+      desc: t(
+        "We verify measurements, timers, bilingual names, and free-license imagery.",
+        "আমরা মাপ, টাইমার, দ্বিভাষিক নাম ও কপিরাইট-মুক্ত ছবি যাচাই করি।"
+      ),
+    },
+    {
+      num: "03",
+      title: t("Published to catalog", "ক্যাটালগে যুক্ত"),
+      desc: t(
+        "Your dish goes live in the pantry matcher for every home cook.",
+        "আপনার রেসিপিটি সবার প্যান্ট্রি ম্যাচারে ব্যবহারের জন্য প্রকাশ করা হয়।"
+      ),
     },
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
+    <div className="min-h-screen flex flex-col bg-[var(--color-surface)] text-[var(--color-ink)]">
+      <Navbar />
+
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
+        {/* Editorial Header */}
+        <motion.header
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-8 sm:mb-12 lg:mb-16"
+          transition={{ duration: 0.28, ease: EASE }}
+          className="max-w-[68ch] mb-10 sm:mb-14 space-y-4"
         >
-          <div className="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 bg-red-600 rounded-full mb-4 sm:mb-6 shadow-lg shadow-red-600/30">
-            <ChefHat size={32} className="sm:w-10 sm:h-10 text-white" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--color-terracotta-soft)] border border-[var(--color-border)] text-xs font-semibold text-[var(--color-terracotta-text)]">
+            <CookingPot size={14} weight="duotone" />
+            <span>{t("Community Test Kitchen", "কমিউনিটি টেস্ট কিচেন")}</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 px-4">
-            {locale === "en" ? "Request a Recipe" : "রেসিপি অনুরোধ করুন"}
+
+          <h1
+            className="font-display font-semibold text-[var(--color-ink)] leading-[1.08] tracking-[-0.025em]"
+            style={{ fontSize: "clamp(2rem, 4vw, 3rem)" }}
+          >
+            {t("Request or Share a Recipe", "রেসিপি অনুরোধ বা শেয়ার করুন")}
           </h1>
-          <p className="text-base sm:text-lg text-slate-600 mt-3 px-4 max-w-3xl mx-auto">
-            {locale === "en"
-              ? "Can't find what you're looking for? Submit a recipe, request one based on your ingredients, or tell us what you'd like to see."
-              : "যা খুঁজছেন তা পাচ্ছেন না? একটি রেসিপি জমা দিন, আপনার উপকরণ দিয়ে একটি চাই, অথবা আপনি কী দেখতে চান তা আমাদের জানান।"}
+
+          <p className="text-sm sm:text-base text-[var(--color-ink-soft)] leading-relaxed max-w-[60ch]">
+            {t(
+              "Help shape WhatToCook. Contribute a family classic, match unusual pantry ingredients, or ask our editors to test and publish a dish you love.",
+              "WhatToCook সমৃদ্ধ করতে আমাদের সাহায্য করুন — আপনার প্রিয় রেসিপি যোগ করুন অথবা নতুন কোনো খাবারের জন্য অনুরোধ জানান।"
+            )}
           </p>
-        </motion.div>
+        </motion.header>
 
-        {/* Request Type Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-          {requestTypes.map((type, index) => (
+        {/* Three Warm Hairline Cards */}
+        <section
+          aria-label={t("Request options", "অনুরোধের ধরন")}
+          className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6"
+        >
+          {requestTypes.map(({ Icon, title, description, href, cta, badge }, idx) => (
             <motion.div
-              key={type.href}
-              initial={{ opacity: 0, y: 30 }}
+              key={href}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1 }}
+              transition={{ duration: 0.28, delay: idx * 0.06, ease: EASE }}
+              className="h-full"
             >
-              <Link href={type.href}>
-                <div className="group relative h-full bg-white/80 backdrop-blur-sm rounded-2xl sm:rounded-3xl p-6 sm:p-8 border-2 border-slate-100 shadow-lg hover:shadow-xl transition-all">
-                  {/* Gradient Background */}
-                  <div
-                    className={`absolute inset-0 bg-gradient-to-br ${type.color} opacity-0 group-hover:opacity-5 transition-opacity duration-300 rounded-2xl sm:rounded-3xl`}
-                  />
-
-                  {/* Icon */}
-                  <div
-                    className={`inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-gradient-to-br ${type.color} mb-4 sm:mb-6 shadow-lg group-hover:scale-110 transition-transform duration-300`}
-                  >
-                    <type.icon size={28} className="sm:w-8 sm:h-8 text-white" />
-                  </div>
-
-                  {/* Content */}
-                  <h3 className="text-xl sm:text-2xl font-black text-slate-900 mb-2 sm:mb-3">
-                    {type.title}
-                  </h3>
-                  <p className="text-sm sm:text-base text-slate-600 font-medium leading-relaxed">
-                    {type.description}
-                  </p>
-
-                  {/* Arrow */}
-                  <div className="mt-6 flex items-center text-red-600 font-bold group-hover:translate-x-2 transition-transform duration-300">
-                    <span>
-                      {locale === "en" ? "Get Started" : "শুরু করুন"}
+              <Link
+                href={href}
+                className="group wtc-card h-full flex flex-col justify-between p-6 sm:p-7 rounded-2xl bg-[var(--color-card)] border border-[var(--color-border)] hover:border-[var(--color-border-strong)]"
+              >
+                <div className="space-y-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="w-12 h-12 rounded-2xl bg-[var(--color-terracotta-soft)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-terracotta-text)]">
+                      <Icon size={24} weight="duotone" />
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full text-[11px] font-mono font-medium bg-[var(--color-surface-subtle)] border border-[var(--color-border)] text-[var(--color-ink-soft)]">
+                      {badge}
                     </span>
-                    <svg
-                      className="w-5 h-5 ml-2"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={2.5}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M9 5l7 7-7 7"
-                      />
-                    </svg>
                   </div>
+
+                  <div className="space-y-2">
+                    <h2 className="font-display text-xl font-semibold text-[var(--color-ink)] leading-snug">
+                      {title}
+                    </h2>
+                    <p className="text-sm text-[var(--color-ink-soft)] leading-relaxed">
+                      {description}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-7 pt-5 border-t border-[var(--color-border)]">
+                  <span className="btn-b4 w-full sm:w-auto min-h-[44px] px-5 py-2.5 text-xs sm:text-sm">
+                    <span>{cta}</span>
+                    <ArrowRight
+                      size={15}
+                      weight="bold"
+                      className="transition-transform duration-200 group-hover:translate-x-0.5"
+                    />
+                  </span>
                 </div>
               </Link>
             </motion.div>
           ))}
-        </div>
+        </section>
 
-        {/* Info Section */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.4 }}
-          className="mt-12 sm:mt-16 bg-white/80 backdrop-blur-sm rounded-2xl sm:rounded-3xl p-6 sm:p-8 md:p-12 border-2 border-slate-100 shadow-lg"
-        >
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mb-6 sm:mb-8">
-            {locale === "en" ? "How It Works" : "এটি কীভাবে কাজ করে"}
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8">
-            <div className="p-6 rounded-2xl hover:bg-slate-50/50 transition-colors">
-              <div className="w-12 h-12 bg-gradient-to-br from-red-100 to-red-200 rounded-xl flex items-center justify-center text-red-600 font-black mb-4 shadow-sm">
-                1
-              </div>
-              <h3 className="font-black text-lg text-slate-900 mb-2">
-                {locale === "en" ? "Submit Request" : "অনুরোধ জমা দিন"}
-              </h3>
-              <p className="text-slate-600 text-sm font-medium leading-relaxed">
-                {locale === "en"
-                  ? "Choose your request type and fill in the details"
-                  : "আপনার অনুরোধের ধরন বেছে নিন এবং বিবরণ পূরণ করুন"}
-              </p>
-            </div>
-            <div className="p-6 rounded-2xl hover:bg-slate-50/50 transition-colors">
-              <div className="w-12 h-12 bg-gradient-to-br from-orange-100 to-orange-200 rounded-xl flex items-center justify-center text-orange-600 font-black mb-4 shadow-sm">
-                2
-              </div>
-              <h3 className="font-black text-lg text-slate-900 mb-2">
-                {locale === "en" ? "We Review" : "আমরা পর্যালোচনা করি"}
-              </h3>
-              <p className="text-slate-600 text-sm font-medium leading-relaxed">
-                {locale === "en"
-                  ? "Our team reviews your request and works on it"
-                  : "আমাদের টিম আপনার অনুরোধ পর্যালোচনা করে এবং কাজ করে"}
-              </p>
-            </div>
-            <div className="p-6 rounded-2xl hover:bg-slate-50/50 transition-colors">
-              <div className="w-12 h-12 bg-gradient-to-br from-green-100 to-green-200 rounded-xl flex items-center justify-center text-green-600 font-black mb-4 shadow-sm">
-                3
-              </div>
-              <h3 className="font-black text-lg text-slate-900 mb-2">
-                {locale === "en" ? "Recipe Added" : "রেসিপি যোগ করা হয়"}
-              </h3>
-              <p className="text-slate-600 text-sm font-medium leading-relaxed">
-                {locale === "en"
-                  ? "Your recipe becomes available to everyone"
-                  : "আপনার রেসিপি সবার জন্য উপলব্ধ হয়ে যায়"}
-              </p>
-            </div>
+        {/* How It Works — Warm Ledger */}
+        <section className="mt-14 sm:mt-16 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 sm:p-10">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-6 border-b border-[var(--color-border)]">
+            <h2 className="font-display text-xl sm:text-2xl font-semibold text-[var(--color-ink)]">
+              {t("How it works", "এটি কীভাবে কাজ করে")}
+            </h2>
+            <p className="text-xs font-mono text-[var(--color-ink-muted)]">
+              {t("Zero spam · Free community catalog", "বিনামূল্যে কমিউনিটি ক্যাটালগ")}
+            </p>
           </div>
-        </motion.div>
-      </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 pt-6">
+            {steps.map((s) => (
+              <div key={s.num} className="space-y-2">
+                <span className="font-mono text-sm font-semibold text-[var(--color-terracotta-text)] tabular-nums">
+                  {locale === "bn" ? toBengaliNumber(s.num) : s.num}
+                </span>
+                <h3 className="text-base font-semibold text-[var(--color-ink)]">
+                  {s.title}
+                </h3>
+                <p className="text-sm text-[var(--color-ink-soft)] leading-relaxed max-w-[36ch]">
+                  {s.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      </main>
+
+      <Footer />
     </div>
   );
 }

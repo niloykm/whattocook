@@ -173,7 +173,7 @@ export default function ImportFromYoutube() {
             <button
               onClick={handlePreview}
               disabled={importing || saving || !youtubeUrl.trim()}
-              className="flex-1 px-8 py-4 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 text-white rounded-xl font-black text-lg transition-all shadow-xl flex items-center justify-center gap-3"
+              className="flex-1 px-8 py-4 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 text-white rounded-xl font-black text-lg transition-[transform,opacity,background-color,border-color] shadow-xl flex items-center justify-center gap-3"
             >
               {importing ? (
                 <>
@@ -192,7 +192,7 @@ export default function ImportFromYoutube() {
               <button
                 onClick={handleConfirmImport}
                 disabled={saving}
-                className="flex-1 px-8 py-4 bg-green-600 hover:bg-green-700 disabled:bg-gray-300 text-white rounded-xl font-black text-lg transition-all shadow-xl flex items-center justify-center gap-3"
+                className="flex-1 px-8 py-4 bg-green-600 hover:bg-green-700 disabled:bg-gray-300 text-white rounded-xl font-black text-lg transition-[transform,opacity,background-color,border-color] shadow-xl flex items-center justify-center gap-3"
               >
                 {saving ? (
                   <>
@@ -316,7 +316,7 @@ export default function ImportFromYoutube() {
                 onClick={() => {
                   navigator.clipboard.writeText(JSON.stringify(previewData, null, 2));
                 }}
-                className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm font-semibold transition-all"
+                className="px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg text-sm font-semibold transition-[transform,opacity,background-color,border-color]"
               >
                 Copy
               </button>

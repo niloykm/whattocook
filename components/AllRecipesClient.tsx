@@ -1,18 +1,27 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
-import { ChevronLeft, ChevronRight, X, Sparkles, BookOpen, AlertCircle, RotateCcw } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  CaretLeft,
+  CaretRight,
+  X,
+  Sparkle,
+  BookOpen,
+  ArrowCounterClockwise,
+  MagnifyingGlass,
+} from "@phosphor-icons/react";
 import Navbar from "./Navbar";
+import Footer from "./Footer";
 import CategoryFilters from "./CategoryFilters";
 import RecipesGrid from "./RecipesGrid";
 import AIChefModal from "./AIChefModal";
 import { useLanguage, toBengaliNumber } from "./LanguageProvider";
-import { getRecipes } from "../app/actions/recipes";
 import {
-  SEED_RECIPES,
-  getSeedCategories,
+  RECIPES,
+  getCatalogFacetStats,
+  CatalogFacets,
   normalizeIngredient,
-} from "../data/recipesData";
+} from "@/data/recipesData";
 
 type ApiRecipe = {
   id: number;
@@ -36,195 +45,219 @@ type ApiRecipe = {
   };
 };
 
-const SEED_FALLBACK: ApiRecipe[] = SEED_RECIPES.map((s) => ({
-  id: s.id,
-  slug: s.slug,
-  title_en: s.title_en,
-  title_bn: s.title_bn,
-  image: s.image,
-  cuisine: s.cuisine,
-  category: s.category,
-  foodCategory: s.foodCategory,
-  difficulty: s.difficulty,
-  prep_time: s.prep_time,
-  cook_time: s.cook_time,
-  servings: s.servings,
-  createdAt: s.createdAt,
-  macros: s.macros,
-}));
+const PAGE_SIZE = 12;
 
 export default function AllRecipesClient({
   initialRecipes = [],
   initialCategories = [],
-  initialTotal = 0,
+  facets: initialFacets,
 }: {
   initialRecipes?: ApiRecipe[];
-  initialCategories?: {
-    name: string;
-    count: number;
-    type: "category" | "foodCategory";
-  }[];
+  initialCategories?: { name: string; count: number; type: "category" | "foodCategory" }[];
   initialTotal?: number;
+  facets?: CatalogFacets;
 }) {
   const { locale, t } = useLanguage();
+  const facets = useMemo(() => initialFacets || getCatalogFacetStats(RECIPES), [initialFacets]);
 
-  const startingRecipes =
-    initialRecipes && initialRecipes.length > 0 ? initialRecipes : SEED_FALLBACK;
-  const startingCategories =
-    initialCategories && initialCategories.length > 0
-      ? initialCategories
-      : getSeedCategories();
-
-  const [recipes, setRecipes] = useState<ApiRecipe[]>(startingRecipes);
-  const [categoryStats, setCategoryStats] = useState(startingCategories);
-  const [loading, setLoading] = useState(false);
-  const [fetchError, setFetchError] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(
-    Math.ceil((initialTotal || startingRecipes.length) / 12) || 1
+  const categoryStats = useMemo(
+    () =>
+      initialCategories.length > 0
+        ? initialCategories
+        : facets.categories.map((c) => ({ name: c.name, count: c.count, type: "category" as const })),
+    [initialCategories, facets]
   );
-  const [suggestions] = useState<any[]>([]);
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [selectedCuisine, setSelectedCuisine] = useState<string>("all");
+  const [selectedDietary, setSelectedDietary] = useState<string | null>(null);
+  const [maxTime, setMaxTime] = useState<number | null>(null);
+  const [sortBy, setSortBy] = useState<"featured" | "quickest" | "protein" | "az">("featured");
+  const [page, setPage] = useState(1);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [isAIChefOpen, setIsAIChefOpen] = useState(false);
 
-  // Read URL parameters on mount
+  // Hydrate initial filters from URL query string
   useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const searchParam = urlParams.get("search");
-    const categoryParam = urlParams.get("category");
-    const foodCategoryParam = urlParams.get("foodCategory");
-
-    if (searchParam) {
-      setSearchQuery(searchParam);
-    }
-    if (categoryParam) {
-      setSelectedCategory(categoryParam);
-    } else if (foodCategoryParam) {
-      setSelectedCategory(foodCategoryParam);
-    }
+    const params = new URLSearchParams(window.location.search);
+    const s = params.get("search");
+    const c = params.get("category") || params.get("foodCategory");
+    const cu = params.get("cuisine");
+    if (s) setSearchQuery(s);
+    if (c) setSelectedCategory(c);
+    if (cu) setSelectedCuisine(cu);
   }, []);
 
-  // Debounce search
-  useEffect(() => {
-    const id = setTimeout(() => {
-      setDebouncedSearchQuery(searchQuery);
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(id);
-  }, [searchQuery]);
+  // Client-side instant filtering & sorting over the single-source-of-truth catalog
+  const filteredRecipes = useMemo(() => {
+    let list = [...RECIPES];
 
-  const fetchFiltered = useCallback(async () => {
-    setLoading(true);
-    setFetchError(null);
-    try {
-      let cat = selectedCategory;
-      let foodCat: string | null = null;
-
-      const selectedCatObj = categoryStats.find((c) => c.name === cat);
-      if (selectedCatObj && selectedCatObj.type === "foodCategory") {
-        foodCat = cat;
-        cat = null;
-      }
-
-      const data = await getRecipes({
-        search: debouncedSearchQuery,
-        category: cat || undefined,
-        foodCategory: foodCat || undefined,
-        page,
-        limit: 12,
-      });
-
-      if (data && Array.isArray(data.recipes)) {
-        // Respect genuine empty DB results instead of overwriting with seed recipes
-        setRecipes(data.recipes);
-        setTotalPages(Math.max(1, data.pagination?.totalPages || 1));
-        if (data.categoryStats) setCategoryStats(data.categoryStats);
-        return;
-      }
-      throw new Error("Invalid recipe response");
-    } catch {
-      setFetchError(
-        t(
-          "Live catalog query failed — showing local recipes instead.",
-          "লাইভ ক্যাটালগ লোড ব্যর্থ হয়েছে — লোকাল রেসিপি দেখানো হচ্ছে।"
-        )
+    if (searchQuery.trim()) {
+      const term = normalizeIngredient(searchQuery);
+      list = list.filter(
+        (r) =>
+          normalizeIngredient(r.title_en).includes(term) ||
+          normalizeIngredient(r.title_bn).includes(term) ||
+          normalizeIngredient(r.cuisine).includes(term) ||
+          normalizeIngredient(r.category).includes(term) ||
+          r.tags.some((tag) => normalizeIngredient(tag).includes(term)) ||
+          r.ingredients.some(
+            (ing) =>
+              normalizeIngredient(ing.name_en).includes(term) ||
+              normalizeIngredient(ing.name_bn).includes(term)
+          )
       );
-      let filtered = [...SEED_FALLBACK];
-      if (debouncedSearchQuery) {
-        const term = normalizeIngredient(debouncedSearchQuery);
-        filtered = filtered.filter(
-          (r) =>
-            normalizeIngredient(r.title_en).includes(term) ||
-            normalizeIngredient(r.title_bn).includes(term) ||
-            normalizeIngredient(r.cuisine).includes(term) ||
-            normalizeIngredient(r.category).includes(term)
-        );
-      }
-
-      if (selectedCategory) {
-        const term = selectedCategory.toLowerCase();
-        filtered = filtered.filter(
-          (r) =>
-            r.category.toLowerCase() === term ||
-            (r.foodCategory || "").toLowerCase() === term
-        );
-      }
-
-      setRecipes(filtered.slice((page - 1) * 12, page * 12));
-      setTotalPages(Math.ceil(filtered.length / 12) || 1);
-    } finally {
-      setLoading(false);
     }
-  }, [debouncedSearchQuery, selectedCategory, page, categoryStats, t]);
 
-  useEffect(() => {
-    fetchFiltered();
-  }, [debouncedSearchQuery, selectedCategory, page]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (selectedCategory) {
+      const term = selectedCategory.toLowerCase();
+      list = list.filter(
+        (r) =>
+          r.category.toLowerCase() === term ||
+          (r.foodCategory || "").toLowerCase() === term
+      );
+    }
+
+    if (selectedCuisine && selectedCuisine !== "all") {
+      list = list.filter((r) => r.cuisine.toLowerCase() === selectedCuisine.toLowerCase());
+    }
+
+    if (selectedDietary) {
+      list = list.filter((r) =>
+        selectedDietary === "High Protein"
+          ? r.macros.protein >= 22 || r.tags.includes(selectedDietary)
+          : r.tags.includes(selectedDietary)
+      );
+    }
+
+    if (maxTime !== null) {
+      list = list.filter((r) => (r.prep_time || 0) + (r.cook_time || 0) <= maxTime);
+    }
+
+    if (sortBy === "quickest") {
+      list.sort(
+        (a, b) => (a.prep_time || 0) + (a.cook_time || 0) - ((b.prep_time || 0) + (b.cook_time || 0))
+      );
+    } else if (sortBy === "protein") {
+      list.sort((a, b) => b.macros.protein - a.macros.protein);
+    } else if (sortBy === "az") {
+      list.sort((a, b) => a.title_en.localeCompare(b.title_en));
+    } else {
+      list.sort((a, b) => a.id - b.id);
+    }
+
+    return list;
+  }, [searchQuery, selectedCategory, selectedCuisine, selectedDietary, maxTime, sortBy]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredRecipes.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+
+  const pageRecipes = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    const slice = filteredRecipes.slice(start, start + PAGE_SIZE);
+    if (
+      slice.length === 0 &&
+      !searchQuery &&
+      !selectedCategory &&
+      selectedCuisine === "all" &&
+      !selectedDietary &&
+      maxTime === null &&
+      initialRecipes.length > 0
+    ) {
+      return initialRecipes;
+    }
+    return slice;
+  }, [
+    filteredRecipes,
+    safePage,
+    searchQuery,
+    selectedCategory,
+    selectedCuisine,
+    selectedDietary,
+    maxTime,
+    initialRecipes,
+  ]);
+
+  const goToPage = (nextPage: number) => {
+    const clamped = Math.max(1, Math.min(totalPages, nextPage));
+    setPage(clamped);
+    const el = document.getElementById("catalog-grid-top");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   const clearFilters = () => {
     setSearchQuery("");
-    setDebouncedSearchQuery("");
     setSelectedCategory(null);
+    setSelectedCuisine("all");
+    setSelectedDietary(null);
+    setMaxTime(null);
+    setSortBy("featured");
     setPage(1);
     window.history.replaceState({}, "", "/recipes");
   };
 
+  const hasActiveFilter = Boolean(
+    searchQuery.trim() ||
+      selectedCategory ||
+      selectedCuisine !== "all" ||
+      selectedDietary ||
+      maxTime !== null
+  );
+
+  // Compute visible page number buttons
+  const pageNumbers = useMemo(() => {
+    const nums: (number | "dots")[] = [];
+    if (totalPages <= 7) {
+      for (let i = 1; i <= totalPages; i++) nums.push(i);
+    } else {
+      nums.push(1);
+      if (safePage > 3) nums.push("dots");
+      const start = Math.max(2, safePage - 1);
+      const end = Math.min(totalPages - 1, safePage + 1);
+      for (let i = start; i <= end; i++) nums.push(i);
+      if (safePage < totalPages - 2) nums.push("dots");
+      nums.push(totalPages);
+    }
+    return nums;
+  }, [safePage, totalPages]);
+
   return (
-    <div className={`min-h-screen bg-stone-50 text-stone-900 ${locale === "bn" ? "font-bangla" : ""}`}>
+    <div className="min-h-screen flex flex-col bg-[var(--color-surface)] text-[var(--color-ink)]">
       <Navbar
         searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        suggestions={suggestions}
+        setSearchQuery={(q) => {
+          setSearchQuery(q);
+          setPage(1);
+        }}
         showSuggestions={showSuggestions}
         setShowSuggestions={setShowSuggestions}
         handleSearchEnter={() => {
-          setDebouncedSearchQuery(searchQuery);
-          setPage(1);
-        }}
-        onSelectSuggestion={(s) => {
-          window.location.href = `/recipes/${s.slug}`;
+          const el = document.getElementById("catalog-grid-top");
+          if (el) el.scrollIntoView({ behavior: "smooth" });
         }}
         onOpenAIChef={() => setIsAIChefOpen(true)}
       />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-        {/* Header with Title & AI Chef Shortcut */}
-        <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 pb-5 border-b border-stone-200">
-          <div className="max-w-[65ch]">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-stone-100 text-stone-700 text-xs font-semibold mb-2 border border-stone-200">
-              <BookOpen size={13} />
-              <span>{t("Recipe Catalog", "রেসিপি ক্যাটালগ")}</span>
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-6">
+        {/* Editorial Header */}
+        <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[var(--color-border)]">
+          <div className="max-w-[64ch] space-y-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--color-terracotta-soft)] border border-[var(--color-border)] text-xs font-semibold text-[var(--color-terracotta-text)]">
+              <BookOpen size={14} weight="duotone" />
+              <span className="tabular-nums">
+                {locale === "bn"
+                  ? `${toBengaliNumber(facets.total)}টি যাচাইকৃত রেসিপি`
+                  : `${facets.total} verified recipes`}
+              </span>
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-stone-900 tracking-tight">
-              {t("Explore All Recipes", "সব রেসিপি অন্বেষণ করুন")}
+            <h1 className="font-display text-2xl sm:text-4xl font-semibold text-[var(--color-ink)]">
+              {t("All Recipes", "সব রেসিপি")}
             </h1>
-            <p className="text-sm text-stone-600 mt-1 leading-relaxed">
+            <p className="text-sm sm:text-base text-[var(--color-ink-soft)] leading-relaxed">
               {t(
-                "Filter by category, dietary goal, or prep time with complete nutrition macros and step timers.",
-                "কুইজিন, ডায়েট ও রান্নার সময় অনুযায়ী ব্রাউজ করুন পুষ্টিমান ও টাইমারসহ।"
+                "Filter by category, cuisine, dietary goal, or prep time. Every dish includes verified photography, exact measurements, and step timers.",
+                "বিভাগ, কুইজিন, ডায়েট বা সময় অনুযায়ী রেসিপি খুঁজুন — প্রতিটি পদেই সঠিক মাপ ও টাইমার রয়েছে।"
               )}
             </p>
           </div>
@@ -232,127 +265,265 @@ export default function AllRecipesClient({
           <button
             type="button"
             onClick={() => setIsAIChefOpen(true)}
-            className="min-h-[44px] px-4 py-2 rounded-md bg-orange-700 hover:bg-orange-800 text-white font-semibold text-xs sm:text-sm transition-colors flex items-center gap-2 self-start md:self-auto active:scale-[0.98]"
+            className="btn-b4 min-h-[44px] px-5 py-2.5 text-sm self-start md:self-auto shrink-0"
           >
-            <Sparkles size={14} />
+            <Sparkle size={16} weight="duotone" />
             <span>{t("AI Chef Studio", "এআই শেফ স্টুডিও")}</span>
           </button>
         </header>
 
-        {/* Error Banner with Retry */}
-        {fetchError && (
-          <div
-            role="alert"
-            className="mb-6 p-3.5 rounded-lg bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-amber-900"
-          >
-            <div className="flex items-center gap-2">
-              <AlertCircle size={16} className="text-amber-700 shrink-0" />
-              <span>{fetchError}</span>
-            </div>
-            <button
-              type="button"
-              onClick={fetchFiltered}
-              className="min-h-[36px] px-3 py-1.5 rounded-md bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
-            >
-              <RotateCcw size={12} />
-              <span>{t("Retry", "আবার চেষ্টা")}</span>
-            </button>
-          </div>
-        )}
-
-        {/* Category Filter Pills & Search */}
-        <section className="mb-8 space-y-4">
+        {/* Filter Shelf */}
+        <section className="space-y-4">
+          {/* Category tabs with exact catalog counts */}
           <CategoryFilters
             locale={locale}
             categoryStats={categoryStats}
+            totalCount={facets.total}
             selectedCategory={selectedCategory}
             setSelectedCategory={(cat) => {
               setSelectedCategory(cat);
               setPage(1);
             }}
-            showChipCounts={true}
-            clearFilters={clearFilters}
+            showChipCounts
+            clearFilters={hasActiveFilter ? clearFilters : undefined}
           />
 
-          {/* Active filter summary & clear button */}
-          {(selectedCategory || debouncedSearchQuery) && (
-            <div className="flex items-center justify-between bg-white px-3.5 py-2 rounded-md border border-stone-200 text-xs">
-              <div className="flex items-center gap-2 font-medium text-stone-700 flex-wrap">
-                <span>{t("Active filter:", "সক্রিয় ফিল্টার:")}</span>
-                {selectedCategory && (
-                  <span className="px-2 py-0.5 rounded bg-stone-100 text-stone-800 border border-stone-300 font-medium">
-                    {selectedCategory}
-                  </span>
-                )}
-                {debouncedSearchQuery && (
-                  <span className="px-2 py-0.5 rounded bg-stone-100 text-stone-800 border border-stone-200">
-                    &quot;{debouncedSearchQuery}&quot;
-                  </span>
+          {/* Compact Search, Cuisine, Dietary, Time & Sort Bar */}
+          <div className="p-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] space-y-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+              {/* Inline catalog search */}
+              <div className="lg:col-span-5 relative flex items-center bg-[var(--color-surface)] border border-[var(--color-border)] rounded-full px-3.5 py-1.5 focus-within:border-[var(--color-terracotta)]">
+                <MagnifyingGlass size={15} className="text-[var(--color-ink-muted)] mr-2 shrink-0" />
+                <label htmlFor="catalog-search-input" className="sr-only">
+                  {t("Search catalog", "ক্যাটালগে খুঁজুন")}
+                </label>
+                <input
+                  id="catalog-search-input"
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setPage(1);
+                  }}
+                  placeholder={t("Search dishes or ingredients...", "খাবার বা উপকরণ লিখুন...")}
+                  className="w-full min-h-[34px] bg-transparent outline-none text-xs sm:text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)]"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    aria-label={t("Clear search", "মুছুন")}
+                    onClick={() => {
+                      setSearchQuery("");
+                      setPage(1);
+                    }}
+                    className="p-1 text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+                  >
+                    <X size={13} weight="bold" />
+                  </button>
                 )}
               </div>
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="min-h-[36px] px-2.5 text-xs font-semibold text-stone-700 hover:text-stone-900 flex items-center gap-1 rounded hover:bg-stone-100 transition-colors"
-              >
-                <X size={13} />
-                <span>{t("Clear", "মুছুন")}</span>
-              </button>
+
+              {/* Cuisine select */}
+              <div className="lg:col-span-3">
+                <label htmlFor="catalog-cuisine-select" className="sr-only">
+                  {t("Cuisine", "কুইজিন")}
+                </label>
+                <select
+                  id="catalog-cuisine-select"
+                  value={selectedCuisine}
+                  onChange={(e) => {
+                    setSelectedCuisine(e.target.value);
+                    setPage(1);
+                  }}
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-xs sm:text-sm font-medium text-[var(--color-ink)]"
+                >
+                  <option value="all">
+                    {t(`All cuisines (${facets.cuisines.length})`, `সব কুইজিন (${toBengaliNumber(facets.cuisines.length)})`)}
+                  </option>
+                  {facets.cuisines.map((c) => (
+                    <option key={c.name} value={c.name}>
+                      {c.name} ({c.count})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Prep time select */}
+              <div className="lg:col-span-2">
+                <label htmlFor="catalog-time-select" className="sr-only">
+                  {t("Total time", "মোট সময়")}
+                </label>
+                <select
+                  id="catalog-time-select"
+                  value={maxTime === null ? "any" : String(maxTime)}
+                  onChange={(e) => {
+                    setMaxTime(e.target.value === "any" ? null : Number(e.target.value));
+                    setPage(1);
+                  }}
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-xs sm:text-sm font-medium text-[var(--color-ink)]"
+                >
+                  {facets.prepTimes.map((pt) => (
+                    <option key={pt.id} value={pt.id}>
+                      {locale === "bn" ? `${pt.label_bn} (${toBengaliNumber(pt.count)})` : `${pt.label_en} (${pt.count})`}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Sort select */}
+              <div className="lg:col-span-2">
+                <label htmlFor="catalog-sort-select" className="sr-only">
+                  {t("Sort recipes", "সাজানোর ক্রম")}
+                </label>
+                <select
+                  id="catalog-sort-select"
+                  value={sortBy}
+                  onChange={(e) => {
+                    setSortBy(e.target.value as typeof sortBy);
+                    setPage(1);
+                  }}
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-xs sm:text-sm font-medium text-[var(--color-ink)]"
+                >
+                  <option value="featured">{t("Sort: Featured", "বাছাইকৃত")}</option>
+                  <option value="quickest">{t("Sort: Quickest", "সবচেয়ে দ্রুত")}</option>
+                  <option value="protein">{t("Sort: High Protein", "সর্বোচ্চ প্রোটিন")}</option>
+                  <option value="az">{t("Sort: A–Z", "নাম (A–Z)")}</option>
+                </select>
+              </div>
             </div>
-          )}
+
+            {/* Dietary pills with exact real counts */}
+            <div className="flex items-center flex-wrap gap-1.5 pt-2 border-t border-[var(--color-border)]">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--color-ink-muted)] mr-1">
+                {t("Tags:", "ট্যাগ:")}
+              </span>
+              {facets.dietary.map((d) => {
+                const active = selectedDietary === d.name;
+                return (
+                  <button
+                    key={d.name}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setSelectedDietary(active ? null : d.name);
+                      setPage(1);
+                    }}
+                    className={`inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+                      active
+                        ? "bg-[var(--color-coriander-soft)] border-[var(--color-coriander)] text-[var(--color-coriander-text)] font-semibold"
+                        : "bg-[var(--color-surface)] border-[var(--color-border)] text-[var(--color-ink-soft)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-ink)]"
+                    }`}
+                  >
+                    <span>{d.name}</span>
+                    <span
+                      className={`font-mono text-[10px] font-semibold tabular-nums ${
+                        active ? "text-[var(--color-coriander-text)]" : "text-[var(--color-ink-muted)]"
+                      }`}
+                    >
+                      {locale === "bn" ? toBengaliNumber(d.count) : d.count}
+                    </span>
+                  </button>
+                );
+              })}
+
+              {hasActiveFilter && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="ml-auto inline-flex items-center gap-1 min-h-[34px] px-3 py-1 rounded-full text-xs font-semibold text-[var(--color-terracotta-text)] hover:bg-[var(--color-terracotta-soft)] transition-colors"
+                >
+                  <ArrowCounterClockwise size={13} weight="bold" />
+                  <span>{t("Reset all", "সব মুছুন")}</span>
+                </button>
+              )}
+            </div>
+          </div>
         </section>
 
-        {/* Recipes Grid */}
-        <section>
+        {/* Results Meta & Grid */}
+        <section id="catalog-grid-top" className="scroll-mt-24 space-y-5">
+          <div className="flex items-center justify-between text-xs font-mono text-[var(--color-ink-muted)] tabular-nums">
+            <span>
+              {locale === "bn"
+                ? `${toBengaliNumber(filteredRecipes.length)}টি রেসিপি পাওয়া গেছে`
+                : `${filteredRecipes.length} recipes matching`}
+            </span>
+            {totalPages > 1 && (
+              <span>
+                {locale === "bn"
+                  ? `পৃষ্ঠা ${toBengaliNumber(safePage)} / ${toBengaliNumber(totalPages)}`
+                  : `Page ${safePage} of ${totalPages}`}
+              </span>
+            )}
+          </div>
+
           <RecipesGrid
-            recipes={recipes}
-            loading={loading}
+            recipes={pageRecipes}
+            loading={false}
             locale={locale}
-            searchQuery={debouncedSearchQuery}
-            onResetFilters={
-              selectedCategory || debouncedSearchQuery ? clearFilters : undefined
-            }
+            searchQuery={searchQuery}
+            onResetFilters={hasActiveFilter ? clearFilters : undefined}
             onOpenAIChef={() => setIsAIChefOpen(true)}
           />
 
-          {/* Pagination Controls */}
+          {/* Numbered Pagination */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-center gap-2 mt-12">
+            <nav
+              aria-label={t("Recipe pagination", "রেসিপি পৃষ্ঠা")}
+              className="pt-8 flex flex-wrap items-center justify-center gap-1.5"
+            >
               <button
                 type="button"
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page === 1}
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md border border-stone-200 bg-white disabled:opacity-40 text-stone-700 hover:bg-stone-100 transition-colors"
-                aria-label={t("Previous Page", "আগের পৃষ্ঠা")}
+                onClick={() => goToPage(safePage - 1)}
+                disabled={safePage === 1}
+                aria-label={t("Previous page", "আগের পৃষ্ঠা")}
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] disabled:opacity-35 transition-colors"
               >
-                <ChevronLeft size={18} />
+                <CaretLeft size={16} weight="bold" />
               </button>
 
-              <span className="text-xs sm:text-sm font-semibold text-stone-700 px-4 tabular-nums">
-                {locale === "bn"
-                  ? `পৃষ্ঠা ${toBengaliNumber(page)} / ${toBengaliNumber(totalPages)}`
-                  : `Page ${page} of ${totalPages}`}
-              </span>
+              {pageNumbers.map((item, idx) =>
+                item === "dots" ? (
+                  <span
+                    key={`dots-${idx}`}
+                    className="min-w-[28px] text-center text-xs text-[var(--color-ink-muted)]"
+                  >
+                    …
+                  </span>
+                ) : (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => goToPage(item)}
+                    aria-current={item === safePage ? "page" : undefined}
+                    className={`min-w-[44px] min-h-[44px] px-2 rounded-full font-mono text-xs font-semibold tabular-nums border transition-colors ${
+                      item === safePage
+                        ? "bg-[var(--color-terracotta)] border-[var(--color-terracotta)] text-white"
+                        : "bg-[var(--color-card)] border-[var(--color-border)] text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)]"
+                    }`}
+                  >
+                    {locale === "bn" ? toBengaliNumber(item) : item}
+                  </button>
+                )
+              )}
 
               <button
                 type="button"
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={page === totalPages}
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-md border border-stone-200 bg-white disabled:opacity-40 text-stone-700 hover:bg-stone-100 transition-colors"
-                aria-label={t("Next Page", "পরের পৃষ্ঠা")}
+                onClick={() => goToPage(safePage + 1)}
+                disabled={safePage === totalPages}
+                aria-label={t("Next page", "পরের পৃষ্ঠা")}
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] disabled:opacity-35 transition-colors"
               >
-                <ChevronRight size={18} />
+                <CaretRight size={16} weight="bold" />
               </button>
-            </div>
+            </nav>
           )}
         </section>
       </main>
 
-      {/* AI Chef Modal */}
-      <AIChefModal
-        isOpen={isAIChefOpen}
-        onClose={() => setIsAIChefOpen(false)}
-      />
+      <Footer />
+
+      <AIChefModal isOpen={isAIChefOpen} onClose={() => setIsAIChefOpen(false)} />
     </div>
   );
 }

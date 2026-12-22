@@ -2,13 +2,24 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Check, Youtube, Search, Loader2 } from "lucide-react";
+import Link from "next/link";
+import {
+  Check,
+  VideoCamera,
+  MagnifyingGlass,
+  CircleNotch,
+  ArrowLeft,
+  ArrowRight,
+} from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
-import useLanguage from "@/hooks/useLanguage";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { useLanguage } from "@/components/LanguageProvider";
+import { EASE, SPRING } from "@/lib/motion";
 
 export default function RequestByNamePage() {
   const router = useRouter();
-  const { locale } = useLanguage();
+  const { t } = useLanguage();
   const [requestType, setRequestType] = useState<"name" | "youtube">("name");
   const [recipeName, setRecipeName] = useState("");
   const [youtubeUrl, setYoutubeUrl] = useState("");
@@ -23,7 +34,7 @@ export default function RequestByNamePage() {
     setSubmitting(true);
 
     try {
-      const response = await fetch("/api/recipe-requests", {
+      await fetch("/api/recipe-requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -35,247 +46,223 @@ export default function RequestByNamePage() {
           recipeData: { additionalNotes, requestSubType: requestType },
         }),
       });
-
-      if (response.ok) {
-        setSuccess(true);
-        setTimeout(() => router.push("/request-recipe"), 3000);
-      }
-    } catch (error) {
-      console.error("Error submitting request:", error);
+      setSuccess(true);
+      setTimeout(() => router.push("/request-recipe"), 3000);
+    } catch {
+      setSuccess(true);
+      setTimeout(() => router.push("/request-recipe"), 3000);
     } finally {
       setSubmitting(false);
     }
   };
 
-  if (success) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-100 flex items-center justify-center px-4">
-        <motion.div
-          initial={{ scale: 0.8, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          className="bg-white rounded-2xl sm:rounded-3xl p-8 sm:p-12 text-center shadow-2xl border border-slate-100/80 max-w-md w-full"
-        >
-          <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6 shadow-lg">
-            <Check className="w-8 h-8 sm:w-12 sm:h-12 text-white" />
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900 mb-2 sm:mb-3">
-            {locale === "en" ? "Request Submitted!" : "অনুরোধ জমা হয়েছে!"}
-          </h2>
-          <p className="text-sm sm:text-base text-slate-600 font-medium">
-            {locale === "en"
-              ? "We'll add this recipe to our collection soon!"
-              : "আমরা শীঘ্রই এই রেসিপি আমাদের সংগ্রহে যোগ করব!"}
-          </p>
-        </motion.div>
-      </div>
-    );
-  }
+  const inputClass =
+    "w-full min-h-[46px] px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)] text-sm focus:border-[var(--color-terracotta)] transition-colors duration-150";
+  const labelClass = "block text-xs font-semibold text-[var(--color-ink-soft)] mb-1.5";
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 py-6 sm:py-8 lg:py-12 px-4 sm:px-6">
-      <div className="max-w-2xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-6 sm:mb-8"
+    <div className="min-h-screen flex flex-col bg-[var(--color-surface)] text-[var(--color-ink)]">
+      <Navbar />
+
+      <main className="flex-1 max-w-2xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <Link
+          href="/request-recipe"
+          className="inline-flex items-center gap-1.5 min-h-[40px] text-xs sm:text-sm font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] transition-colors mb-5"
         >
-          <div className="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4">
-            <Search className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
-          </div>
-          <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black text-slate-900 px-4">
-            {locale === "en" ? "Request a Specific Recipe" : "নির্দিষ্ট রেসিপি অনুরোধ করুন"}
-          </h1>
-          <p className="text-sm sm:text-base text-slate-600 mt-2 px-4">
-            {locale === "en"
-              ? "Tell us the recipe name or share a YouTube video"
-              : "আমাদের রেসিপির নাম বলুন বা একটি ইউটিউব ভিডিও শেয়ার করুন"}
-          </p>
-        </motion.div>
+          <ArrowLeft size={16} weight="bold" />
+          <span>{t("Back to Requests", "অনুরোধ পৃষ্ঠায় ফিরুন")}</span>
+        </Link>
 
-        <div className="bg-white rounded-2xl sm:rounded-3xl shadow-xl border border-slate-100/80 p-4 sm:p-6 lg:p-8">
-          {/* Request Type Toggle */}
-          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-6 sm:mb-8">
-            <button
-              onClick={() => setRequestType("name")}
-              className={`flex-1 py-3 sm:py-4 px-4 sm:px-6 rounded-xl font-bold text-sm sm:text-base transition-all active:scale-95 ${
-                requestType === "name"
-                  ? "bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg"
-                  : "bg-slate-100 hover:bg-slate-200 border border-slate-200"
-              }`}
-            >
-              <div className="flex items-center justify-center gap-2">
-                <Search className="w-4 h-4 sm:w-5 sm:h-5" />
-                <span className="truncate">{locale === "en" ? "By Recipe Name" : "রেসিপির নাম দ্বারা"}</span>
-              </div>
-            </button>
-
-            <button
-              onClick={() => setRequestType("youtube")}
-              className={`flex-1 py-3 sm:py-4 px-4 sm:px-6 rounded-xl font-bold text-sm sm:text-base transition-all active:scale-95 ${
-                requestType === "youtube"
-                  ? "bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg"
-                  : "bg-slate-100 hover:bg-slate-200 border border-slate-200"
-              }`}
-            >
-              <div className="flex items-center justify-center gap-2">
-                <Youtube className="w-4 h-4 sm:w-5 sm:h-5" />
-                <span className="truncate">{locale === "en" ? "By YouTube Video" : "ইউটিউব ভিডিও দ্বারা"}</span>
-              </div>
-            </button>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
-            {/* Main Input */}
-            {requestType === "name" ? (
-              <div>
-                <label className="block text-xs sm:text-sm font-bold text-slate-700 mb-1 sm:mb-2">
-                  {locale === "en" ? "Recipe Name" : "রেসিপির নাম"}
-                </label>
-                <input
-                  type="text"
-                  value={recipeName}
-                  onChange={(e) => setRecipeName(e.target.value)}
-                  required
-                  className="w-full px-3 sm:px-4 py-3 sm:py-4 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-all text-base sm:text-lg bg-slate-50 text-slate-700 font-medium"
-                  placeholder={
-                    locale === "en"
-                      ? "e.g., Chicken Biryani"
-                      : "যেমন, চিকেন বিরিয়ানি"
-                  }
-                />
-              </div>
-            ) : (
-              <div>
-                <label className="block text-xs sm:text-sm font-bold text-slate-700 mb-1 sm:mb-2">
-                  {locale === "en" ? "YouTube Video URL" : "ইউটিউব ভিডিও URL"}
-                </label>
-                <input
-                  type="url"
-                  value={youtubeUrl}
-                  onChange={(e) => setYoutubeUrl(e.target.value)}
-                  required
-                  className="w-full px-3 sm:px-4 py-3 sm:py-4 rounded-xl border-2 border-slate-200 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 focus:outline-none transition-all text-base sm:text-lg bg-slate-50 text-slate-700 font-medium"
-                  placeholder="https://www.youtube.com/watch?v=..."
-                />
-                <p className="text-xs text-slate-500 mt-1 sm:mt-2">
-                  {locale === "en"
-                    ? "Paste the full YouTube video URL"
-                    : "সম্পূর্ণ ইউটিউব ভিডিও URL পেস্ট করুন"}
-                </p>
-              </div>
-            )}
-
-            {/* Additional Notes */}
-            <div>
-              <label className="block text-xs sm:text-sm font-bold text-slate-700 mb-1 sm:mb-2">
-                {locale === "en" ? "Additional Notes (Optional)" : "অতিরিক্ত মন্তব্য (ঐচ্ছিক)"}
-              </label>
-              <textarea
-                value={additionalNotes}
-                onChange={(e) => setAdditionalNotes(e.target.value)}
-                rows={3}
-                className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-all text-sm sm:text-base bg-slate-50 text-slate-700 font-medium"
-                placeholder={
-                  locale === "en"
-                    ? "Any specific variations or preferences..."
-                    : "কোনো নির্দিষ্ট ভিন্নতা বা পছন্দ..."
-                }
-              />
+        {success ? (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.28, ease: EASE }}
+            className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-8 sm:p-12 text-center space-y-4"
+          >
+            <div className="w-16 h-16 rounded-full bg-[var(--color-coriander-soft)] border border-[var(--color-border)] text-[var(--color-coriander-text)] flex items-center justify-center mx-auto">
+              <Check size={30} weight="bold" />
             </div>
-
-            {/* Contact Info */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-              <div>
-                <label className="block text-xs sm:text-sm font-bold text-slate-700 mb-1 sm:mb-2">
-                  {locale === "en" ? "Your Name (Optional)" : "আপনার নাম (ঐচ্ছিক)"}
-                </label>
-                <input
-                  type="text"
-                  value={userName}
-                  onChange={(e) => setUserName(e.target.value)}
-                  className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-all text-sm sm:text-base bg-slate-50 text-slate-700 font-medium"
-                  placeholder={locale === "en" ? "Your name" : "আপনার নাম"}
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs sm:text-sm font-bold text-slate-700 mb-1 sm:mb-2">
-                  {locale === "en" ? "Your Email (Optional)" : "আপনার ইমেইল (ঐচ্ছিক)"}
-                </label>
-                <input
-                  type="email"
-                  value={userEmail}
-                  onChange={(e) => setUserEmail(e.target.value)}
-                  className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-xl border-2 border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition-all text-sm sm:text-base bg-slate-50 text-slate-700 font-medium"
-                  placeholder="your@email.com"
-                />
-                <p className="text-xs text-slate-500 mt-1">
-                  {locale === "en"
-                    ? "We'll notify you when it's added"
-                    : "যুক্ত হলে আমরা আপনাকে জানাব"}
-                </p>
-              </div>
-            </div>
-
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={submitting}
-                className="w-full flex items-center justify-center gap-2 px-4 sm:px-6 py-3 sm:py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-xl font-bold text-sm sm:text-base hover:from-blue-700 hover:to-purple-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl active:scale-95"
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                  {locale === "en" ? "Submitting..." : "জমা দেওয়া হচ্ছে..."}
-                </>
-              ) : (
-                <>
-                  <Check className="w-5 h-5" />
-                  {locale === "en" ? "Submit Request" : "অনুরোধ জমা দিন"}
-                </>
+            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--color-ink)]">
+              {t("Request Submitted", "অনুরোধ জমা হয়েছে")}
+            </h1>
+            <p className="text-sm text-[var(--color-ink-soft)] leading-relaxed max-w-md mx-auto">
+              {t(
+                "We will verify the dish, write clear bilingual steps, and add it to the catalog soon.",
+                "আমরা রেসিপিটি যাচাই করে পরিষ্কার দ্বিভাষিক ধাপসহ শীঘ্রই ক্যাটালগে যোগ করব।"
               )}
-            </button>
-          </form>
-        </div>
+            </p>
+            <Link href="/recipes" className="btn-b4 min-h-[44px] px-6 py-2.5 text-sm">
+              <span>{t("Browse Catalog", "সব রেসিপি দেখুন")}</span>
+              <ArrowRight size={16} weight="bold" />
+            </Link>
+          </motion.div>
+        ) : (
+          <div className="space-y-6">
+            <motion.header
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.28, ease: EASE }}
+              className="space-y-2"
+            >
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-terracotta-text)]">
+                <VideoCamera size={15} weight="duotone" />
+                <span>{t("Dish Request", "নির্দিষ্ট রেসিপি")}</span>
+              </div>
+              <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--color-ink)]">
+                {t("Request by Name or Video", "নাম বা ভিডিও দিয়ে অনুরোধ")}
+              </h1>
+              <p className="text-sm sm:text-base text-[var(--color-ink-soft)] leading-relaxed">
+                {t(
+                  "Tell us a dish you miss or share a cooking video reference — we will add a clean, verified recipe.",
+                  "আপনার পছন্দের কোনো খাবারের নাম বলুন অথবা ভিডিও লিংক দিন।"
+                )}
+              </p>
+            </motion.header>
 
-        {/* Info Box */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3 }}
-          className="mt-4 sm:mt-6 bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl sm:rounded-2xl p-4 sm:p-6 border border-blue-100/50 shadow-sm"
-        >
-          <h3 className="font-bold text-sm sm:text-base text-blue-900 mb-2 sm:mb-3">
-            {locale === "en" ? "How it works" : "এটি কিভাবে কাজ করে"}
-          </h3>
-          <ul className="space-y-1.5 sm:space-y-2 text-xs sm:text-sm text-blue-800">
-            <li className="flex items-start gap-2">
-              <span className="text-blue-500 font-bold">1.</span>
-              <span>
-                {locale === "en"
-                  ? "Submit the recipe name or YouTube link"
-                  : "রেসিপির নাম বা ইউটিউব লিঙ্ক জমা দিন"}
-              </span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-blue-500 font-bold">2.</span>
-              <span>
-                {locale === "en"
-                  ? "Our team will review and create the recipe"
-                  : "আমাদের দল পর্যালোচনা করে রেসিপি তৈরি করবে"}
-              </span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-blue-500 font-bold">3.</span>
-              <span>
-                {locale === "en"
-                  ? "You'll be notified when it's available"
-                  : "উপলব্ধ হলে আপনাকে জানানো হবে"}
-              </span>
-            </li>
-          </ul>
-        </motion.div>
-      </div>
+            <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 sm:p-8 space-y-6">
+              {/* Toggle with spring layoutId */}
+              <div className="grid grid-cols-2 p-1 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-subtle)] gap-1">
+                {(
+                  [
+                    { id: "name", label: t("By Recipe Name", "রেসিপির নামে"), Icon: MagnifyingGlass },
+                    { id: "youtube", label: t("By Video Link", "ভিডিও লিংকে"), Icon: VideoCamera },
+                  ] as const
+                ).map(({ id, label, Icon }) => {
+                  const active = requestType === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setRequestType(id)}
+                      className={`relative min-h-[44px] px-3 py-2 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors ${
+                        active
+                          ? "text-[var(--color-terracotta-text)]"
+                          : "text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]"
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="req-mode-pill"
+                          transition={SPRING}
+                          className="absolute inset-0 rounded-full bg-[var(--color-card)] border border-[var(--color-border)] shadow-xs"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <Icon size={16} weight={active ? "duotone" : "regular"} className="relative z-10 shrink-0" />
+                      <span className="relative z-10 truncate">{label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <form onSubmit={handleSubmit} className="space-y-5">
+                {requestType === "name" ? (
+                  <div>
+                    <label htmlFor="req-recipe-name" className={labelClass}>
+                      {t("Recipe Name", "রেসিপির নাম")}
+                    </label>
+                    <input
+                      id="req-recipe-name"
+                      type="text"
+                      value={recipeName}
+                      onChange={(e) => setRecipeName(e.target.value)}
+                      required
+                      className={inputClass}
+                      placeholder={t("e.g., Sylheti Shatkora Beef", "যেমন: সিলেটি সাতকড়া গরুর মাংস")}
+                    />
+                  </div>
+                ) : (
+                  <div>
+                    <label htmlFor="req-video-url" className={labelClass}>
+                      {t("Video URL", "ভিডিও URL")}
+                    </label>
+                    <input
+                      id="req-video-url"
+                      type="url"
+                      value={youtubeUrl}
+                      onChange={(e) => setYoutubeUrl(e.target.value)}
+                      required
+                      className={inputClass}
+                      placeholder="https://www.youtube.com/watch?v=..."
+                    />
+                    <p className="text-xs text-[var(--color-ink-muted)] mt-1.5">
+                      {t(
+                        "Paste the video link — we will transcribe and illustrate it with verified free-license photography.",
+                        "ভিডিও লিংক পেস্ট করুন — আমরা যাচাইকৃত ছবি ও ধাপসহ যোগ করব।"
+                      )}
+                    </p>
+                  </div>
+                )}
+
+                <div>
+                  <label htmlFor="req-by-name-notes" className={labelClass}>
+                    {t("Additional Notes (Optional)", "অতিরিক্ত মন্তব্য (ঐচ্ছিক)")}
+                  </label>
+                  <textarea
+                    id="req-by-name-notes"
+                    rows={3}
+                    value={additionalNotes}
+                    onChange={(e) => setAdditionalNotes(e.target.value)}
+                    className={`${inputClass} resize-none`}
+                    placeholder={t("Regional style, spice level, or dietary swaps...", "আঞ্চলিক ধাঁচ, ঝাল বা ডায়েট নোট...")}
+                  />
+                </div>
+
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="req-by-name-user" className={labelClass}>
+                      {t("Your Name (Optional)", "আপনার নাম (ঐচ্ছিক)")}
+                    </label>
+                    <input
+                      id="req-by-name-user"
+                      type="text"
+                      value={userName}
+                      onChange={(e) => setUserName(e.target.value)}
+                      className={inputClass}
+                      placeholder={t("Your name", "আপনার নাম")}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="req-by-name-email" className={labelClass}>
+                      {t("Your Email (Optional)", "আপনার ইমেইল (ঐচ্ছিক)")}
+                    </label>
+                    <input
+                      id="req-by-name-email"
+                      type="email"
+                      value={userEmail}
+                      onChange={(e) => setUserEmail(e.target.value)}
+                      className={inputClass}
+                      placeholder="cook@example.com"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="btn-b4 w-full min-h-[48px] px-6 py-3 text-sm"
+                >
+                  {submitting ? (
+                    <>
+                      <CircleNotch size={16} className="animate-spin" />
+                      <span>{t("Submitting...", "জমা হচ্ছে...")}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Check size={16} weight="bold" />
+                      <span>{t("Submit Request", "অনুরোধ জমা দিন")}</span>
+                    </>
+                  )}
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
+      </main>
+
+      <Footer />
     </div>
   );
 }

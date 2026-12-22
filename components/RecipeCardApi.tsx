@@ -1,11 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
-import Image from "next/image";
-import { motion } from "framer-motion";
-import { Clock, Users, ChefHat, Flag, Flame, ArrowRight } from "lucide-react";
+import React from "react";
 import Link from "next/link";
-import ReportModal from "./ReportModal";
+import { Clock, ArrowRight, Users } from "@phosphor-icons/react";
+import RecipeImage from "./RecipeImage";
 import { toBengaliNumber } from "./LanguageProvider";
 
 type Locale = "en" | "bn";
@@ -18,7 +16,7 @@ type ApiRecipe = {
   image: string;
   cuisine: string;
   category: string;
-  foodCategory?: string;
+  foodCategory?: string | null;
   difficulty: string;
   prep_time: number;
   cook_time: number;
@@ -30,25 +28,6 @@ type ApiRecipe = {
     carbs: number;
     fats: number;
   };
-  spiceLevel?: {
-    en: string;
-    bn: string;
-  };
-  ingredients?: Array<{
-    id: number;
-    ingredient_id: number;
-    quantity: string;
-    unit_en: string;
-    unit_bn: string;
-    notes_en: string | null;
-    notes_bn: string | null;
-    ingredient: {
-      id: number;
-      name_en: string;
-      name_bn: string;
-      img: string;
-    };
-  }>;
 };
 
 export default function RecipeCardApi({
@@ -60,129 +39,74 @@ export default function RecipeCardApi({
   locale?: Locale;
   priority?: boolean;
 }) {
-  const [showReport, setShowReport] = useState(false);
   const title = locale === "bn" ? recipe.title_bn || recipe.title_en : recipe.title_en;
   const totalTime = (recipe.prep_time || 15) + (recipe.cook_time || 20);
 
-  const difficultyColor =
-    recipe.difficulty === "Easy"
-      ? "text-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800"
-      : recipe.difficulty === "Medium"
-      ? "text-amber-700 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800"
-      : "text-rose-700 bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800";
-
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -2 }}
-      transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-      className={`bg-white rounded-lg overflow-hidden shadow-xs hover:shadow-md border border-stone-200 transition-shadow group flex flex-col h-full ${
-        locale === "bn" ? "font-bangla" : ""
-      }`}
-    >
-      {/* 16:10 Image Container */}
-      <div className="relative aspect-[16/10] overflow-hidden bg-stone-100">
-        <Link href={`/recipes/${recipe.slug}`} className="block w-full h-full relative">
-          <Image
-            src={recipe.image || "/recipe-placeholder.svg"}
-            alt={title}
-            fill
-            sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover transition-transform duration-500 ease-out group-hover:scale-103"
-            priority={priority}
-          />
-        </Link>
-        <div className="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-stone-950/20 to-transparent pointer-events-none" />
+    <article className="wtc-card group bg-[var(--color-card)] rounded-2xl overflow-hidden border border-[var(--color-border)] hover:border-[var(--color-border-strong)] flex flex-col h-full">
+      {/* Clean 4:3 Dish Image — max 1 subtle top-left cuisine badge */}
+      <Link
+        href={`/recipes/${recipe.slug}`}
+        className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--color-surface-subtle)] block"
+      >
+        <RecipeImage
+          src={recipe.image}
+          alt={title}
+          priority={priority}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          className="wtc-card-img"
+        />
+        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-mono font-medium bg-[#14110F]/75 backdrop-blur-sm text-[#F5EFE8]">
+          {recipe.cuisine || "Deshi"}
+        </span>
+      </Link>
 
-        {/* Top-Left: Cuisine Pill */}
-        <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 pointer-events-none">
-          <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-medium uppercase tracking-wider bg-stone-900/85 backdrop-blur-md text-stone-100 border border-stone-700/60">
-            {recipe.cuisine || "Deshi"}
-          </span>
-          <span
-            className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider border backdrop-blur-md ${difficultyColor}`}
-          >
-            {recipe.difficulty}
-          </span>
-        </div>
-
-        {/* Top-Right: Time Tag */}
-        <div className="absolute top-2.5 right-2.5 pointer-events-none">
-          <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-stone-900/85 backdrop-blur-md text-stone-100 border border-stone-700/60 flex items-center gap-1 tabular-nums">
-            <Clock size={11} className="text-amber-400" />
-            <span>
-              {locale === "bn" ? toBengaliNumber(totalTime) + " মি." : `${totalTime}m`}
-            </span>
-          </span>
-        </div>
-
-        {/* Bottom Category & Calories */}
-        <div className="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between text-white pointer-events-none">
-          <span className="text-[11px] font-mono font-medium drop-shadow-xs px-2 py-0.5 rounded bg-stone-950/60 backdrop-blur-xs">
-            {recipe.category}
-          </span>
-          {recipe.macros?.calories && (
-            <span className="text-[11px] font-mono font-semibold text-amber-300 drop-shadow-xs flex items-center gap-1 bg-stone-950/60 backdrop-blur-xs px-2 py-0.5 rounded tabular-nums">
-              <Flame size={11} className="text-orange-400" />
+      {/* Decluttered Body */}
+      <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-xs font-mono text-[var(--color-ink-muted)] tabular-nums">
+            <span className="inline-flex items-center gap-1">
+              <Clock size={13} weight="duotone" aria-hidden="true" />
               <span>
-                {locale === "bn"
-                  ? toBengaliNumber(recipe.macros.calories) + " kcal"
-                  : `${recipe.macros.calories} kcal`}
+                {locale === "bn" ? `${toBengaliNumber(totalTime)} মি.` : `${totalTime}m`}
               </span>
             </span>
-          )}
-        </div>
-      </div>
+            <span>
+              {recipe.macros?.calories
+                ? locale === "bn"
+                  ? `${toBengaliNumber(recipe.macros.calories)} kcal`
+                  : `${recipe.macros.calories} kcal`
+                : recipe.difficulty}
+            </span>
+          </div>
 
-      {/* Card Content Area */}
-      <div className="p-3.5 flex-1 flex flex-col justify-between gap-3">
-        <div>
-          <Link href={`/recipes/${recipe.slug}`} className="block group-hover:text-orange-700 transition-colors">
-            <h3 className="text-sm sm:text-base font-semibold text-stone-900 line-clamp-1 tracking-tight">
+          <Link href={`/recipes/${recipe.slug}`} className="block">
+            <h3 className="font-display text-[17px] font-semibold leading-snug text-[var(--color-ink)] line-clamp-2 group-hover:text-[var(--color-terracotta-text)] transition-colors duration-150">
               {title}
             </h3>
           </Link>
-
-          {/* Micro-Metadata */}
-          <div className="flex items-center justify-between text-xs text-stone-600 mt-1.5 tabular-nums">
-            <span>
-              {recipe.prep_time || 15}m prep · {recipe.cook_time || 20}m cook
-            </span>
-            {recipe.macros?.protein && (
-              <span className="font-medium text-stone-800">
-                {recipe.macros.protein}g protein
-              </span>
-            )}
-          </div>
         </div>
 
-        {/* Footer info and button */}
-        <div className="pt-2 border-t border-stone-100 flex items-center justify-between">
-          <div className="flex items-center gap-1 text-xs text-stone-600">
-            <Users size={12} />
-            <span className="tabular-nums">
-              {locale === "bn" ? toBengaliNumber(recipe.servings) : recipe.servings}{" "}
-              {locale === "bn" ? "জন" : "servings"}
+        {/* Single-Row Footer */}
+        <div className="pt-3 border-t border-[var(--color-border)] flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1 text-xs text-[var(--color-ink-muted)] tabular-nums">
+            <Users size={13} weight="regular" aria-hidden="true" />
+            <span>
+              {locale === "bn"
+                ? `${toBengaliNumber(recipe.servings)} জন`
+                : `${recipe.servings} srv`}
             </span>
-          </div>
+          </span>
 
           <Link
             href={`/recipes/${recipe.slug}`}
-            className="text-xs font-semibold text-orange-700 hover:text-orange-800 flex items-center gap-0.5"
+            className="inline-flex items-center gap-1 min-h-[34px] px-3 py-1 rounded-full bg-[var(--color-terracotta-soft)] text-[var(--color-terracotta-text)] hover:bg-[var(--color-terracotta)] hover:text-white text-xs font-semibold transition-colors duration-150"
           >
-            <span>{locale === "bn" ? "দেখুন" : "Cook"}</span>
-            <ArrowRight size={11} />
+            <span>{locale === "bn" ? "রান্না" : "Cook"}</span>
+            <ArrowRight size={12} weight="bold" />
           </Link>
         </div>
       </div>
-
-      {showReport && (
-        <ReportModal
-          recipeId={recipe.id}
-          onClose={() => setShowReport(false)}
-        />
-      )}
-    </motion.article>
+    </article>
   );
 }

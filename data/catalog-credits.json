@@ -1,0 +1,348 @@
+{
+  "generatedAt": "2026-12-22T12:06:39.880Z",
+  "hero": {
+    "url": "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1400&q=85",
+    "source": "https://unsplash.com/",
+    "license": "Unsplash License",
+    "alt": "Overhead table spread of grilled spiced meats, flatbread, and dipping bowls"
+  },
+  "total": 234,
+  "bdCredits": [
+    {
+      "slug": "shorshe-ilish",
+      "title": "Classic Shorshe Ilish (Hilsa in Mustard Sauce)",
+      "url": "https://www.themealdb.com/images/media/meals/r7mcjm1780261264.jpg",
+      "source": "TheMealDB",
+      "license": "TheMealDB Free V1 API"
+    },
+    {
+      "slug": "old-dhaka-kacchi-biryani",
+      "title": "Old Dhaka Kacchi Biryani",
+      "url": "https://images.pexels.com/photos/7394819/pexels-photo-7394819.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      "source": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "slug": "bhuna-khichuri",
+      "title": "Traditional Bengali Bhuna Khichuri",
+      "url": "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=1000&q=80",
+      "source": "Unsplash",
+      "license": "Unsplash License"
+    },
+    {
+      "slug": "chittagong-kala-bhuna",
+      "title": "Chittagong Beef Kala Bhuna",
+      "url": "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1000&q=80",
+      "source": "Unsplash",
+      "license": "Unsplash License"
+    },
+    {
+      "slug": "dhakaiya-morog-polao",
+      "title": "Dhakaiya Shahi Morog Polao",
+      "url": "https://images.pexels.com/photos/28674660/pexels-photo-28674660.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      "source": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "slug": "dim-bhuna",
+      "title": "Bangladeshi Dim Bhuna (Spiced Egg Curry)",
+      "url": "https://images.pexels.com/photos/40247278/pexels-photo-40247278.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      "source": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "slug": "aloo-bhorta",
+      "title": "Classic Aloo Bhorta (Mustard Oil Mashed Potato)",
+      "url": "https://images.pexels.com/photos/30635680/pexels-photo-30635680.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      "source": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "slug": "begun-bhorta",
+      "title": "Smoky Begun Bhorta (Charred Eggplant Mash)",
+      "url": "https://www.themealdb.com/images/media/meals/se5vhk1764114880.jpg",
+      "source": "TheMealDB",
+      "license": "TheMealDB Free V1 API"
+    },
+    {
+      "slug": "chingri-malai-curry",
+      "title": "Chingri Malai Curry (Prawns in Coconut Milk)",
+      "url": "https://images.pexels.com/photos/15059057/pexels-photo-15059057.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      "source": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "slug": "bengali-rui-macher-jhol",
+      "title": "Homestyle Rui Macher Jhol (Potato Fish Curry)",
+      "url": "https://images.pexels.com/photos/35267289/pexels-photo-35267289.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      "source": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "slug": "old-dhaka-beef-tehari",
+      "title": "Old Dhaka Mustard-Oil Beef Tehari",
+      "url": "https://images.pexels.com/photos/4224304/pexels-photo-4224304.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      "source": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "slug": "old-dhaka-shahi-halim",
+      "title": "Old Dhaka Shahi Halim",
+      "url": "https://images.pexels.com/photos/33709317/pexels-photo-33709317.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      "source": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "slug": "khasta-singara",
+      "title": "Crispy Khasta Singara (Bengali Potato Samosa)",
+      "url": "https://images.pexels.com/photos/36170557/pexels-photo-36170557.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      "source": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "slug": "dal-puri",
+      "title": "Crispy Bengali Dal Puri",
+      "url": "https://images.pexels.com/photos/36470473/pexels-photo-36470473.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      "source": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "slug": "dhakaiya-fuchka",
+      "title": "Dhakaiya Fuchka (Crispy Stuffed Street Shells)",
+      "url": "https://images.unsplash.com/photo-1732519970445-8f2d6998961f?auto=format&fit=crop&w=1000&q=80",
+      "source": "Unsplash",
+      "license": "Unsplash License"
+    },
+    {
+      "slug": "dhakaiya-chotpoti",
+      "title": "Tangy Street-Style Chotpoti",
+      "url": "https://images.pexels.com/photos/10898272/pexels-photo-10898272.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      "source": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "slug": "lau-chingri",
+      "title": "Lau Chingri (Bottle Gourd with Shrimp)",
+      "url": "https://www.themealdb.com/images/media/meals/e2kcut1782591669.jpg",
+      "source": "TheMealDB",
+      "license": "TheMealDB Free V1 API"
+    },
+    {
+      "slug": "pabda-macher-jhol",
+      "title": "Pabda Macher Tel Jhol (Delicate Fish Curry)",
+      "url": "https://www.themealdb.com/images/media/meals/diuub11782687570.jpg",
+      "source": "TheMealDB",
+      "license": "TheMealDB Free V1 API"
+    },
+    {
+      "slug": "traditional-bengali-shukto",
+      "title": "Traditional Bengali Shukto",
+      "url": "https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=1000&q=80",
+      "source": "Unsplash",
+      "license": "Unsplash License"
+    },
+    {
+      "slug": "korola-aloo-bhaji",
+      "title": "Crispy Korola Aloo Bhaji",
+      "url": "https://images.pexels.com/photos/19653600/pexels-photo-19653600.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      "source": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "slug": "bogurar-mishti-doi",
+      "title": "Bogurar Shahi Mishti Doi (Caramelized Sweet Yogurt)",
+      "url": "https://images.pexels.com/photos/38272549/pexels-photo-38272549.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      "source": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "slug": "chaler-payesh",
+      "title": "Chaler Payesh (Bengali Aromatic Rice Pudding)",
+      "url": "https://images.pexels.com/photos/37825038/pexels-photo-37825038.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      "source": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "slug": "patishapta-pitha",
+      "title": "Patishapta Pitha (Sweet Stuffed Rice Crepes)",
+      "url": "https://www.themealdb.com/images/media/meals/0206h11699013358.jpg",
+      "source": "TheMealDB",
+      "license": "TheMealDB Free V1 API"
+    },
+    {
+      "slug": "shahi-mutton-rezala",
+      "title": "Shahi Mutton Rezala (White Yogurt Curry)",
+      "url": "https://images.pexels.com/photos/29685045/pexels-photo-29685045.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      "source": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "slug": "biye-barir-chicken-roast",
+      "title": "Biye Barir Chicken Roast",
+      "url": "https://www.themealdb.com/images/media/meals/9ya6o71780262651.jpg",
+      "source": "TheMealDB",
+      "license": "TheMealDB Free V1 API"
+    },
+    {
+      "slug": "dal-tadka",
+      "title": "Smoky Garlic Dal Tadka",
+      "url": "https://images.pexels.com/photos/33379362/pexels-photo-33379362.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      "source": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "slug": "palak-paneer",
+      "title": "Creamy Restaurant Palak Paneer",
+      "url": "https://images.pexels.com/photos/31249589/pexels-photo-31249589.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      "source": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "slug": "butter-chicken-murgh-makhani",
+      "title": "Classic Butter Chicken (Murgh Makhani)",
+      "url": "https://images.pexels.com/photos/11682503/pexels-photo-11682503.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      "source": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "slug": "masoor-dal-bhuna",
+      "title": "Bengali Masoor Dal Bhuna (Thick Red Lentils)",
+      "url": "https://images.pexels.com/photos/8996219/pexels-photo-8996219.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      "source": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "slug": "shutki-bhorta",
+      "title": "Spicy Loitta Shutki Bhorta",
+      "url": "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=1000&q=80",
+      "source": "Unsplash",
+      "license": "Unsplash License"
+    },
+    {
+      "slug": "ilish-polao",
+      "title": "Fragrant Bengali Ilish Polao",
+      "url": "https://images.pexels.com/photos/31537385/pexels-photo-31537385.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      "source": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "slug": "bengali-beef-bhuna",
+      "title": "Homestyle Bengali Beef Bhuna",
+      "url": "https://images.pexels.com/photos/36343375/pexels-photo-36343375.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      "source": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "slug": "bengali-chicken-korma",
+      "title": "Creamy Bengali Chicken Korma",
+      "url": "https://images.pexels.com/photos/11188417/pexels-photo-11188417.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      "source": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "slug": "koi-macher-tel-jhol",
+      "title": "Tel Koi (Spiced Climbing Perch in Mustard Oil)",
+      "url": "https://images.unsplash.com/photo-1559847844-5315695dadae?auto=format&fit=crop&w=1000&q=80",
+      "source": "Unsplash",
+      "license": "Unsplash License"
+    },
+    {
+      "slug": "chitol-macher-muitha",
+      "title": "Chitol Macher Muitha (Spiced Fish Dumplings)",
+      "url": "https://www.themealdb.com/images/media/meals/dxs5t71782678369.jpg",
+      "source": "TheMealDB",
+      "license": "TheMealDB Free V1 API"
+    },
+    {
+      "slug": "muri-ghonto-dal",
+      "title": "Muri Ghonto (Moong Dal with Fish Head)",
+      "url": "https://images.pexels.com/photos/17200447/pexels-photo-17200447.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      "source": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "slug": "lal-shak-bhaji",
+      "title": "Garlic Lal Shak Bhaji (Red Amaranth Greens)",
+      "url": "https://images.pexels.com/photos/5056619/pexels-photo-5056619.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      "source": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "slug": "dim-aloo-curry",
+      "title": "Homestyle Dim Aloo Jhol (Egg & Potato Curry)",
+      "url": "https://images.pexels.com/photos/35071817/pexels-photo-35071817.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      "source": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "slug": "panta-ilish-platter",
+      "title": "Pohela Boishakh Panta Ilish Platter",
+      "url": "https://images.pexels.com/photos/15954348/pexels-photo-15954348.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      "source": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "slug": "beef-jali-kabab",
+      "title": "Biye Barir Beef Jali Kabab",
+      "url": "https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=1000&q=80",
+      "source": "Unsplash",
+      "license": "Unsplash License"
+    },
+    {
+      "slug": "mughlai-paratha",
+      "title": "Old Dhaka Egg Mughlai Paratha",
+      "url": "https://www.themealdb.com/images/media/meals/hqaejl1695738653.jpg",
+      "source": "TheMealDB",
+      "license": "TheMealDB Free V1 API"
+    },
+    {
+      "slug": "bhapa-pitha",
+      "title": "Winter Bhapa Pitha (Steamed Rice & Jaggery Cake)",
+      "url": "https://www.themealdb.com/images/media/meals/ymk7gt1783803106.jpg",
+      "source": "TheMealDB",
+      "license": "TheMealDB Free V1 API"
+    },
+    {
+      "slug": "shahi-firni",
+      "title": "Shahi Firni (Saffron Ground-Rice Custard)",
+      "url": "https://www.themealdb.com/images/media/meals/xqwwpy1483908697.jpg",
+      "source": "TheMealDB",
+      "license": "TheMealDB Free V1 API"
+    },
+    {
+      "slug": "chana-masala",
+      "title": "Punjabi Chana Masala (Spiced Chickpeas)",
+      "url": "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=1000&q=80",
+      "source": "Unsplash",
+      "license": "Unsplash License"
+    },
+    {
+      "slug": "aloo-gobi-masala",
+      "title": "Spiced Aloo Gobi Masala",
+      "url": "https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=1000&q=80",
+      "source": "Unsplash",
+      "license": "Unsplash License"
+    },
+    {
+      "slug": "chicken-tikka-masala",
+      "title": "Smoky Chicken Tikka Masala",
+      "url": "https://images.unsplash.com/photo-1742599361498-79824d24e355?auto=format&fit=crop&w=1000&q=80",
+      "source": "Unsplash",
+      "license": "Unsplash License"
+    },
+    {
+      "slug": "paneer-tikka-masala",
+      "title": "Charred Paneer Tikka Masala",
+      "url": "https://images.pexels.com/photos/29685056/pexels-photo-29685056.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      "source": "Pexels",
+      "license": "Pexels License"
+    },
+    {
+      "slug": "crispy-bengali-beguni",
+      "title": "Crispy Bengali Beguni (Eggplant Fritters)",
+      "url": "https://images.pexels.com/photos/29037265/pexels-photo-29037265.jpeg?auto=compress&cs=tinysrgb&w=1000",
+      "source": "Pexels",
+      "license": "Pexels License"
+    }
+  ]
+}

@@ -244,7 +244,7 @@ export default function MovableLinkButton({
           visibility: revealed ? "visible" : "hidden",
           transition: "opacity 200ms",
         }}
-        className="bg-white/80 backdrop-blur-xl text-slate-800 rounded-full shadow-xl hover:shadow-2xl hover:bg-white active:scale-95 transition-shadow flex items-center justify-center p-0 overflow-hidden group border border-white/50"
+        className="bg-white/80 backdrop-blur-xl text-slate-800 rounded-full shadow-xl hover:shadow-2xl hover:bg-white active:scale-95 transition-shadow hidden md:flex items-center justify-center p-0 overflow-hidden group border border-white/50"
       >
         <div className="absolute inset-0 bg-gradient-to-tr from-blue-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
         <img

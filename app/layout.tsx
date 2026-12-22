@@ -1,6 +1,7 @@
 import "./globals.css";
 import { ReactNode } from "react";
-import { Fraunces, Inter, Hind_Siliguri } from "next/font/google";
+import { Fraunces, DM_Sans, Hind_Siliguri, JetBrains_Mono } from "next/font/google";
+import { ThemeProvider } from "../components/ThemeProvider";
 import { LanguageProvider } from "../components/LanguageProvider";
 import { ScrollCaptureProvider } from "../components/ScrollCaptureProvider";
 import MotionProvider from "../components/MotionProvider";
@@ -14,9 +15,10 @@ const fraunces = Fraunces({
   display: "swap",
 });
 
-const inter = Inter({
+const dmSans = DM_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-dm-sans",
   display: "swap",
 });
 
@@ -27,42 +29,65 @@ const hindSiliguri = Hind_Siliguri({
   display: "swap",
 });
 
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains-mono",
+  display: "swap",
+});
+
 export const metadata = {
-  title: "WhatToCook — Editorial Kitchen Studio",
+  title: "WhatToCook — Modern Spice & Cookbook Kitchen",
   description:
-    "Find practical bilingual recipes based on what you already have in your kitchen.",
+    "Discover 230+ verified bilingual recipes from Bangladeshi classics to global favorites, matched instantly to what is already in your pantry.",
 };
+
+const themeInitScript = `
+(function() {
+  try {
+    var stored = localStorage.getItem('theme');
+    var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var shouldDark = stored === 'dark' || ((!stored || stored === 'system') && prefersDark);
+    if (shouldDark) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  } catch (e) {}
+})();
+`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} ${inter.variable} ${hindSiliguri.variable}`}
+      className={`${fraunces.variable} ${dmSans.variable} ${hindSiliguri.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              !(function() {
-                document.documentElement.classList.remove('dark');
-              })();
-            `,
-          }}
-        />
-        <meta name="theme-color" content="#c2410c" />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <meta name="theme-color" content="#b83a18" />
       </head>
-      <body suppressHydrationWarning={true} className="antialiased">
-        <MotionProvider>
-          <ScrollCaptureProvider>
-            <LanguageProvider>
-              <MovableLinkButton />
-              {children}
-              <ChatBot />
-              <CookingTracker />
-            </LanguageProvider>
-          </ScrollCaptureProvider>
-        </MotionProvider>
+      <body suppressHydrationWarning className="antialiased bg-[var(--color-surface)] text-[var(--color-ink)]">
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          storageKey="theme"
+          disableTransitionOnChange
+        >
+          <MotionProvider>
+            <ScrollCaptureProvider>
+              <LanguageProvider>
+                <div className="hidden md:block">
+                  <MovableLinkButton />
+                </div>
+                {children}
+                <ChatBot />
+                <CookingTracker />
+              </LanguageProvider>
+            </ScrollCaptureProvider>
+          </MotionProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -211,7 +211,7 @@ export default function AdminDashboard() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-white/80 backdrop-blur-sm rounded-3xl p-6 border-2 border-blue-100 shadow-lg hover:shadow-xl transition-all"
+          className="bg-white/80 backdrop-blur-sm rounded-3xl p-6 border-2 border-blue-100 shadow-lg hover:shadow-xl transition-[transform,opacity,background-color,border-color]"
         >
           <div className="flex items-center justify-between mb-3">
             <p className="text-sm font-bold text-blue-700 uppercase tracking-wider">
@@ -230,7 +230,7 @@ export default function AdminDashboard() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="bg-white/80 backdrop-blur-sm rounded-3xl p-6 border-2 border-green-100 shadow-lg hover:shadow-xl transition-all"
+          className="bg-white/80 backdrop-blur-sm rounded-3xl p-6 border-2 border-green-100 shadow-lg hover:shadow-xl transition-[transform,opacity,background-color,border-color]"
         >
           <div className="flex items-center justify-between mb-3">
             <p className="text-sm font-bold text-green-700 uppercase tracking-wider">
@@ -249,7 +249,7 @@ export default function AdminDashboard() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="bg-white/80 backdrop-blur-sm rounded-3xl p-6 border-2 border-purple-100 shadow-lg hover:shadow-xl transition-all"
+          className="bg-white/80 backdrop-blur-sm rounded-3xl p-6 border-2 border-purple-100 shadow-lg hover:shadow-xl transition-[transform,opacity,background-color,border-color]"
         >
           <div className="flex items-center justify-between mb-3">
             <p className="text-sm font-bold text-purple-700 uppercase tracking-wider">
@@ -268,7 +268,7 @@ export default function AdminDashboard() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="bg-white/80 backdrop-blur-sm rounded-3xl p-6 border-2 border-orange-100 shadow-lg hover:shadow-xl transition-all"
+          className="bg-white/80 backdrop-blur-sm rounded-3xl p-6 border-2 border-orange-100 shadow-lg hover:shadow-xl transition-[transform,opacity,background-color,border-color]"
         >
           <div className="flex items-center justify-between mb-3">
             <p className="text-sm font-bold text-orange-700 uppercase tracking-wider">
@@ -297,7 +297,7 @@ export default function AdminDashboard() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
                 whileHover={{ y: -4, scale: 1.02 }}
-                className="group bg-white/80 backdrop-blur-sm rounded-3xl p-6 border-2 border-slate-100 shadow-lg hover:shadow-xl transition-all"
+                className="group bg-white/80 backdrop-blur-sm rounded-3xl p-6 border-2 border-slate-100 shadow-lg hover:shadow-xl transition-[transform,opacity,background-color,border-color]"
               >
                 <div
                   className={`w-14 h-14 bg-gradient-to-br ${action.color} rounded-2xl flex items-center justify-center mb-4 shadow-lg group-hover:scale-110 transition-transform`}
