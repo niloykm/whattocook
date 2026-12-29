@@ -4,7 +4,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import RecipeCardApi from "./RecipeCardApi";
 import { MagnifyingGlass, ArrowCounterClockwise, Sparkle } from "@phosphor-icons/react";
-import { EASE } from "@/lib/motion";
+import { EASE, ENTRANCE, INSTANT, useSafeReducedMotion } from "@/lib/motion";
 
 type RecipeItem = {
   id: number;
@@ -42,6 +42,8 @@ export default function RecipesGrid({
   onResetFilters,
   onOpenAIChef,
 }: RecipesGridProps) {
+  const reduced = useSafeReducedMotion();
+
   if (loading) {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -110,9 +112,17 @@ export default function RecipesGrid({
       {recipes.map((recipe, index) => (
         <motion.div
           key={recipe.id}
-          initial={{ opacity: 0, y: 10 }}
+          initial={reduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.24, delay: Math.min(index, 8) * 0.025, ease: EASE }}
+          transition={
+            reduced
+              ? INSTANT
+              : {
+                  duration: ENTRANCE.duration,
+                  delay: Math.min(index, 8) * 0.025,
+                  ease: EASE,
+                }
+          }
           className="h-full"
         >
           <RecipeCardApi recipe={recipe} priority={index < 3} />

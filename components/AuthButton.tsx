@@ -118,7 +118,7 @@ export default function AuthButton({ inline }: AuthButtonProps) {
             onClick={signIn}
             title="Sign in"
             aria-label="Sign in"
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] hover:border-[var(--color-border-strong)] hover:bg-[var(--color-surface-subtle)] active:scale-[0.97] transition-[transform,background-color,border-color,color] duration-150"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] hover:border-[var(--color-border-strong)] hover:bg-[var(--color-surface-subtle)] active:scale-[0.97] transition-[transform,opacity] duration-150"
           >
             <SignIn size={18} weight="duotone" />
           </button>
@@ -127,7 +127,7 @@ export default function AuthButton({ inline }: AuthButtonProps) {
             href="/user"
             title="Profile"
             aria-label="Profile"
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink)] hover:border-[var(--color-terracotta)] hover:bg-[var(--color-surface-subtle)] active:scale-[0.97] transition-[transform,background-color,border-color] duration-150"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink)] hover:border-[var(--color-terracotta)] hover:bg-[var(--color-surface-subtle)] active:scale-[0.97] transition-[transform,opacity] duration-150"
           >
             <User size={18} weight="duotone" />
           </Link>
@@ -177,7 +177,7 @@ export default function AuthButton({ inline }: AuthButtonProps) {
             onClick={signIn}
             title="Sign in"
             aria-label="Sign in"
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink-soft)] shadow-md hover:text-[var(--color-terracotta-text)] hover:border-[var(--color-border-strong)] active:scale-[0.97] transition-[transform,background-color,border-color,color] duration-150"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink-soft)] shadow-md hover:text-[var(--color-terracotta-text)] hover:border-[var(--color-border-strong)] active:scale-[0.97] transition-[transform,opacity] duration-150"
           >
             <SignIn size={18} weight="duotone" />
           </button>
@@ -201,7 +201,7 @@ export default function AuthButton({ inline }: AuthButtonProps) {
           <button
             type="button"
             onClick={() => setOpen((s) => !s)}
-            className="min-h-[44px] px-4 rounded-full flex items-center gap-2 bg-[var(--color-card)] shadow-md border border-[var(--color-border)] text-[var(--color-ink)] hover:border-[var(--color-border-strong)] active:scale-[0.97] transition-[transform,border-color] duration-150"
+            className="min-w-[44px] min-h-[44px] px-4 rounded-full flex items-center justify-center gap-2 bg-[var(--color-card)] shadow-md border border-[var(--color-border)] text-[var(--color-ink)] hover:border-[var(--color-border-strong)] active:scale-[0.97] transition-[transform,opacity] duration-150"
           >
             <span className="text-sm font-semibold">{user.email?.split("@")[0]}</span>
           </button>

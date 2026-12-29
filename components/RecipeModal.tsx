@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -19,7 +19,8 @@ import RecipeImage from "./RecipeImage";
 import IngredientImage from "./IngredientImage";
 import CookingModeModal from "./CookingModeModal";
 import { scaleIngredientQuantity } from "@/lib/quantity";
-import { BACKDROP_VARIANTS, MODAL_VARIANTS } from "@/lib/motion";
+import { BACKDROP_VARIANTS, MODAL_VARIANTS, getVariants, useSafeReducedMotion } from "@/lib/motion";
+import { useModalEffects } from "@/lib/scrollLock";
 
 interface RecipeModalProps {
   recipe: Recipe | null;
@@ -31,6 +32,8 @@ export default function RecipeModal({ recipe, isOpen, onClose }: RecipeModalProp
   const [servings, setServings] = useState<number>(4);
   const [checkedIngredients, setCheckedIngredients] = useState<Record<number, boolean>>({});
   const [isCookingModeOpen, setIsCookingModeOpen] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const reduced = useSafeReducedMotion();
 
   useEffect(() => {
     if (recipe) {
@@ -39,14 +42,13 @@ export default function RecipeModal({ recipe, isOpen, onClose }: RecipeModalProp
     }
   }, [recipe]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isOpen, onClose]);
+  useModalEffects({
+    isOpen: isOpen && Boolean(recipe) && !isCookingModeOpen,
+    onClose,
+    containerRef: dialogRef,
+    lockScroll: true,
+    trapFocus: true,
+  });
 
   const title = recipe ? (recipe.title_en) : "";
   const description = recipe ? recipe.description : "";
@@ -54,10 +56,11 @@ export default function RecipeModal({ recipe, isOpen, onClose }: RecipeModalProp
 
   return (
     <>
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         {isOpen && recipe && (
           <motion.div
-            variants={BACKDROP_VARIANTS}
+            key="recipe-modal-backdrop"
+            variants={getVariants(BACKDROP_VARIANTS, reduced)}
             initial="hidden"
             animate="visible"
             exit="exit"
@@ -67,10 +70,12 @@ export default function RecipeModal({ recipe, isOpen, onClose }: RecipeModalProp
             }}
           >
             <motion.div
+              ref={dialogRef}
+              tabIndex={-1}
               role="dialog"
               aria-modal="true"
               aria-labelledby="recipe-modal-title"
-              variants={MODAL_VARIANTS}
+              variants={getVariants(MODAL_VARIANTS, reduced)}
               initial="hidden"
               animate="visible"
               exit="exit"
@@ -89,7 +94,7 @@ export default function RecipeModal({ recipe, isOpen, onClose }: RecipeModalProp
                   type="button"
                   onClick={onClose}
                   aria-label={"Close recipe preview"}
-                  className="absolute top-3 right-3 min-w-[44px] min-h-[44px] rounded-full bg-[#14110F]/80 hover:bg-[#14110F] text-[#F5EFE8] flex items-center justify-center active:scale-[0.97] transition-[transform,background-color] duration-150"
+                  className="absolute top-3 right-3 min-w-[44px] min-h-[44px] rounded-full bg-[#14110F]/80 hover:bg-[#14110F] text-[#F5EFE8] flex items-center justify-center active:scale-[0.97] transition-[transform,opacity] duration-150"
                 >
                   <X size={18} weight="bold" />
                 </button>
@@ -154,7 +159,7 @@ export default function RecipeModal({ recipe, isOpen, onClose }: RecipeModalProp
                       aria-label={"Decrease servings"}
                       onClick={() => setServings((p) => Math.max(1, p - 1))}
                       disabled={servings <= 1}
-                      className="min-w-[34px] min-h-[34px] rounded-full flex items-center justify-center hover:bg-[var(--color-surface-subtle)] disabled:opacity-35 text-[var(--color-ink)]"
+                      className="min-w-[44px] min-h-[44px] lg:min-w-[34px] lg:min-h-[34px] rounded-full flex items-center justify-center hover:bg-[var(--color-surface-subtle)] disabled:opacity-35 text-[var(--color-ink)] active:scale-[0.97] transition-[transform,opacity] duration-150"
                     >
                       <Minus size={14} weight="bold" />
                     </button>
@@ -166,7 +171,7 @@ export default function RecipeModal({ recipe, isOpen, onClose }: RecipeModalProp
                       aria-label={"Increase servings"}
                       onClick={() => setServings((p) => Math.min(12, p + 1))}
                       disabled={servings >= 12}
-                      className="min-w-[34px] min-h-[34px] rounded-full flex items-center justify-center hover:bg-[var(--color-surface-subtle)] disabled:opacity-35 text-[var(--color-ink)]"
+                      className="min-w-[44px] min-h-[44px] lg:min-w-[34px] lg:min-h-[34px] rounded-full flex items-center justify-center hover:bg-[var(--color-surface-subtle)] disabled:opacity-35 text-[var(--color-ink)] active:scale-[0.97] transition-[transform,opacity] duration-150"
                     >
                       <Plus size={14} weight="bold" />
                     </button>
@@ -203,7 +208,7 @@ export default function RecipeModal({ recipe, isOpen, onClose }: RecipeModalProp
                                 [i]: !prev[i],
                               }))
                             }
-                            className={`w-full flex items-center justify-between gap-2 p-2.5 rounded-xl border text-left text-xs transition-colors ${
+                            className={`w-full min-h-[44px] lg:min-h-0 flex items-center justify-between gap-2 p-2.5 rounded-xl border text-left text-xs active:scale-[0.99] transition-[transform,opacity] duration-150 ${
                               isChecked
                                 ? "bg-[var(--color-coriander-soft)]/50 border-[var(--color-coriander)]/35 text-[var(--color-ink-muted)]"
                                 : "bg-[var(--color-surface)] border-[var(--color-border)] text-[var(--color-ink)] hover:border-[var(--color-border-strong)]"

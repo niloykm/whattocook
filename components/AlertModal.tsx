@@ -1,8 +1,10 @@
 "use client";
 
+import { useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, WarningCircle, CheckCircle, Info } from "@phosphor-icons/react";
-import { BACKDROP_VARIANTS, MODAL_VARIANTS } from "@/lib/motion";
+import { BACKDROP_VARIANTS, MODAL_VARIANTS, getVariants, useSafeReducedMotion } from "@/lib/motion";
+import { useModalEffects } from "@/lib/scrollLock";
 
 interface AlertModalProps {
   isOpen: boolean;
@@ -19,6 +21,17 @@ export default function AlertModal({
   message,
   type = "info",
 }: AlertModalProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const reduced = useSafeReducedMotion();
+
+  useModalEffects({
+    isOpen,
+    onClose,
+    containerRef: dialogRef,
+    lockScroll: true,
+    trapFocus: true,
+  });
+
   const iconNode =
     type === "success" ? (
       <CheckCircle size={36} weight="duotone" className="text-[var(--color-coriander-text)]" />
@@ -36,10 +49,11 @@ export default function AlertModal({
       : "bg-[var(--color-turmeric-soft)]";
 
   return (
-    <AnimatePresence>
+    <AnimatePresence mode="wait">
       {isOpen && (
         <motion.div
-          variants={BACKDROP_VARIANTS}
+          key="alert-modal-backdrop"
+          variants={getVariants(BACKDROP_VARIANTS, reduced)}
           initial="hidden"
           animate="visible"
           exit="exit"
@@ -47,9 +61,12 @@ export default function AlertModal({
           onClick={onClose}
         >
           <motion.div
+            ref={dialogRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
-            variants={MODAL_VARIANTS}
+            aria-labelledby="alert-modal-title"
+            variants={getVariants(MODAL_VARIANTS, reduced)}
             initial="hidden"
             animate="visible"
             exit="exit"
@@ -60,7 +77,7 @@ export default function AlertModal({
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="absolute top-3 right-3 min-w-[40px] min-h-[40px] flex items-center justify-center text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] rounded-full hover:bg-[var(--color-surface-subtle)] transition-colors"
+              className="absolute top-3 right-3 min-w-[44px] min-h-[44px] lg:min-w-[40px] lg:min-h-[40px] flex items-center justify-center text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] rounded-full hover:bg-[var(--color-surface-subtle)] active:scale-[0.97] transition-[transform,opacity] duration-150"
             >
               <X size={18} weight="bold" />
             </button>
@@ -68,7 +85,10 @@ export default function AlertModal({
             <div className={`w-16 h-16 rounded-full ${badgeBg} flex items-center justify-center mx-auto mb-4`}>
               {iconNode}
             </div>
-            <h3 className="font-display text-xl font-semibold text-[var(--color-ink)] mb-1.5">
+            <h3
+              id="alert-modal-title"
+              className="font-display text-xl font-semibold text-[var(--color-ink)] mb-1.5"
+            >
               {title}
             </h3>
             <p className="text-sm text-[var(--color-ink-soft)] leading-relaxed mb-6">{message}</p>

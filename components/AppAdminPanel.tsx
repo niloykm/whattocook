@@ -3,6 +3,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { Settings, Youtube, Loader2, Plus } from "lucide-react";
+import { DISCLOSURE_VARIANTS, getVariants, useSafeReducedMotion } from "@/lib/motion";
 
 type AppAdminPanelProps = {
   importId: string;
@@ -19,11 +20,14 @@ export default function AppAdminPanel({
   handleImport,
   importMsg,
 }: AppAdminPanelProps) {
+  const reduced = useSafeReducedMotion();
+
   return (
     <motion.div
-      initial={{ height: 0, opacity: 0 }}
-      animate={{ height: "auto", opacity: 1 }}
-      exit={{ height: 0, opacity: 0 }}
+      variants={getVariants(DISCLOSURE_VARIANTS, reduced)}
+      initial="hidden"
+      animate="visible"
+      exit="exit"
       className="bg-slate-100"
     >
       <div className="max-w-7xl mx-auto px-4 py-12">

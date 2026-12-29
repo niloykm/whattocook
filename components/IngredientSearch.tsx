@@ -11,6 +11,17 @@ import {
 import { useGlobalScrollCapture } from "./ScrollCaptureProvider";
 import { API_PATHS } from "../lib/api-paths";
 import IngredientImage from "./IngredientImage";
+import {
+  DISCLOSURE_VARIANTS,
+  EASE,
+  ENTRANCE,
+  INSTANT,
+  MICRO,
+  PRESS,
+  getVariants,
+  useFinePointer,
+  useSafeReducedMotion,
+} from "@/lib/motion";
 
 type Locale = "en" | "bn";
 
@@ -35,6 +46,8 @@ export default function IngredientSearch({
     "top"
   );
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
+  const finePointer = useFinePointer();
+  const reduced = useSafeReducedMotion();
 
   // Fetch all ingredients from the database for fuzzy searching
   useEffect(() => {
@@ -120,9 +133,9 @@ export default function IngredientSearch({
     <div className="w-full max-w-3xl mx-auto relative z-20">
       {/* Main Search Container */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={reduced ? { opacity: 0 } : { opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.4 }}
+        transition={reduced ? INSTANT : ENTRANCE}
         className="relative"
       >
         <div className="glass-effect rounded-2xl sm:rounded-3xl lg:rounded-[2.5rem] p-1.5 sm:p-2 shadow-[0_15px_50px_-15px_rgba(0,0,0,0.15)] sm:shadow-[0_25px_80px_-20px_rgba(0,0,0,0.15)] border border-white/60 backdrop-blur-xl">
@@ -134,7 +147,7 @@ export default function IngredientSearch({
                 animate={{
                   color: input ? "#dc2626" : "#94a3b8",
                 }}
-                transition={{ duration: 0.2 }}
+                transition={reduced ? INSTANT : MICRO}
               >
                 <Search className="w-4 h-4 sm:w-5 sm:h-5 lg:w-[22px] lg:h-[22px]" />
               </motion.div>
@@ -160,29 +173,37 @@ export default function IngredientSearch({
                     }
                   }
                 }}
-                className="w-full pl-10 sm:pl-12 lg:pl-16 pr-3 sm:pr-4 lg:pr-6 py-2.5 sm:py-3 lg:py-4 bg-white/80 backdrop-blur-sm rounded-xl sm:rounded-2xl border-2 border-transparent focus:border-red-300 focus:bg-white focus:ring-2 sm:focus:ring-4 focus:ring-red-500/10 outline-none transition-[transform,opacity,background-color,border-color] duration-300 text-sm sm:text-base font-medium text-slate-700 placeholder:text-slate-400 placeholder:font-normal min-h-[44px]"
+                className="w-full pl-10 sm:pl-12 lg:pl-16 pr-3 sm:pr-4 lg:pr-6 py-2.5 sm:py-3 lg:py-4 bg-white/80 backdrop-blur-sm rounded-xl sm:rounded-2xl border-2 border-transparent focus:border-red-300 focus:bg-white focus:ring-2 sm:focus:ring-4 focus:ring-red-500/10 outline-none transition-[transform,opacity] duration-200 text-sm sm:text-base font-medium text-slate-700 placeholder:text-slate-400 placeholder:font-normal min-h-[44px]"
                 placeholder={
                   "Add ingredients you have..."
                 }
               />
 
               {/* Enhanced Suggestions Dropdown */}
-              <AnimatePresence>
+              <AnimatePresence mode="wait">
                 {open && filtered.length > 0 && (
                   <motion.div
                     ref={dropdownRef}
-                    initial={{
-                      opacity: 0,
-                      y: dropdownPosition === "bottom" ? 15 : -15,
-                      scale: 0.95,
-                    }}
+                    initial={
+                      reduced
+                        ? { opacity: 0 }
+                        : {
+                            opacity: 0,
+                            y: dropdownPosition === "bottom" ? 15 : -15,
+                            scale: 0.95,
+                          }
+                    }
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{
-                      opacity: 0,
-                      y: dropdownPosition === "bottom" ? 15 : -15,
-                      scale: 0.95,
-                    }}
-                    transition={{ duration: 0.2 }}
+                    exit={
+                      reduced
+                        ? { opacity: 0 }
+                        : {
+                            opacity: 0,
+                            y: dropdownPosition === "bottom" ? 15 : -15,
+                            scale: 0.95,
+                          }
+                    }
+                    transition={reduced ? INSTANT : MICRO}
                     className={`absolute left-0 right-0 sm:left-auto sm:right-auto sm:w-full bg-white rounded-xl sm:rounded-2xl shadow-2xl border border-slate-200/80 max-h-[320px] sm:max-h-[400px] overflow-hidden z-[9999] backdrop-blur-sm ${
                       dropdownPosition === "bottom"
                         ? "top-full mt-3"
@@ -239,16 +260,24 @@ export default function IngredientSearch({
                         return (
                           <motion.div
                             key={i.id}
-                            initial={{ opacity: 0, x: -10 }}
+                            initial={reduced ? { opacity: 0 } : { opacity: 0, x: -10 }}
                             animate={{ opacity: 1, x: 0 }}
-                            transition={{ duration: 0.2, delay: index * 0.02 }}
+                            transition={
+                              reduced
+                                ? INSTANT
+                                : {
+                                    duration: MICRO.duration,
+                                    delay: Math.min(index, 8) * 0.02,
+                                    ease: EASE,
+                                  }
+                            }
                             onMouseDown={(e) => {
                               e.preventDefault();
                               onAdd(i.name_en);
                               setInput("");
                               setOpen(false);
                             }}
-                            className={`group px-3 sm:px-4 lg:px-5 py-2.5 sm:py-3 lg:py-4 hover:bg-gradient-to-r hover:from-red-50 hover:to-orange-50 active:bg-red-100 transition-[transform,opacity,background-color,border-color] duration-200 cursor-pointer border-b border-slate-50/50 last:border-0 relative ${
+                            className={`group px-3 sm:px-4 lg:px-5 py-2.5 sm:py-3 lg:py-4 hover:bg-gradient-to-r hover:from-red-50 hover:to-orange-50 active:bg-red-100 transition-[transform,opacity] duration-200 cursor-pointer border-b border-slate-50/50 last:border-0 relative ${
                               isGuess
                                 ? "border-l-4 border-orange-400 bg-gradient-to-r from-orange-50/30 to-transparent"
                                 : ""
@@ -283,9 +312,9 @@ export default function IngredientSearch({
                                 )}
                               </div>
                               <motion.div
-                                whileHover={{ scale: 1.1, rotate: 90 }}
-                                whileTap={{ scale: 0.9 }}
-                                className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full bg-gradient-to-br from-red-500 to-orange-500 text-white flex items-center justify-center shadow-md sm:shadow-lg shadow-red-500/30 group-hover:shadow-red-500/50 transition-[transform,opacity,background-color,border-color] duration-200"
+                                whileHover={finePointer && !reduced ? { scale: 1.1, rotate: 90 } : undefined}
+                                whileTap={reduced ? undefined : { scale: 0.9, transition: PRESS }}
+                                className="w-11 h-11 lg:w-10 lg:h-10 shrink-0 rounded-full bg-gradient-to-br from-red-500 to-orange-500 text-white flex items-center justify-center shadow-md sm:shadow-lg shadow-red-500/30 group-hover:shadow-red-500/50 transition-[transform,opacity] duration-200"
                               >
                                 <Plus className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
                               </motion.div>
@@ -316,35 +345,38 @@ export default function IngredientSearch({
           </div>
 
           {/* Selected Ingredients Display */}
-          <AnimatePresence>
+          <AnimatePresence mode="wait">
             {selected.length > 0 && (
               <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.3 }}
+                key="selected-ingredients"
+                variants={getVariants(DISCLOSURE_VARIANTS, reduced)}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
                 className="px-4 pb-4"
               >
                 <div className="flex flex-wrap gap-2 sm:gap-3 mt-3 sm:mt-4">
                   {selected.map((s, i) => (
                     <motion.div
                       key={s}
-                      layout
-                      initial={{ opacity: 0, scale: 0.8 }}
+                      layout={!reduced}
+                      initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.8 }}
-                      transition={{ duration: 0.2 }}
-                      className="group flex items-center gap-2 sm:gap-3 bg-white/90 backdrop-blur-sm border border-slate-200/60 rounded-xl sm:rounded-2xl px-2.5 sm:px-3 lg:px-4 py-2 sm:py-2.5 lg:py-3 shadow-sm hover:shadow-md hover:border-red-200 transition-[transform,opacity,background-color,border-color] duration-200"
+                      exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}
+                      transition={reduced ? INSTANT : MICRO}
+                      className="group flex items-center gap-2 sm:gap-3 bg-white/90 backdrop-blur-sm border border-slate-200/60 rounded-xl sm:rounded-2xl px-2.5 sm:px-3 lg:px-4 py-2 sm:py-2.5 lg:py-3 shadow-sm hover:shadow-md hover:border-red-200 transition-[transform,opacity] duration-200"
                     >
                       <IngredientImage name={s} size="sm" />
                       <span className="text-slate-700 font-medium text-sm sm:text-base truncate max-w-[180px] sm:max-w-none">
                         {s}
                       </span>
                       <motion.button
+                        type="button"
+                        aria-label={`Remove ${s}`}
                         onClick={() => onRemove(i)}
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.9 }}
-                        className="text-slate-400 hover:text-red-500 transition-colors shrink-0 w-6 h-6 flex items-center justify-center"
+                        whileHover={finePointer && !reduced ? { scale: 1.1 } : undefined}
+                        whileTap={reduced ? undefined : { scale: 0.9, transition: PRESS }}
+                        className="relative before:absolute before:-inset-2.5 lg:before:hidden text-slate-400 hover:text-red-500 transition-colors shrink-0 w-6 h-6 flex items-center justify-center"
                       >
                         <X className="w-4 h-4" />
                       </motion.button>
@@ -360,16 +392,17 @@ export default function IngredientSearch({
       {/* Main Find Button */}
       {selected.length > 0 && (
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={reduced ? { opacity: 0 } : { opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.5 }}
+        transition={reduced ? INSTANT : ENTRANCE}
         className="mt-4 sm:mt-6 px-2 sm:px-4"
       >
         <motion.button
+          type="button"
           onClick={onFind}
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-          className="w-full py-3.5 sm:py-4 rounded-xl sm:rounded-2xl font-bold text-base sm:text-lg transition-[transform,opacity,background-color,border-color] duration-300 shadow-lg flex items-center justify-center gap-2.5 sm:gap-3 min-h-[48px] bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white shadow-red-500/30"
+          whileHover={finePointer && !reduced ? { scale: 1.02 } : undefined}
+          whileTap={reduced ? undefined : { scale: 0.98, transition: PRESS }}
+          className="w-full py-3.5 sm:py-4 rounded-xl sm:rounded-2xl font-bold text-base sm:text-lg transition-[transform,opacity] duration-200 shadow-lg flex items-center justify-center gap-2.5 sm:gap-3 min-h-[48px] bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white shadow-red-500/30"
         >
           <ChefHat className="w-5 h-5" />
           <span>{"Find My Recipes"}</span>

@@ -13,6 +13,14 @@ import {
   X,
   Plus,
 } from "lucide-react";
+import {
+  BACKDROP_VARIANTS,
+  INSTANT,
+  MICRO,
+  getVariants,
+  useSafeReducedMotion,
+} from "@/lib/motion";
+import { useModalEffects } from "@/lib/scrollLock";
 
 export default function MovableLinkButton({
   href = "https://niloykm.vercel.app",
@@ -40,6 +48,15 @@ export default function MovableLinkButton({
   const rafRef = useRef<number | null>(null);
   const router = useRouter();
   const revealed = true;
+  const reduced = useSafeReducedMotion();
+
+  useModalEffects({
+    isOpen: showMenu,
+    onClose: () => setShowMenu(false),
+    containerRef: menuRef,
+    lockScroll: true,
+    trapFocus: true,
+  });
 
   useEffect(() => {
     // run only on client
@@ -244,7 +261,7 @@ export default function MovableLinkButton({
           visibility: revealed ? "visible" : "hidden",
           transition: "opacity 200ms",
         }}
-        className="bg-white/80 backdrop-blur-xl text-slate-800 rounded-full shadow-xl hover:shadow-2xl hover:bg-white active:scale-95 transition-shadow hidden md:flex items-center justify-center p-0 overflow-hidden group border border-white/50"
+        className="bg-white/80 backdrop-blur-xl text-slate-800 rounded-full shadow-xl hover:shadow-2xl hover:bg-white active:scale-95 transition-transform duration-150 hidden md:flex items-center justify-center p-0 overflow-hidden group border border-white/50"
       >
         <div className="absolute inset-0 bg-gradient-to-tr from-blue-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
         <img
@@ -255,27 +272,30 @@ export default function MovableLinkButton({
         />
       </button>
 
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         {showMenu && (
           <div className="fixed inset-0 z-[99998]">
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+              key="movable-menu-backdrop"
+              variants={getVariants(BACKDROP_VARIANTS, reduced)}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
               className="absolute inset-0 bg-stone-950/30 backdrop-blur-sm"
               onMouseDown={() => setShowMenu(false)}
             />
 
             {/* Anchored menu positioned near the button */}
             <motion.div
+              tabIndex={-1}
               role="dialog"
               aria-modal="true"
               aria-label="Quick navigation menu"
               ref={menuRef}
-              initial={{ opacity: 0, scale: 0.9 }}
+              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
+              transition={reduced ? INSTANT : MICRO}
               onMouseDown={(e) => e.stopPropagation()}
               style={(function () {
                 const size = 320;

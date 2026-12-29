@@ -13,13 +13,20 @@ import {
   X,
   CookingPot,
 } from "@phosphor-icons/react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import ThemeToggle from "./ThemeToggle";
 import AuthButton from "./AuthButton";
 import WhatToCookLogo from "./WhatToCookLogo";
 import AIChefModal from "./AIChefModal";
 import { RECIPES } from "@/data/recipes";
-import { DRAWER_TOP_VARIANTS, EASE } from "@/lib/motion";
+import {
+  DRAWER_TOP_VARIANTS,
+  INSTANT,
+  MICRO,
+  getVariants,
+  useSafeReducedMotion,
+} from "@/lib/motion";
+import { useModalEffects } from "@/lib/scrollLock";
 
 type SuggestionItem = {
   label: string;
@@ -54,7 +61,7 @@ export default function Navbar({
 }: NavbarProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const reduced = useReducedMotion();
+  const reduced = useSafeReducedMotion();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
@@ -64,6 +71,18 @@ export default function Navbar({
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const searchWrapRef = useRef<HTMLDivElement | null>(null);
+  const mobileDrawerRef = useRef<HTMLDivElement | null>(null);
+
+  useModalEffects({
+    isOpen: mobileMenuOpen || mobileSearchOpen,
+    onClose: () => {
+      setMobileMenuOpen(false);
+      setMobileSearchOpen(false);
+    },
+    containerRef: mobileDrawerRef,
+    lockScroll: true,
+    trapFocus: false,
+  });
 
   const isControlled = controlledQuery !== undefined && setControlledQuery !== undefined;
   const searchQuery = isControlled ? controlledQuery : localQuery;
@@ -187,7 +206,7 @@ export default function Navbar({
   };
 
   const navLinkClass = (active: boolean) =>
-    `inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-full text-xs sm:text-[13px] font-medium transition-colors duration-150 ${
+    `inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-full text-xs sm:text-[13px] font-medium active:scale-[0.97] transition-[transform,opacity] duration-150 ${
       active
         ? "bg-[var(--color-terracotta-soft)] text-[var(--color-terracotta-text)] font-semibold"
         : "text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)]"
@@ -206,7 +225,7 @@ export default function Navbar({
               <Link
                 href="/"
                 onClick={handleLogoClick}
-                className="inline-flex items-center min-h-[44px] pr-1 group"
+                className="inline-flex items-center min-h-[44px] pr-1 group active:scale-[0.97] transition-transform duration-150"
                 aria-label={"whattoCook Home"}
               >
                 <WhatToCookLogo size={26} wordmarkClassName="text-[15px] sm:text-lg" />
@@ -226,7 +245,7 @@ export default function Navbar({
               <button
                 type="button"
                 onClick={handleOpenAI}
-                className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-full text-xs sm:text-[13px] font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] hover:bg-[var(--color-terracotta-soft)] transition-colors duration-150"
+                className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-full text-xs sm:text-[13px] font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] hover:bg-[var(--color-terracotta-soft)] active:scale-[0.97] transition-[transform,opacity] duration-150"
               >
                 <Sparkle size={15} weight="duotone" className="text-[var(--color-terracotta-text)]" />
                 <span>{"AI Chef Studio"}</span>
@@ -282,7 +301,7 @@ export default function Navbar({
                   type="button"
                   aria-label={"Clear search"}
                   onClick={() => setSearchQuery("")}
-                  className="p-1 text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] rounded-full transition-colors"
+                  className="p-1 text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] rounded-full active:scale-[0.97] transition-[transform,opacity] duration-150"
                 >
                   <X size={13} weight="bold" />
                 </button>
@@ -293,13 +312,14 @@ export default function Navbar({
               )}
 
               {/* Suggestions Dropdown */}
-              <AnimatePresence>
+              <AnimatePresence mode="wait">
                 {showSuggestions && suggestions.length > 0 && (
                   <motion.div
-                    initial={{ opacity: 0, y: 6 }}
+                    key="navbar-suggestions"
+                    initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 4 }}
-                    transition={{ duration: 0.18, ease: EASE }}
+                    exit={reduced ? { opacity: 0 } : { opacity: 0, y: 4 }}
+                    transition={reduced ? INSTANT : MICRO}
                     className="absolute top-full left-0 right-0 mt-2 bg-[var(--color-card)] rounded-2xl shadow-xl border border-[var(--color-border)] overflow-hidden z-50 max-h-80 overflow-y-auto"
                   >
                     {suggestions.map((s, i) => (
@@ -307,7 +327,7 @@ export default function Navbar({
                         key={`${s.slug}-${i}`}
                         type="button"
                         onClick={() => handleSelect(s)}
-                        className="w-full px-3.5 py-2.5 text-left hover:bg-[var(--color-surface-subtle)] flex items-center justify-between gap-2 transition-colors border-b border-[var(--color-border)] last:border-0"
+                        className="w-full px-3.5 py-2.5 text-left hover:bg-[var(--color-surface-subtle)] flex items-center justify-between gap-2 active:scale-[0.98] transition-[transform,opacity] duration-150 border-b border-[var(--color-border)] last:border-0"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <CookingPot
@@ -334,7 +354,7 @@ export default function Navbar({
             {/* Right Controls */}
             <div className="flex items-center gap-1 sm:gap-2 shrink-0">
               
-              <ThemeToggle className="min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px]" />
+              <ThemeToggle className="min-w-[44px] min-h-[44px]" />
 
               <div className="hidden sm:flex items-center">
                 <AuthButton inline />
@@ -348,7 +368,7 @@ export default function Navbar({
                     setMobileSearchOpen((prev) => !prev);
                     setMobileMenuOpen(false);
                   }}
-                  className="min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] active:scale-[0.97] transition-[transform,background-color] duration-150"
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] active:scale-[0.97] transition-[transform,opacity] duration-150"
                   aria-label={"Toggle search"}
                   aria-expanded={mobileSearchOpen}
                 >
@@ -361,7 +381,7 @@ export default function Navbar({
                     setMobileMenuOpen((prev) => !prev);
                     setMobileSearchOpen(false);
                   }}
-                  className="min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] active:scale-[0.97] transition-[transform,background-color] duration-150"
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] active:scale-[0.97] transition-[transform,opacity] duration-150"
                   aria-label={"Toggle menu"}
                   aria-expanded={mobileMenuOpen}
                 >
@@ -372,10 +392,13 @@ export default function Navbar({
           </div>
 
           {/* Mobile Search Drawer */}
-          <AnimatePresence>
+          <AnimatePresence mode="wait">
             {mobileSearchOpen && (
               <motion.div
-                variants={DRAWER_TOP_VARIANTS}
+                key="mobile-search-drawer"
+                ref={mobileDrawerRef}
+                tabIndex={-1}
+                variants={getVariants(DRAWER_TOP_VARIANTS, reduced)}
                 initial="hidden"
                 animate="visible"
                 exit="exit"
@@ -411,7 +434,7 @@ export default function Navbar({
                       triggerSearchEnter();
                       setMobileSearchOpen(false);
                     }}
-                    className="ml-1 min-w-[40px] min-h-[40px] flex items-center justify-center bg-[var(--color-terracotta)] text-white rounded-full active:scale-[0.97] transition-transform"
+                    className="ml-1 min-w-[44px] min-h-[44px] flex items-center justify-center bg-[var(--color-terracotta)] text-white rounded-full active:scale-[0.97] transition-transform duration-150"
                   >
                     <ArrowRight size={16} weight="bold" />
                   </button>
@@ -421,10 +444,13 @@ export default function Navbar({
           </AnimatePresence>
 
           {/* Mobile Menu Drawer */}
-          <AnimatePresence>
+          <AnimatePresence mode="wait">
             {mobileMenuOpen && (
               <motion.div
-                variants={DRAWER_TOP_VARIANTS}
+                key="mobile-menu-drawer"
+                ref={mobileDrawerRef}
+                tabIndex={-1}
+                variants={getVariants(DRAWER_TOP_VARIANTS, reduced)}
                 initial="hidden"
                 animate="visible"
                 exit="exit"
@@ -433,7 +459,7 @@ export default function Navbar({
                 <Link
                   href="/recipes"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-medium text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] transition-colors"
+                  className="flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-medium text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] active:scale-[0.98] transition-[transform,opacity] duration-150"
                 >
                   <BookOpen size={18} weight="duotone" className="text-[var(--color-ink-soft)]" />
                   <span>{"All Recipes"}</span>
@@ -442,7 +468,7 @@ export default function Navbar({
                 <button
                   type="button"
                   onClick={handleOpenAI}
-                  className="w-full flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-semibold text-[var(--color-terracotta-text)] bg-[var(--color-terracotta-soft)] text-left transition-colors"
+                  className="w-full flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-semibold text-[var(--color-terracotta-text)] bg-[var(--color-terracotta-soft)] text-left active:scale-[0.98] transition-[transform,opacity] duration-150"
                 >
                   <Sparkle size={18} weight="duotone" />
                   <span>{"AI Chef Studio"}</span>
@@ -451,7 +477,7 @@ export default function Navbar({
                 <Link
                   href="/request-recipe"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-medium text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] transition-colors"
+                  className="flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-medium text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] active:scale-[0.98] transition-[transform,opacity] duration-150"
                 >
                   <NotePencil size={18} weight="duotone" className="text-[var(--color-ink-soft)]" />
                   <span>{"Request a Recipe"}</span>

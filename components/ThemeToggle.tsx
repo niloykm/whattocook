@@ -37,7 +37,7 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
           : "Switch to dark theme"
       }
       aria-pressed={isDark}
-      className={`min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] hover:border-[var(--color-border-strong)] active:scale-[0.97] transition-[transform,background-color,border-color] duration-150 ${className}`}
+      className={`min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] hover:border-[var(--color-border-strong)] active:scale-[0.97] transition-[transform,opacity] duration-150 ${className}`}
     >
       {isDark ? (
         <Sun size={18} weight="duotone" className="text-[var(--color-turmeric)]" />

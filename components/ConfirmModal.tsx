@@ -1,8 +1,10 @@
 "use client";
 
+import { useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "@phosphor-icons/react";
-import { BACKDROP_VARIANTS, MODAL_VARIANTS } from "@/lib/motion";
+import { BACKDROP_VARIANTS, MODAL_VARIANTS, getVariants, useSafeReducedMotion } from "@/lib/motion";
+import { useModalEffects } from "@/lib/scrollLock";
 
 interface ConfirmModalProps {
   isOpen: boolean;
@@ -23,11 +25,23 @@ export default function ConfirmModal({
   onConfirm,
   onCancel,
 }: ConfirmModalProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const reduced = useSafeReducedMotion();
+
+  useModalEffects({
+    isOpen,
+    onClose: onCancel,
+    containerRef: dialogRef,
+    lockScroll: true,
+    trapFocus: true,
+  });
+
   return (
-    <AnimatePresence>
+    <AnimatePresence mode="wait">
       {isOpen && (
         <motion.div
-          variants={BACKDROP_VARIANTS}
+          key="confirm-modal-backdrop"
+          variants={getVariants(BACKDROP_VARIANTS, reduced)}
           initial="hidden"
           animate="visible"
           exit="exit"
@@ -35,9 +49,12 @@ export default function ConfirmModal({
           onClick={onCancel}
         >
           <motion.div
+            ref={dialogRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
-            variants={MODAL_VARIANTS}
+            aria-labelledby="confirm-modal-title"
+            variants={getVariants(MODAL_VARIANTS, reduced)}
             initial="hidden"
             animate="visible"
             exit="exit"
@@ -46,7 +63,10 @@ export default function ConfirmModal({
           >
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1.5">
-                <h3 className="font-display text-xl font-semibold text-[var(--color-ink)]">
+                <h3
+                  id="confirm-modal-title"
+                  className="font-display text-xl font-semibold text-[var(--color-ink)]"
+                >
                   {title}
                 </h3>
                 <p className="text-sm text-[var(--color-ink-soft)] leading-relaxed">{message}</p>
@@ -55,7 +75,7 @@ export default function ConfirmModal({
                 type="button"
                 onClick={onCancel}
                 aria-label="Close"
-                className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-full text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] transition-colors shrink-0"
+                className="min-w-[44px] min-h-[44px] lg:min-w-[38px] lg:min-h-[38px] flex items-center justify-center rounded-full text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] active:scale-[0.97] transition-[transform,opacity] duration-150 shrink-0"
               >
                 <X size={18} weight="bold" />
               </button>

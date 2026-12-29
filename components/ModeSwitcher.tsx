@@ -4,7 +4,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { Sparkle, Clock, CookingPot, Heart, Flame } from "@phosphor-icons/react";
 import { DecisionMode } from "@/types/culinary";
-import { SPRING } from "@/lib/motion";
+import { SPRING, INSTANT, useSafeReducedMotion } from "@/lib/motion";
 
 interface ModeSwitcherProps {
   currentMode: DecisionMode;
@@ -12,6 +12,7 @@ interface ModeSwitcherProps {
 }
 
 export default function ModeSwitcher({ currentMode, onSelectMode }: ModeSwitcherProps) {
+  const reduced = useSafeReducedMotion();
 
 const MODE_OPTIONS: {
   id: DecisionMode;
@@ -42,7 +43,7 @@ const MODE_OPTIONS: {
             type="button"
             aria-selected={active}
             onClick={() => onSelectMode(id)}
-            className={`relative shrink-0 sm:flex-1 min-h-[42px] px-3.5 py-2 rounded-full text-xs sm:text-[13px] font-medium flex items-center justify-center gap-1.5 transition-colors duration-150 ${
+            className={`relative shrink-0 sm:flex-1 min-h-[44px] lg:min-h-[42px] px-3.5 py-2 rounded-full text-xs sm:text-[13px] font-medium flex items-center justify-center gap-1.5 active:scale-[0.97] transition-[transform,opacity] duration-150 ${
               active
                 ? "text-[var(--color-terracotta-text)] font-semibold"
                 : "text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]"
@@ -51,7 +52,7 @@ const MODE_OPTIONS: {
             {active && (
               <motion.span
                 layoutId="active-decision-mode"
-                transition={SPRING}
+                transition={reduced ? INSTANT : SPRING}
                 className="absolute inset-0 rounded-full bg-[var(--color-card)] border border-[var(--color-border)] shadow-xs"
                 aria-hidden="true"
               />

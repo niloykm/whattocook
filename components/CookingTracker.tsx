@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ChefHat,
@@ -24,6 +24,14 @@ import {
   updateIngredientProgress,
 } from "@/app/actions/user";
 import { getAccessToken } from "@/lib/clientAuth";
+import {
+  BACKDROP_VARIANTS,
+  MODAL_VARIANTS,
+  INSTANT,
+  getVariants,
+  useSafeReducedMotion,
+} from "@/lib/motion";
+import { useModalEffects } from "@/lib/scrollLock";
 
 export default function CookingTracker() {
   const { user } = useActiveUser();
@@ -42,6 +50,16 @@ export default function CookingTracker() {
     title: "",
     message: "",
     onConfirm: (() => {}) as () => void,
+  });
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const reduced = useSafeReducedMotion();
+
+  useModalEffects({
+    isOpen: isOpen && !alert.isOpen && !confirm.isOpen,
+    onClose: () => setIsOpen(false),
+    containerRef: dialogRef,
+    lockScroll: true,
+    trapFocus: true,
   });
 
   // Fetch active cooking progress when user is logged in
@@ -79,9 +97,10 @@ export default function CookingTracker() {
     <>
       {/* Floating Tracker Bubble — stacked cleanly above bottom-right ChatBot */}
       <motion.div
-        initial={{ scale: 0, opacity: 0 }}
+        initial={reduced ? { opacity: 0 } : { scale: 0, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0, opacity: 0 }}
+        exit={reduced ? { opacity: 0 } : { scale: 0, opacity: 0 }}
+        transition={reduced ? INSTANT : undefined}
         className="fixed bottom-24 right-3 sm:bottom-24 sm:right-6 z-[140] pointer-events-auto"
       >
         <div className="relative">
@@ -110,22 +129,29 @@ export default function CookingTracker() {
       </motion.div>
 
       {/* Main Modal */}
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         {isOpen && (
-          <div
+          <motion.div
+            key="cooking-tracker-backdrop"
+            variants={getVariants(BACKDROP_VARIANTS, reduced)}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
             className="fixed inset-0 z-[160] flex items-end sm:items-center justify-center p-4 sm:p-6 bg-stone-950/50 backdrop-blur-sm"
             onClick={(e) => {
               if (e.target === e.currentTarget) setIsOpen(false);
             }}
           >
             <motion.div
+              ref={dialogRef}
+              tabIndex={-1}
               role="dialog"
               aria-modal="true"
               aria-label="Cooking Mode Tracker"
-              initial={{ y: 40, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 40, opacity: 0 }}
-              transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+              variants={getVariants(MODAL_VARIANTS, reduced)}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
               className="bg-white rounded-xl shadow-2xl border border-stone-200 w-full max-w-2xl h-[85vh] sm:h-[75vh] overflow-hidden flex flex-col"
             >
               {/* Header */}
@@ -162,7 +188,7 @@ export default function CookingTracker() {
                         type="button"
                         key={item.id}
                         onClick={() => setSelectedIndex(idx)}
-                        className={`min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap border active:scale-95 ${
+                        className={`min-h-[44px] lg:min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-[transform,opacity] duration-150 whitespace-nowrap border active:scale-95 ${
                           selectedIndex === idx
                             ? "bg-orange-700 text-white border-orange-700"
                             : "bg-white border-stone-200 text-stone-700 hover:bg-stone-100"
@@ -196,8 +222,9 @@ export default function CookingTracker() {
                         </p>
                         <div className="flex gap-3 mt-3">
                           <button
+                            type="button"
                             onClick={() => setShowProgress(!showProgress)}
-                            className="text-xs font-bold text-red-600 flex items-center gap-1 hover:underline"
+                            className="min-h-[44px] lg:min-h-0 text-xs font-bold text-red-600 flex items-center gap-1 hover:underline active:scale-[0.97] transition-transform duration-150"
                           >
                             {showProgress ? (
                               <ShoppingCart size={14} />
@@ -280,7 +307,7 @@ export default function CookingTracker() {
                                       );
                                       refreshProgress();
                                     }}
-                                    className={`flex items-center gap-3 p-3.5 rounded-lg border transition-colors text-left active:scale-[0.98] ${
+                                    className={`flex items-center gap-3 p-3.5 rounded-lg border transition-[transform,opacity] duration-150 text-left active:scale-[0.98] ${
                                       isHave
                                         ? "bg-orange-50 border-orange-200 text-orange-900"
                                         : "bg-white border-stone-200 hover:border-stone-300 text-stone-800"
@@ -341,7 +368,7 @@ export default function CookingTracker() {
                                     );
                                     refreshProgress();
                                   }}
-                                  className={`w-full text-left p-4 rounded-lg transition-colors border active:scale-[0.99] ${
+                                  className={`w-full text-left p-4 rounded-lg transition-[transform,opacity] duration-150 border active:scale-[0.99] ${
                                     isDone
                                       ? "bg-lime-50/70 border-lime-200 text-stone-700"
                                       : "bg-white border-stone-200 hover:border-stone-300 text-stone-800"
@@ -398,7 +425,7 @@ export default function CookingTracker() {
                       },
                     });
                   }}
-                  className="flex-1 min-h-[44px] py-2.5 px-4 bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 transition-colors"
+                  className="flex-1 min-h-[44px] py-2.5 px-4 bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-[transform,opacity] duration-150"
                 >
                   <Trash2 size={16} />
                   <span>Stop Cooking</span>
@@ -417,14 +444,14 @@ export default function CookingTracker() {
                     });
                     refreshProgress();
                   }}
-                  className="flex-[2] min-h-[44px] py-2.5 px-4 bg-orange-700 hover:bg-orange-800 text-white rounded-lg font-semibold text-sm transition-colors flex items-center justify-center gap-2"
+                  className="flex-[2] min-h-[44px] py-2.5 px-4 bg-orange-700 hover:bg-orange-800 text-white rounded-lg font-semibold text-sm active:scale-[0.98] transition-[transform,opacity] duration-150 flex items-center justify-center gap-2"
                 >
                   <CheckCircle2 size={16} />
                   <span>Complete Dish</span>
                 </button>
               </div>
             </motion.div>
-          </div>
+          </motion.div>
         )}
       </AnimatePresence>
       <AlertModal

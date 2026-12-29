@@ -3,7 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { X } from "@phosphor-icons/react";
-import { SPRING } from "@/lib/motion";
+import { SPRING, INSTANT, useSafeReducedMotion } from "@/lib/motion";
 
 type CategoryStats = {
   name: string;
@@ -31,15 +31,16 @@ export default function CategoryFilters({
   clearFilters,
 }: CategoryFiltersProps) {
   const buttonRefs = useRef<{ [key: string]: HTMLButtonElement | null }>({});
+  const reduced = useSafeReducedMotion();
 
   useEffect(() => {
     const key = selectedCategory || "all";
     buttonRefs.current[key]?.scrollIntoView({
-      behavior: "smooth",
+      behavior: reduced ? "auto" : "smooth",
       block: "nearest",
       inline: "center",
     });
-  }, [selectedCategory]);
+  }, [selectedCategory, reduced]);
 
   const handleClick = (catName: string | null, type?: string) => {
     if (redirectToAllRecipes) {
@@ -63,7 +64,7 @@ export default function CategoryFilters({
         type="button"
         aria-pressed={selectedCategory === null}
         onClick={() => handleClick(null)}
-        className={`relative shrink-0 inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors duration-150 ${
+        className={`relative shrink-0 inline-flex items-center gap-1.5 min-h-[44px] lg:min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-medium border active:scale-[0.97] transition-[transform,opacity] duration-150 ${
           selectedCategory === null
             ? "border-[var(--color-terracotta)] text-[var(--color-terracotta-text)] font-semibold"
             : "border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink-soft)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-ink)]"
@@ -72,7 +73,7 @@ export default function CategoryFilters({
         {selectedCategory === null && (
           <motion.span
             layoutId="active-category-tab"
-            transition={SPRING}
+            transition={reduced ? INSTANT : SPRING}
             className="absolute inset-0 rounded-full bg-[var(--color-terracotta-soft)]"
             aria-hidden="true"
           />
@@ -96,7 +97,7 @@ export default function CategoryFilters({
             type="button"
             aria-pressed={active}
             onClick={() => handleClick(cat.name, cat.type)}
-            className={`relative shrink-0 inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors duration-150 ${
+            className={`relative shrink-0 inline-flex items-center gap-1.5 min-h-[44px] lg:min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-medium border active:scale-[0.97] transition-[transform,opacity] duration-150 ${
               active
                 ? "border-[var(--color-terracotta)] text-[var(--color-terracotta-text)] font-semibold"
                 : "border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink-soft)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-ink)]"
@@ -105,7 +106,7 @@ export default function CategoryFilters({
             {active && (
               <motion.span
                 layoutId="active-category-tab"
-                transition={SPRING}
+                transition={reduced ? INSTANT : SPRING}
                 className="absolute inset-0 rounded-full bg-[var(--color-terracotta-soft)]"
                 aria-hidden="true"
               />
@@ -128,7 +129,7 @@ export default function CategoryFilters({
         <button
           type="button"
           onClick={clearFilters}
-          className="shrink-0 inline-flex items-center gap-1 min-h-[38px] px-3 py-1.5 rounded-full text-xs font-medium text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] transition-colors"
+          className="shrink-0 inline-flex items-center gap-1 min-h-[44px] lg:min-h-[38px] px-3 py-1.5 rounded-full text-xs font-medium text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] active:scale-[0.97] transition-[transform,opacity] duration-150"
         >
           <X size={12} weight="bold" />
           <span>{"Clear"}</span>

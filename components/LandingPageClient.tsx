@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
@@ -16,6 +16,13 @@ import AppAdminPanel from "../components/AppAdminPanel";
 import CategoryFilters from "../components/CategoryFilters";
 import RecipesGrid from "../components/RecipesGrid";
 import { API_PATHS } from "../lib/api-paths";
+import {
+  BACKDROP_VARIANTS,
+  MODAL_VARIANTS,
+  getVariants,
+  useSafeReducedMotion,
+} from "@/lib/motion";
+import { useModalEffects } from "@/lib/scrollLock";
 
 type Recipe = {
   id: string;
@@ -108,6 +115,16 @@ export default function LandingPageClient({
   const [importId, setImportId] = useState("");
   const [importing, setImporting] = useState(false);
   const [importMsg, setImportMsg] = useState("");
+  const videoDialogRef = useRef<HTMLDivElement>(null);
+  const reduced = useSafeReducedMotion();
+
+  useModalEffects({
+    isOpen: Boolean(selectedVideo),
+    onClose: () => setSelectedVideo(null),
+    containerRef: videoDialogRef,
+    lockScroll: true,
+    trapFocus: true,
+  });
 
   useEffect(() => {
     const id = setTimeout(() => setDebouncedPantry(pantry.slice()), 200);
@@ -472,7 +489,7 @@ export default function LandingPageClient({
             <div className="mt-10 sm:mt-12 lg:mt-16 text-center">
               <Link
                 href="/recipes"
-                className="inline-flex items-center gap-2 sm:gap-3 px-6 py-3.5 sm:px-8 sm:py-4 lg:px-10 lg:py-5 bg-white border-2 border-slate-200 text-slate-900 rounded-xl sm:rounded-2xl text-sm sm:text-base lg:text-lg font-black hover:bg-gradient-to-r hover:from-red-50 hover:to-orange-50 hover:border-red-300 transition-[transform,opacity,background-color,border-color] shadow-md hover:shadow-xl active:scale-95 group min-h-[48px]"
+                className="inline-flex items-center gap-2 sm:gap-3 px-6 py-3.5 sm:px-8 sm:py-4 lg:px-10 lg:py-5 bg-white border-2 border-slate-200 text-slate-900 rounded-xl sm:rounded-2xl text-sm sm:text-base lg:text-lg font-black hover:bg-gradient-to-r hover:from-red-50 hover:to-orange-50 hover:border-red-300 transition-[transform,opacity] duration-150 shadow-md hover:shadow-xl active:scale-95 group min-h-[48px]"
               >
                 {"Explore All Recipes"}
                 <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6 group-hover:translate-x-2 transition-transform" />
@@ -483,25 +500,35 @@ export default function LandingPageClient({
       </main>
 
       {/* Video Modal */}
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         {selectedVideo && (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            key="landing-video-backdrop"
+            variants={getVariants(BACKDROP_VARIANTS, reduced)}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
             className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
             onClick={() => setSelectedVideo(null)}
           >
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
+              ref={videoDialogRef}
+              tabIndex={-1}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Recipe video"
+              variants={getVariants(MODAL_VARIANTS, reduced)}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
               className="relative w-full max-w-5xl aspect-video bg-black rounded-3xl overflow-hidden shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               <button
+                type="button"
+                aria-label="Close video"
                 onClick={() => setSelectedVideo(null)}
-                className="absolute top-4 right-4 z-10 p-2 bg-white/10 hover:bg-white/20 text-white rounded-full transition-colors"
+                className="absolute top-4 right-4 z-10 min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 flex items-center justify-center p-2 bg-white/10 hover:bg-white/20 text-white rounded-full active:scale-[0.97] transition-[transform,opacity] duration-150"
               >
                 <X size={24} />
               </button>

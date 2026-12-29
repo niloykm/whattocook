@@ -13,6 +13,13 @@ import {
 import { Heart as HeartIcon } from "lucide-react";
 import supabase from "@/lib/supabaseClient";
 import ingredientsData from "../lib/ingredients.json";
+import {
+  EASE,
+  INSTANT,
+  PRESS,
+  useFinePointer,
+  useSafeReducedMotion,
+} from "@/lib/motion";
 
 type Recipe = {
   id: string;
@@ -63,6 +70,8 @@ export default function RecipeCardClean({
   const [wishlistLoading, setWishlistLoading] = useState<
     Record<string, boolean>
   >({});
+  const finePointer = useFinePointer();
+  const reduced = useSafeReducedMotion();
 
   useEffect(() => {
     if (!supabase) return;
@@ -300,18 +309,18 @@ export default function RecipeCardClean({
 
   return (
     <motion.article
-      initial={{ opacity: 0, scale: 0.98 }}
+      initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
       animate={{ opacity: 1, scale: 1 }}
-      whileHover={{ y: -8, scale: 1.02 }}
-      transition={{ duration: 0.2 }}
-      className="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-2xl border border-slate-100/80 transition-[transform,opacity,background-color,border-color] duration-300 group"
+      whileHover={finePointer && !reduced ? { y: -8, scale: 1.02 } : undefined}
+      transition={reduced ? INSTANT : { duration: 0.32, ease: EASE }}
+      className="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-2xl border border-slate-100/80 transition-[transform,opacity] duration-300 group"
     >
       <div className="relative h-56 overflow-hidden bg-slate-50">
         {thumbnail ? (
           <img
             src={thumbnail}
             alt={title}
-            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
           <div className="w-full h-full bg-slate-100">
@@ -322,7 +331,7 @@ export default function RecipeCardClean({
         {/* Match Badge Overlay */}
         <div className="absolute top-4 left-4 z-10">
           <div
-            className={`px-3 py-1.5 rounded-full font-black text-[10px] uppercase tracking-wider shadow-lg transition-[transform,opacity,background-color,border-color] duration-500 ${
+            className={`px-3 py-1.5 rounded-full font-black text-[10px] uppercase tracking-wider shadow-lg transition-[transform,opacity] duration-300 ${
               pct > 80
                 ? "bg-emerald-500 text-white"
                 : pct > 50
@@ -351,8 +360,8 @@ export default function RecipeCardClean({
         {recipe.youtubeId && (
           <div className="absolute inset-0 bg-black/10">
             <motion.div
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
+              whileHover={finePointer && !reduced ? { scale: 1.1 } : undefined}
+              whileTap={reduced ? undefined : { scale: 0.9, transition: PRESS }}
               className="w-16 h-16 bg-white/95 backdrop-blur-md rounded-full flex items-center justify-center shadow-xl border-2 border-white/50 cursor-pointer"
               onClick={() => onOpenVideo(recipe.youtubeId!)}
             >
@@ -454,7 +463,7 @@ export default function RecipeCardClean({
               <button
                 onClick={toggleFavorite}
                 disabled={isFavLoading}
-                className="p-2 rounded-xl hover:bg-red-50 transition-[transform,opacity,background-color,border-color] active:scale-95 border-2 border-transparent hover:border-red-200 disabled:opacity-70"
+                className="min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 flex items-center justify-center p-2 rounded-xl hover:bg-red-50 transition-[transform,opacity] duration-150 active:scale-95 border-2 border-transparent hover:border-red-200 disabled:opacity-70"
                 title={
                   "Add to favorites"
                 }
@@ -475,7 +484,7 @@ export default function RecipeCardClean({
                 <a
                   href={recipe.youtubeUrl}
                   target="_blank"
-                  className="p-2 rounded-xl hover:bg-red-50 text-slate-400 hover:text-red-600 transition-[transform,opacity,background-color,border-color] active:scale-95 border-2 border-transparent hover:border-red-200"
+                  className="min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 flex items-center justify-center p-2 rounded-xl hover:bg-red-50 text-slate-400 hover:text-red-600 transition-[transform,opacity] duration-150 active:scale-95 border-2 border-transparent hover:border-red-200"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <ExternalLink size={16} />

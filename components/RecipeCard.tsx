@@ -105,7 +105,7 @@ export default function RecipeCard({
             <button
               type="button"
               onClick={() => onCookThis(recipe)}
-              className="inline-flex items-center gap-1 min-h-[34px] px-3 py-1 rounded-full bg-[var(--color-terracotta-soft)] text-[var(--color-terracotta-text)] hover:bg-[var(--color-terracotta)] hover:text-white text-xs font-semibold active:scale-[0.97] transition-[transform,background-color,color] duration-150"
+              className="inline-flex items-center gap-1 min-h-[44px] lg:min-h-[34px] px-3 py-1 rounded-full bg-[var(--color-terracotta-soft)] text-[var(--color-terracotta-text)] hover:bg-[var(--color-terracotta)] hover:text-white text-xs font-semibold active:scale-[0.97] transition-[transform,opacity] duration-150"
             >
               <span>{"Cook"}</span>
               <ArrowRight size={12} weight="bold" />
@@ -113,7 +113,7 @@ export default function RecipeCard({
           ) : (
             <Link
               href={`/recipes/${recipe.slug}`}
-              className="inline-flex items-center gap-1 min-h-[34px] px-3 py-1 rounded-full bg-[var(--color-terracotta-soft)] text-[var(--color-terracotta-text)] hover:bg-[var(--color-terracotta)] hover:text-white text-xs font-semibold transition-colors duration-150"
+              className="inline-flex items-center gap-1 min-h-[44px] lg:min-h-[34px] px-3 py-1 rounded-full bg-[var(--color-terracotta-soft)] text-[var(--color-terracotta-text)] hover:bg-[var(--color-terracotta)] hover:text-white text-xs font-semibold active:scale-[0.97] transition-[transform,opacity] duration-150"
             >
               <span>{"Cook"}</span>
               <ArrowRight size={12} weight="bold" />

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -26,7 +26,15 @@ import {
   filterAndRankRecipes,
 } from "@/data/recipes";
 import { Recipe, DecisionMode } from "@/types/culinary";
-import { BACKDROP_VARIANTS, SHEET_BOTTOM_VARIANTS, EASE } from "@/lib/motion";
+import {
+  BACKDROP_VARIANTS,
+  SHEET_BOTTOM_VARIANTS,
+  EASE,
+  INSTANT,
+  getVariants,
+  useSafeReducedMotion,
+} from "@/lib/motion";
+import { useModalEffects } from "@/lib/scrollLock";
 
 const INITIAL_BATCH = 18;
 const LOAD_STEP = 18;
@@ -46,21 +54,21 @@ export default function HomePage() {
   const [isRecipeModalOpen, setIsRecipeModalOpen] = useState(false);
   const [isAIChefOpen, setIsAIChefOpen] = useState(false);
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+  const mobileDrawerRef = useRef<HTMLDivElement>(null);
+  const reduced = useSafeReducedMotion();
 
   const bdCount = useMemo(
     () => RECIPES.filter((r) => ["Bangladeshi", "Indian"].includes(r.cuisine)).length,
     []
   );
 
-  // Close mobile drawer on Escape
-  useEffect(() => {
-    if (!isMobileFilterOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsMobileFilterOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [isMobileFilterOpen]);
+  useModalEffects({
+    isOpen: isMobileFilterOpen,
+    onClose: () => setIsMobileFilterOpen(false),
+    containerRef: mobileDrawerRef,
+    lockScroll: true,
+    trapFocus: true,
+  });
 
   // Persist selected pantry in localStorage
   useEffect(() => {
@@ -123,7 +131,7 @@ export default function HomePage() {
     e.preventDefault();
     setSearchQuery(heroSearch.trim());
     const el = document.getElementById("recipes-grid");
-    if (el) el.scrollIntoView({ behavior: "smooth" });
+    if (el) el.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
   };
 
   const sectionHeading =
@@ -148,7 +156,7 @@ export default function HomePage() {
         setShowSuggestions={setShowSuggestions}
         handleSearchEnter={() => {
           const el = document.getElementById("recipes-grid");
-          if (el) el.scrollIntoView({ behavior: "smooth" });
+          if (el) el.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
         }}
         onSelectSuggestion={(s) => {
           const found = RECIPES.find((r) => r.slug === s.slug);
@@ -166,9 +174,9 @@ export default function HomePage() {
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
           {/* Left editorial column (7 cols) */}
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, ease: EASE }}
+            transition={reduced ? INSTANT : { duration: 0.3, ease: EASE }}
             className="lg:col-span-7 space-y-5"
           >
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--color-terracotta-soft)] border border-[var(--color-border)] text-xs font-semibold text-[var(--color-terracotta-text)]">
@@ -247,9 +255,9 @@ export default function HomePage() {
 
           {/* Right culinary photograph (5 cols) */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.98 }}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.34, ease: EASE }}
+            transition={reduced ? INSTANT : { duration: 0.34, ease: EASE }}
             className="lg:col-span-5"
           >
             <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden border border-[var(--color-border)] bg-[var(--color-surface-subtle)] shadow-sm">
@@ -348,7 +356,7 @@ export default function HomePage() {
                     setHeroSearch("");
                     setCurrentMode("pantry-match");
                   }}
-                  className="self-start sm:self-auto inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-full text-xs font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] border border-[var(--color-border)] transition-colors"
+                  className="self-start sm:self-auto inline-flex items-center gap-1.5 min-h-[44px] lg:min-h-[38px] px-3 py-1.5 rounded-full text-xs font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] border border-[var(--color-border)] active:scale-[0.97] transition-[transform,opacity] duration-150"
                 >
                   <ArrowCounterClockwise size={13} weight="bold" />
                   <span>{"Reset filters"}</span>
@@ -438,10 +446,11 @@ export default function HomePage() {
       </main>
 
       {/* Mobile Slide-Up Pantry Drawer */}
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         {isMobileFilterOpen && (
           <motion.div
-            variants={BACKDROP_VARIANTS}
+            key="mobile-pantry-backdrop"
+            variants={getVariants(BACKDROP_VARIANTS, reduced)}
             initial="hidden"
             animate="visible"
             exit="exit"
@@ -451,10 +460,12 @@ export default function HomePage() {
             }}
           >
             <motion.div
+              ref={mobileDrawerRef}
+              tabIndex={-1}
               role="dialog"
               aria-modal="true"
               aria-label={"Select kitchen ingredients"}
-              variants={SHEET_BOTTOM_VARIANTS}
+              variants={getVariants(SHEET_BOTTOM_VARIANTS, reduced)}
               initial="hidden"
               animate="visible"
               exit="exit"
@@ -468,7 +479,7 @@ export default function HomePage() {
                   type="button"
                   onClick={() => setIsMobileFilterOpen(false)}
                   aria-label={"Close pantry filter"}
-                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink)]"
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink)] active:scale-[0.97] transition-transform duration-150"
                 >
                   <X size={18} weight="bold" />
                 </button>

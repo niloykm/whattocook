@@ -5,9 +5,11 @@ import Link from "next/link";
 import { ArrowUpRight, EnvelopeSimple } from "@phosphor-icons/react";
 import WhatToCookLogo from "./WhatToCookLogo";
 import { RECIPES } from "@/data/recipes";
+import { useSafeReducedMotion } from "@/lib/motion";
 
 export default function Footer() {
   const totalCount = RECIPES.length;
+  const reduced = useSafeReducedMotion();
 
   return (
     <footer className="mt-16 border-t border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-ink)]">
@@ -21,7 +23,7 @@ export default function Footer() {
               className="inline-flex items-center group"
               onClick={() => {
                 if (typeof window !== "undefined" && window.location.pathname === "/") {
-                  window.scrollTo({ top: 0, behavior: "smooth" });
+                  window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
                 }
               }}
             >
@@ -50,7 +52,7 @@ export default function Footer() {
                 <li>
                   <Link
                     href="/"
-                    className="text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] transition-colors"
+                    className="relative before:absolute before:-inset-x-2 before:-inset-y-3 lg:before:hidden inline-flex items-center text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] transition-opacity duration-150"
                   >
                     {"Pantry Matcher"}
                   </Link>
@@ -58,7 +60,7 @@ export default function Footer() {
                 <li>
                   <Link
                     href="/recipes"
-                    className="text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] transition-colors"
+                    className="relative before:absolute before:-inset-x-2 before:-inset-y-3 lg:before:hidden inline-flex items-center text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] transition-opacity duration-150"
                   >
                     {"All Recipes"}
                   </Link>
@@ -66,7 +68,7 @@ export default function Footer() {
                 <li>
                   <Link
                     href="/request-recipe"
-                    className="text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] transition-colors"
+                    className="relative before:absolute before:-inset-x-2 before:-inset-y-3 lg:before:hidden inline-flex items-center text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] transition-opacity duration-150"
                   >
                     {"Request a Recipe"}
                   </Link>
@@ -74,7 +76,7 @@ export default function Footer() {
                 <li>
                   <Link
                     href="/request-recipe/submit"
-                    className="text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] transition-colors"
+                    className="relative before:absolute before:-inset-x-2 before:-inset-y-3 lg:before:hidden inline-flex items-center text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] transition-opacity duration-150"
                   >
                     {"Submit Yours"}
                   </Link>
@@ -92,7 +94,7 @@ export default function Footer() {
                     href="https://niloykm.vercel.app"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] transition-colors"
+                    className="relative before:absolute before:-inset-x-2 before:-inset-y-3 lg:before:hidden inline-flex items-center gap-1 text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] transition-opacity duration-150"
                   >
                     <span>Niloy Kumar Mohonta</span>
                     <ArrowUpRight size={13} weight="bold" />
@@ -101,7 +103,7 @@ export default function Footer() {
                 <li>
                   <a
                     href="mailto:niloykumarmohonta@gmail.com"
-                    className="inline-flex items-center gap-1.5 text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] transition-colors break-all"
+                    className="relative before:absolute before:-inset-x-2 before:-inset-y-3 lg:before:hidden inline-flex items-center gap-1.5 text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] transition-opacity duration-150 break-all"
                   >
                     <EnvelopeSimple size={14} weight="duotone" className="shrink-0" />
                     <span>{"Contact"}</span>

@@ -21,6 +21,7 @@ import {
   CatalogFacets,
   normalizeIngredient,
 } from "@/data/recipesData";
+import { useSafeReducedMotion } from "@/lib/motion";
 
 type ApiRecipe = {
   id: number;
@@ -74,6 +75,7 @@ export default function AllRecipesClient({
   const [page, setPage] = useState(1);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [isAIChefOpen, setIsAIChefOpen] = useState(false);
+  const reduced = useSafeReducedMotion();
 
   // Hydrate initial filters from URL query string
   useEffect(() => {
@@ -175,7 +177,7 @@ export default function AllRecipesClient({
     const clamped = Math.max(1, Math.min(totalPages, nextPage));
     setPage(clamped);
     const el = document.getElementById("catalog-grid-top");
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (el) el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
   };
 
   const clearFilters = () => {
@@ -226,7 +228,7 @@ export default function AllRecipesClient({
         setShowSuggestions={setShowSuggestions}
         handleSearchEnter={() => {
           const el = document.getElementById("catalog-grid-top");
-          if (el) el.scrollIntoView({ behavior: "smooth" });
+          if (el) el.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
         }}
         onOpenAIChef={() => setIsAIChefOpen(true)}
       />
@@ -292,7 +294,7 @@ export default function AllRecipesClient({
                     setPage(1);
                   }}
                   placeholder={"Search dishes or ingredients..."}
-                  className="w-full min-h-[34px] bg-transparent outline-none text-xs sm:text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)]"
+                  className="w-full min-h-[44px] lg:min-h-[34px] bg-transparent outline-none text-xs sm:text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)]"
                 />
                 {searchQuery && (
                   <button
@@ -302,7 +304,7 @@ export default function AllRecipesClient({
                       setSearchQuery("");
                       setPage(1);
                     }}
-                    className="p-1 text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+                    className="min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 flex items-center justify-center p-1 text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] active:scale-[0.97] transition-[transform,opacity] duration-150"
                   >
                     <X size={13} weight="bold" />
                   </button>
@@ -394,7 +396,7 @@ export default function AllRecipesClient({
                       setSelectedDietary(active ? null : d.name);
                       setPage(1);
                     }}
-                    className={`inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+                    className={`relative before:absolute before:-inset-x-1 before:-inset-y-1.5 lg:before:hidden inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1 rounded-full text-xs font-medium border active:scale-[0.97] transition-[transform,opacity] duration-150 ${
                       active
                         ? "bg-[var(--color-coriander-soft)] border-[var(--color-coriander)] text-[var(--color-coriander-text)] font-semibold"
                         : "bg-[var(--color-surface)] border-[var(--color-border)] text-[var(--color-ink-soft)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-ink)]"
@@ -416,7 +418,7 @@ export default function AllRecipesClient({
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="ml-auto inline-flex items-center gap-1 min-h-[34px] px-3 py-1 rounded-full text-xs font-semibold text-[var(--color-terracotta-text)] hover:bg-[var(--color-terracotta-soft)] transition-colors"
+                  className="ml-auto inline-flex items-center gap-1 min-h-[44px] lg:min-h-[34px] px-3 py-1 rounded-full text-xs font-semibold text-[var(--color-terracotta-text)] hover:bg-[var(--color-terracotta-soft)] active:scale-[0.97] transition-[transform,opacity] duration-150"
                 >
                   <ArrowCounterClockwise size={13} weight="bold" />
                   <span>{"Reset all"}</span>
@@ -458,7 +460,7 @@ export default function AllRecipesClient({
                 onClick={() => goToPage(safePage - 1)}
                 disabled={safePage === 1}
                 aria-label={"Previous page"}
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] disabled:opacity-35 transition-colors"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] disabled:opacity-35 active:scale-[0.97] transition-[transform,opacity] duration-150"
               >
                 <CaretLeft size={16} weight="bold" />
               </button>
@@ -477,7 +479,7 @@ export default function AllRecipesClient({
                     type="button"
                     onClick={() => goToPage(item)}
                     aria-current={item === safePage ? "page" : undefined}
-                    className={`min-w-[44px] min-h-[44px] px-2 rounded-full font-mono text-xs font-semibold tabular-nums border transition-colors ${
+                    className={`min-w-[44px] min-h-[44px] px-2 rounded-full font-mono text-xs font-semibold tabular-nums border active:scale-[0.97] transition-[transform,opacity] duration-150 ${
                       item === safePage
                         ? "bg-[var(--color-terracotta)] border-[var(--color-terracotta)] text-white"
                         : "bg-[var(--color-card)] border-[var(--color-border)] text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)]"
@@ -493,7 +495,7 @@ export default function AllRecipesClient({
                 onClick={() => goToPage(safePage + 1)}
                 disabled={safePage === totalPages}
                 aria-label={"Next page"}
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] disabled:opacity-35 transition-colors"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] disabled:opacity-35 active:scale-[0.97] transition-[transform,opacity] duration-150"
               >
                 <CaretRight size={16} weight="bold" />
               </button>

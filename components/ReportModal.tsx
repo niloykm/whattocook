@@ -1,8 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { X, CheckCircle } from "@phosphor-icons/react";
 import { API_PATHS } from "@/lib/api-paths";
+import { BACKDROP_VARIANTS, MODAL_VARIANTS, getVariants, useSafeReducedMotion } from "@/lib/motion";
+import { useModalEffects } from "@/lib/scrollLock";
 
 const PRESET_REASONS = [
   "Image is missing or incorrect",
@@ -16,9 +19,11 @@ const PRESET_REASONS = [
 export default function ReportModal({
   recipeId,
   onClose,
+  isOpen = true,
 }: {
   recipeId: number;
   onClose: () => void;
+  isOpen?: boolean;
 }) {
   const [reason, setReason] = useState(PRESET_REASONS[0]);
   const [details, setDetails] = useState("");
@@ -26,6 +31,16 @@ export default function ReportModal({
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const reduced = useSafeReducedMotion();
+
+  useModalEffects({
+    isOpen,
+    onClose,
+    containerRef: dialogRef,
+    lockScroll: true,
+    trapFocus: true,
+  });
 
   async function handleSubmit() {
     setLoading(true);
@@ -55,28 +70,44 @@ export default function ReportModal({
     "w-full min-h-[44px] px-3.5 py-2.5 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)] focus:border-[var(--color-terracotta)] transition-colors";
 
   return (
-    <div
-      className="fixed inset-0 z-[180] flex items-center justify-center bg-[#14110F]/65 backdrop-blur-xs p-4"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        className="w-full max-w-lg bg-[var(--color-card)] rounded-2xl shadow-2xl border border-[var(--color-border)] overflow-hidden"
-      >
-        <div className="bg-[#1C1714] px-6 py-4 flex items-center justify-between text-[#F5EFE8]">
-          <h3 className="font-display text-xl font-semibold">Report Recipe Issue</h3>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close report dialog"
-            className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-[#2B2420] hover:bg-[#3A312B] text-[#F5EFE8] transition-colors"
+    <AnimatePresence mode="wait">
+      {isOpen && (
+        <motion.div
+          key="report-modal-backdrop"
+          variants={getVariants(BACKDROP_VARIANTS, reduced)}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+          className="fixed inset-0 z-[180] flex items-center justify-center bg-[#14110F]/65 backdrop-blur-xs p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) onClose();
+          }}
+        >
+          <motion.div
+            ref={dialogRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="report-modal-title"
+            variants={getVariants(MODAL_VARIANTS, reduced)}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="w-full max-w-lg bg-[var(--color-card)] rounded-2xl shadow-2xl border border-[var(--color-border)] overflow-hidden"
           >
-            <X size={18} weight="bold" />
-          </button>
-        </div>
+            <div className="bg-[#1C1714] px-6 py-4 flex items-center justify-between text-[#F5EFE8]">
+              <h3 id="report-modal-title" className="font-display text-xl font-semibold">
+                Report Recipe Issue
+              </h3>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close report dialog"
+                className="min-w-[44px] min-h-[44px] lg:min-w-[40px] lg:min-h-[40px] flex items-center justify-center rounded-full bg-[#2B2420] hover:bg-[#3A312B] text-[#F5EFE8] active:scale-[0.97] transition-[transform,opacity] duration-150"
+              >
+                <X size={18} weight="bold" />
+              </button>
+            </div>
 
         <div className="p-6">
           {success ? (
@@ -159,7 +190,9 @@ export default function ReportModal({
             </div>
           )}
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

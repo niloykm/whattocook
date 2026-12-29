@@ -13,7 +13,13 @@ import {
 } from "@phosphor-icons/react";
 import { FEATURED_PANTRY_CATEGORIES } from "@/data/recipes";
 import IngredientImage from "./IngredientImage";
-import { SPRING, EASE } from "@/lib/motion";
+import {
+  SPRING,
+  MICRO,
+  INSTANT,
+  PRESS,
+  useSafeReducedMotion,
+} from "@/lib/motion";
 
 interface PantryFilterProps {
   selectedPantry: string[];
@@ -30,6 +36,7 @@ export default function PantryFilter({
 }: PantryFilterProps) {
   const [customInput, setCustomInput] = useState("");
   const [collapsedCategories, setCollapsedCategories] = useState<Record<string, boolean>>({});
+  const reduced = useSafeReducedMotion();
 
   const toggleCategoryCollapse = (category: string) => {
     setCollapsedCategories((prev) => ({
@@ -79,7 +86,7 @@ export default function PantryFilter({
           <button
             type="button"
             onClick={onClearPantry}
-            className="inline-flex items-center gap-1 min-h-[34px] px-2.5 py-1 text-xs font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] rounded-full transition-colors shrink-0"
+            className="inline-flex items-center gap-1 min-h-[44px] lg:min-h-[34px] px-2.5 py-1 text-xs font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] rounded-full active:scale-[0.97] transition-[transform,opacity] duration-150 shrink-0"
             title="Reset selected ingredients"
           >
             <ArrowCounterClockwise size={13} weight="bold" />
@@ -89,13 +96,14 @@ export default function PantryFilter({
       </div>
 
       {/* Live Match Counter + Selected Chips */}
-      <AnimatePresence initial={false}>
+      <AnimatePresence initial={false} mode="wait">
         {selectedPantry.length > 0 && (
           <motion.div
-            initial={{ opacity: 0, y: -4 }}
+            key="pantry-selected-summary"
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.2, ease: EASE }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+            transition={reduced ? INSTANT : MICRO}
             className="py-3 border-b border-[var(--color-border)] space-y-2.5"
           >
             {matchCount !== undefined && (
@@ -110,7 +118,7 @@ export default function PantryFilter({
                   key={item}
                   type="button"
                   onClick={() => onToggleIngredient(item)}
-                  className="inline-flex items-center gap-1.5 min-h-[30px] pl-1 pr-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--color-ink)] text-[var(--color-surface)] hover:opacity-90 active:scale-[0.97] transition-[transform,opacity] duration-150"
+                  className="relative before:absolute before:-inset-x-1 before:-inset-y-2 lg:before:hidden inline-flex items-center gap-1.5 min-h-[30px] pl-1 pr-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--color-ink)] text-[var(--color-surface)] hover:opacity-90 active:scale-[0.97] transition-[transform,opacity] duration-150"
                 >
                   <IngredientImage name={item} size="xs" className="rounded-full border-transparent" />
                   <span>{item}</span>
@@ -136,7 +144,7 @@ export default function PantryFilter({
                 type="button"
                 aria-expanded={!isCollapsed}
                 onClick={() => toggleCategoryCollapse(catGroup.category)}
-                className="w-full min-h-[34px] flex items-center justify-between text-left group"
+                className="w-full min-h-[44px] lg:min-h-[34px] flex items-center justify-between text-left group active:scale-[0.99] transition-transform duration-150"
               >
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-mono uppercase tracking-wider font-semibold text-[var(--color-ink-muted)] group-hover:text-[var(--color-ink)] transition-colors">
@@ -167,10 +175,9 @@ export default function PantryFilter({
                         key={item.id}
                         type="button"
                         aria-pressed={active}
-                        whileTap={{ scale: 0.96 }}
-                        transition={SPRING}
+                        whileTap={reduced ? undefined : { scale: 0.96, transition: PRESS }}
                         onClick={() => onToggleIngredient(item.id)}
-                        className={`inline-flex items-center gap-1.5 min-h-[38px] pl-1.5 pr-3 py-1 rounded-full text-xs font-medium border transition-colors duration-150 ${
+                        className={`relative before:absolute before:-inset-x-1 before:-inset-y-1 lg:before:hidden inline-flex items-center gap-1.5 min-h-[38px] pl-1.5 pr-3 py-1 rounded-full text-xs font-medium border transition-[transform,opacity] duration-150 ${
                           active
                             ? "bg-[var(--color-terracotta-soft)] text-[var(--color-terracotta-text)] border-[var(--color-terracotta)] font-semibold"
                             : "bg-[var(--color-surface)] text-[var(--color-ink-soft)] border-[var(--color-border)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-ink)]"
@@ -209,13 +216,13 @@ export default function PantryFilter({
               value={customInput}
               onChange={(e) => setCustomInput(e.target.value)}
               placeholder="Add ingredient (e.g. Ginger)"
-              className="w-full min-h-[40px] pl-8 pr-3 py-1.5 text-xs bg-[var(--color-surface)] border border-[var(--color-border)] rounded-full text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)] focus:border-[var(--color-terracotta)] transition-colors"
+              className="w-full min-h-[44px] lg:min-h-[40px] pl-8 pr-3 py-1.5 text-xs bg-[var(--color-surface)] border border-[var(--color-border)] rounded-full text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)] focus:border-[var(--color-terracotta)] transition-opacity duration-150"
             />
           </div>
           <button
             type="submit"
             disabled={!customInput.trim()}
-            className="min-h-[40px] px-3.5 py-1.5 text-xs font-semibold rounded-full bg-[var(--color-ink)] text-[var(--color-surface)] hover:opacity-90 disabled:opacity-35 disabled:pointer-events-none active:scale-[0.97] transition-[transform,opacity] duration-150 shrink-0 inline-flex items-center gap-1"
+            className="min-h-[44px] lg:min-h-[40px] px-3.5 py-1.5 text-xs font-semibold rounded-full bg-[var(--color-ink)] text-[var(--color-surface)] hover:opacity-90 disabled:opacity-35 disabled:pointer-events-none active:scale-[0.97] transition-[transform,opacity] duration-150 shrink-0 inline-flex items-center gap-1"
           >
             <Plus size={13} weight="bold" />
             <span>Add</span>

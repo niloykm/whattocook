@@ -16,6 +16,16 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { API_PATHS } from "@/lib/api-paths";
 import { useGlobalScrollCapture } from "./ScrollCaptureProvider";
+import {
+  EASE,
+  ENTRANCE,
+  EXIT,
+  INSTANT,
+  MICRO,
+  PRESS,
+  useSafeReducedMotion,
+} from "@/lib/motion";
+import { useModalEffects } from "@/lib/scrollLock";
 
 interface Message {
   role: "user" | "assistant";
@@ -33,6 +43,16 @@ export default function ChatBot() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const saveTimerRef = useRef<number | null>(null);
   const lastSavedCountRef = useRef<number>(0);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const reduced = useSafeReducedMotion();
+
+  useModalEffects({
+    isOpen,
+    onClose: () => setIsOpen(false),
+    containerRef: dialogRef,
+    lockScroll: false,
+    trapFocus: false,
+  });
 
   // Use global scroll capture for intelligent scroll behavior
   const messagesRef = useGlobalScrollCapture(
@@ -53,7 +73,7 @@ export default function ChatBot() {
           if (container) {
             container.scrollTo({
               top: container.scrollHeight,
-              behavior: 'smooth'
+              behavior: reduced ? "auto" : "smooth",
             });
           }
         }, 100);
@@ -303,16 +323,19 @@ export default function ChatBot() {
       }`}
     >
       {/* Chat Window */}
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         {isOpen && (
           <motion.div
+            key="chatbot-dialog"
+            ref={dialogRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label="Kitchen Assistant"
-            initial={{ opacity: 0, y: 16, scale: 0.97 }}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.97 }}
-            transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.97 }}
+            transition={reduced ? INSTANT : EXIT}
             className="mb-4 w-80 sm:w-96 max-w-[calc(100vw-2rem)] min-h-[400px] h-[500px] max-h-[70vh] bg-white rounded-xl shadow-2xl border border-stone-200 overflow-hidden flex flex-col pointer-events-auto"
           >
             {/* Header */}
@@ -340,7 +363,7 @@ export default function ChatBot() {
                   <button
                     type="button"
                     onClick={handleSignIn}
-                    className="min-h-[36px] bg-stone-800 hover:bg-stone-700 text-white px-3 py-1.5 rounded-md text-xs font-semibold transition-colors active:scale-95"
+                    className="min-h-[44px] lg:min-h-[36px] bg-stone-800 hover:bg-stone-700 text-white px-3 py-1.5 rounded-md text-xs font-semibold transition-[transform,opacity] duration-150 active:scale-95"
                   >
                     Sign in
                   </button>
@@ -349,7 +372,7 @@ export default function ChatBot() {
                   type="button"
                   onClick={toggleChat}
                   aria-label="Close chat"
-                  className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:bg-stone-800 rounded-lg transition-colors active:scale-95 flex-shrink-0"
+                  className="min-w-[44px] min-h-[44px] lg:min-w-[40px] lg:min-h-[40px] flex items-center justify-center hover:bg-stone-800 rounded-lg transition-[transform,opacity] duration-150 active:scale-95 flex-shrink-0"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -368,9 +391,9 @@ export default function ChatBot() {
             >
               {messages.length === 0 && (
                 <motion.div
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.2 }}
+                  transition={reduced ? INSTANT : ENTRANCE}
                   className="text-center py-12 px-6"
                 >
                   <div className="relative mb-6">
@@ -391,14 +414,16 @@ export default function ChatBot() {
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2 justify-center">
                     <button
+                      type="button"
                       onClick={() => setInput("What's for dinner?")}
-                      className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-full transition-colors"
+                      className="min-h-[44px] lg:min-h-0 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-full active:scale-[0.97] transition-[transform,opacity] duration-150"
                     >
                       What&apos;s for dinner?
                     </button>
                     <button
+                      type="button"
                       onClick={() => setInput("I have chicken and rice")}
-                      className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-full transition-colors"
+                      className="min-h-[44px] lg:min-h-0 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-full active:scale-[0.97] transition-[transform,opacity] duration-150"
                     >
                       I have chicken and rice
                     </button>
@@ -408,9 +433,13 @@ export default function ChatBot() {
               {messages.map((m, i) => (
                 <motion.div
                   key={i}
-                  initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.95 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{ duration: 0.3, delay: i * 0.05 }}
+                  transition={
+                    reduced
+                      ? INSTANT
+                      : { duration: ENTRANCE.duration, delay: Math.min(i, 6) * 0.04, ease: EASE }
+                  }
                   className={`flex gap-3 ${
                     m.role === "user" ? "justify-end" : "justify-start"
                   }`}
@@ -443,7 +472,7 @@ export default function ChatBot() {
                     }`}
                   >
                     <div
-                      className={`px-4 py-3 rounded-2xl relative group transition-[transform,box-shadow] duration-200 hover:shadow-lg ${
+                      className={`px-4 py-3 rounded-2xl relative group transition-[transform,opacity] duration-200 hover:shadow-lg ${
                         m.role === "user"
                           ? "bg-gradient-to-br from-red-500 via-red-600 to-orange-500 text-white rounded-tr-sm shadow-lg shadow-red-500/25 backdrop-blur-sm"
                           : "bg-white border border-slate-200/60 rounded-tl-sm shadow-md hover:shadow-lg backdrop-blur-sm"
@@ -566,9 +595,10 @@ export default function ChatBot() {
               ))}
               {isLoading && (
                 <motion.div
-                  initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.95 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                  exit={reduced ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.95 }}
+                  transition={reduced ? INSTANT : MICRO}
                   className="flex gap-3 justify-start"
                 >
                   {/* Assistant Avatar */}
@@ -580,43 +610,67 @@ export default function ChatBot() {
 
                   {/* Loading Bubble */}
                   <div className="flex flex-col gap-1 items-start">
-                    <div className="bg-white border border-slate-200/60 rounded-2xl rounded-tl-sm px-4 py-3 shadow-md hover:shadow-lg transition-shadow duration-200 relative backdrop-blur-sm">
+                    <div className="bg-white border border-slate-200/60 rounded-2xl rounded-tl-sm px-4 py-3 shadow-md hover:shadow-lg transition-opacity duration-200 relative backdrop-blur-sm">
                       <div className="flex gap-1.5">
                         <motion.div
                           className="w-2 h-2 bg-gradient-to-r from-slate-400 to-slate-500 rounded-full"
-                          animate={{
-                            scale: [1, 1.2, 1],
-                            opacity: [0.7, 1, 0.7],
-                          }}
-                          transition={{
-                            duration: 1.4,
-                            repeat: Infinity,
-                            delay: 0,
-                          }}
+                          animate={
+                            reduced
+                              ? undefined
+                              : {
+                                  scale: [1, 1.2, 1],
+                                  opacity: [0.7, 1, 0.7],
+                                }
+                          }
+                          transition={
+                            reduced
+                              ? INSTANT
+                              : {
+                                  duration: 1.4,
+                                  repeat: Infinity,
+                                  delay: 0,
+                                }
+                          }
                         />
                         <motion.div
                           className="w-2 h-2 bg-gradient-to-r from-slate-400 to-slate-500 rounded-full"
-                          animate={{
-                            scale: [1, 1.2, 1],
-                            opacity: [0.7, 1, 0.7],
-                          }}
-                          transition={{
-                            duration: 1.4,
-                            repeat: Infinity,
-                            delay: 0.2,
-                          }}
+                          animate={
+                            reduced
+                              ? undefined
+                              : {
+                                  scale: [1, 1.2, 1],
+                                  opacity: [0.7, 1, 0.7],
+                                }
+                          }
+                          transition={
+                            reduced
+                              ? INSTANT
+                              : {
+                                  duration: 1.4,
+                                  repeat: Infinity,
+                                  delay: 0.2,
+                                }
+                          }
                         />
                         <motion.div
                           className="w-2 h-2 bg-gradient-to-r from-slate-400 to-slate-500 rounded-full"
-                          animate={{
-                            scale: [1, 1.2, 1],
-                            opacity: [0.7, 1, 0.7],
-                          }}
-                          transition={{
-                            duration: 1.4,
-                            repeat: Infinity,
-                            delay: 0.4,
-                          }}
+                          animate={
+                            reduced
+                              ? undefined
+                              : {
+                                  scale: [1, 1.2, 1],
+                                  opacity: [0.7, 1, 0.7],
+                                }
+                          }
+                          transition={
+                            reduced
+                              ? INSTANT
+                              : {
+                                  duration: 1.4,
+                                  repeat: Infinity,
+                                  delay: 0.4,
+                                }
+                          }
                         />
                       </div>
                       {/* Message Tail */}
@@ -650,7 +704,7 @@ export default function ChatBot() {
                       type="button"
                       aria-label="Clear message"
                       onClick={() => setInput("")}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-500 hover:text-orange-700 transition-colors p-1.5 rounded-md hover:bg-stone-100"
+                      className="absolute right-1 lg:right-2 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 flex items-center justify-center text-stone-500 hover:text-orange-700 active:scale-[0.97] transition-[transform,opacity] duration-150 p-1.5 rounded-md hover:bg-stone-100"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -685,28 +739,28 @@ export default function ChatBot() {
         onClick={toggleChat}
         aria-label={isOpen ? "Close kitchen assistant" : "Open kitchen assistant"}
         aria-expanded={isOpen}
-        whileTap={{ scale: 0.95 }}
-        transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-        className="w-12 h-12 sm:w-14 sm:h-14 bg-stone-900 hover:bg-stone-800 text-white rounded-full shadow-xl flex items-center justify-center border-2 border-white z-[151] pointer-events-auto transition-colors"
+        whileTap={reduced ? undefined : { scale: 0.95, transition: PRESS }}
+        transition={reduced ? INSTANT : MICRO}
+        className="w-12 h-12 sm:w-14 sm:h-14 bg-stone-900 hover:bg-stone-800 text-white rounded-full shadow-xl flex items-center justify-center border-2 border-white z-[151] pointer-events-auto transition-opacity duration-150"
       >
         <AnimatePresence mode="wait">
           {isOpen ? (
             <motion.div
               key="close"
-              initial={{ rotate: -90, opacity: 0 }}
+              initial={reduced ? { opacity: 0 } : { rotate: -90, opacity: 0 }}
               animate={{ rotate: 0, opacity: 1 }}
-              exit={{ rotate: 90, opacity: 0 }}
-              transition={{ duration: 0.18 }}
+              exit={reduced ? { opacity: 0 } : { rotate: 90, opacity: 0 }}
+              transition={reduced ? INSTANT : MICRO}
             >
               <X className="w-5 h-5" />
             </motion.div>
           ) : (
             <motion.div
               key="open"
-              initial={{ rotate: 90, opacity: 0 }}
+              initial={reduced ? { opacity: 0 } : { rotate: 90, opacity: 0 }}
               animate={{ rotate: 0, opacity: 1 }}
-              exit={{ rotate: -90, opacity: 0 }}
-              transition={{ duration: 0.18 }}
+              exit={reduced ? { opacity: 0 } : { rotate: -90, opacity: 0 }}
+              transition={reduced ? INSTANT : MICRO}
               className="relative"
             >
               <MessageSquare className="w-5 h-5" />

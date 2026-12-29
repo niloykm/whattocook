@@ -14,6 +14,13 @@ import {
   Database,
 } from "lucide-react";
 import { API_PATHS } from "@/lib/api-paths";
+import {
+  EASE,
+  ENTRANCE,
+  INSTANT,
+  useFinePointer,
+  useSafeReducedMotion,
+} from "@/lib/motion";
 
 interface Stats {
   recipes: number;
@@ -29,6 +36,8 @@ export default function AdminDashboard() {
   const [syncStatus, setSyncStatus] = useState<string | null>(null);
   const [scanningUrls, setScanningUrls] = useState(false);
   const [scanStatus, setScanStatus] = useState<string | null>(null);
+  const finePointer = useFinePointer();
+  const reduced = useSafeReducedMotion();
 
   useEffect(() => {
     fetchStats();
@@ -293,11 +302,15 @@ export default function AdminDashboard() {
           {quickActions.map((action, index) => (
             <Link key={action.href} href={action.href}>
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={reduced ? { opacity: 0 } : { opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-                whileHover={{ y: -4, scale: 1.02 }}
-                className="group bg-white/80 backdrop-blur-sm rounded-3xl p-6 border-2 border-slate-100 shadow-lg hover:shadow-xl transition-[transform,opacity,background-color,border-color]"
+                transition={
+                  reduced
+                    ? INSTANT
+                    : { duration: ENTRANCE.duration, delay: index * 0.06, ease: EASE }
+                }
+                whileHover={finePointer && !reduced ? { y: -4, scale: 1.02 } : undefined}
+                className="group bg-white/80 backdrop-blur-sm rounded-3xl p-6 border-2 border-slate-100 shadow-lg hover:shadow-xl transition-[transform,opacity] duration-150"
               >
                 <div
                   className={`w-14 h-14 bg-gradient-to-br ${action.color} rounded-2xl flex items-center justify-center mb-4 shadow-lg group-hover:scale-110 transition-transform`}

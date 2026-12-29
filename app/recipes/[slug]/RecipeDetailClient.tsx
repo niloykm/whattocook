@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -43,7 +43,16 @@ import {
 } from "@/app/actions/user";
 import { getAccessToken } from "@/lib/clientAuth";
 import { scaleIngredientQuantity } from "@/lib/quantity";
-import { EASE, SPRING, BACKDROP_VARIANTS, MODAL_VARIANTS } from "@/lib/motion";
+import {
+  SPRING,
+  BACKDROP_VARIANTS,
+  MODAL_VARIANTS,
+  MICRO,
+  INSTANT,
+  getVariants,
+  useSafeReducedMotion,
+} from "@/lib/motion";
+import { useModalEffects } from "@/lib/scrollLock";
 
 type Props = {
   recipe: any;
@@ -54,6 +63,16 @@ export default function RecipeDetailClient({ recipe }: Props) {
   const [videoOpen, setVideoOpen] = useState(false);
   const [showReport, setShowReport] = useState(false);
   const { user } = useActiveUser();
+  const videoDialogRef = useRef<HTMLDivElement>(null);
+  const reduced = useSafeReducedMotion();
+
+  useModalEffects({
+    isOpen: videoOpen && Boolean(recipe.youtube_id),
+    onClose: () => setVideoOpen(false),
+    containerRef: videoDialogRef,
+    lockScroll: true,
+    trapFocus: true,
+  });
 
   // Interactive Serving Scaler (1x, 2x, 4x)
   const [servingsMultiplier, setServingsMultiplier] = useState<number>(1);
@@ -244,7 +263,7 @@ export default function RecipeDetailClient({ recipe }: Props) {
   async function handleStartCooking() {
     if (!user) {
       const el = document.getElementById("cooking-steps-section");
-      if (el) el.scrollIntoView({ behavior: "smooth" });
+      if (el) el.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
       return;
     }
     setButtonLoading("cooking", true);
@@ -271,13 +290,14 @@ export default function RecipeDetailClient({ recipe }: Props) {
       <Navbar />
 
       {/* Toast Notification */}
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         {(copiedGrocery || shareToast) && (
           <motion.div
-            initial={{ opacity: 0, y: -12 }}
+            key="detail-toast"
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.2, ease: EASE }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -12 }}
+            transition={reduced ? INSTANT : MICRO}
             role="status"
             className="fixed top-20 left-1/2 -translate-x-1/2 z-[200] px-4 py-2.5 rounded-full bg-[var(--color-ink)] text-[var(--color-surface)] text-xs sm:text-sm font-semibold shadow-xl flex items-center gap-2"
           >
@@ -296,7 +316,7 @@ export default function RecipeDetailClient({ recipe }: Props) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/recipes"
-            className="inline-flex items-center gap-1.5 min-h-[40px] px-2 text-xs sm:text-sm font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] transition-colors"
+            className="inline-flex items-center gap-1.5 min-h-[44px] lg:min-h-[40px] px-2 text-xs sm:text-sm font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] active:scale-[0.97] transition-[transform,opacity] duration-150"
           >
             <ArrowLeft size={16} weight="bold" />
             <span>{"Back to All Recipes"}</span>
@@ -330,7 +350,7 @@ export default function RecipeDetailClient({ recipe }: Props) {
             <Link
               href={`/recipes/${recipe.slug}/print`}
               aria-label={"Print recipe"}
-              className="min-w-[44px] min-h-[44px] px-3.5 inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-xs font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] transition-colors"
+              className="min-w-[44px] min-h-[44px] px-3.5 inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-xs font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] active:scale-[0.97] transition-[transform,opacity] duration-150"
             >
               <Printer size={17} weight="regular" />
               <span className="hidden sm:inline">{"Print"}</span>
@@ -340,7 +360,7 @@ export default function RecipeDetailClient({ recipe }: Props) {
               type="button"
               onClick={() => setShowReport(true)}
               aria-label={"Report issue"}
-              className="min-w-[44px] min-h-[44px] px-3.5 inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-xs font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] transition-colors"
+              className="min-w-[44px] min-h-[44px] px-3.5 inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border)] bg-[var(--color-card)] text-xs font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] active:scale-[0.97] transition-[transform,opacity] duration-150"
             >
               <Flag size={16} weight="regular" />
               <span className="hidden sm:inline">{"Report"}</span>
@@ -552,7 +572,7 @@ export default function RecipeDetailClient({ recipe }: Props) {
                               [stepNum]: !prev[stepNum],
                             }))
                           }
-                          className={`min-w-[32px] min-h-[32px] mt-0.5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                          className={`min-w-[44px] min-h-[44px] lg:min-w-[32px] lg:min-h-[32px] mt-0.5 rounded-full border-2 flex items-center justify-center shrink-0 active:scale-[0.95] transition-[transform,opacity] duration-150 ${
                             isDone
                               ? "bg-[var(--color-coriander)] border-[var(--color-coriander)] text-white"
                               : "border-[var(--color-border-strong)] bg-[var(--color-card)] text-transparent hover:border-[var(--color-terracotta)]"
@@ -602,7 +622,7 @@ export default function RecipeDetailClient({ recipe }: Props) {
                                 <button
                                   type="button"
                                   onClick={() => startStepTimer(stepNum, timerMinutes)}
-                                  className="min-h-[36px] px-3.5 py-1 rounded-full bg-[var(--color-terracotta)] hover:bg-[var(--color-terracotta-hover)] text-white text-xs font-semibold active:scale-[0.97] transition-[transform,background-color] duration-150"
+                                  className="min-h-[44px] lg:min-h-[36px] px-3.5 py-1 rounded-full bg-[var(--color-terracotta)] hover:bg-[var(--color-terracotta-hover)] text-white text-xs font-semibold active:scale-[0.97] transition-[transform,opacity] duration-150"
                                 >
                                   {"Start Timer"}
                                 </button>
@@ -612,7 +632,7 @@ export default function RecipeDetailClient({ recipe }: Props) {
                                     type="button"
                                     onClick={() => toggleStepTimer(stepNum)}
                                     aria-label={isRunning ? "Pause timer" : "Resume timer"}
-                                    className="min-w-[36px] min-h-[36px] rounded-full bg-[var(--color-card)] border border-[var(--color-border)] text-[var(--color-ink)] flex items-center justify-center hover:bg-[var(--color-surface-subtle)] transition-colors"
+                                    className="min-w-[44px] min-h-[44px] lg:min-w-[36px] lg:min-h-[36px] rounded-full bg-[var(--color-card)] border border-[var(--color-border)] text-[var(--color-ink)] flex items-center justify-center hover:bg-[var(--color-surface-subtle)] active:scale-[0.97] transition-[transform,opacity] duration-150"
                                   >
                                     {isRunning ? <Pause size={14} weight="fill" /> : <Play size={14} weight="fill" />}
                                   </button>
@@ -620,7 +640,7 @@ export default function RecipeDetailClient({ recipe }: Props) {
                                     type="button"
                                     onClick={() => resetStepTimer(stepNum, timerMinutes)}
                                     aria-label={"Reset timer"}
-                                    className="min-w-[36px] min-h-[36px] rounded-full bg-[var(--color-card)] border border-[var(--color-border)] text-[var(--color-ink)] flex items-center justify-center hover:bg-[var(--color-surface-subtle)] transition-colors"
+                                    className="min-w-[44px] min-h-[44px] lg:min-w-[36px] lg:min-h-[36px] rounded-full bg-[var(--color-card)] border border-[var(--color-border)] text-[var(--color-ink)] flex items-center justify-center hover:bg-[var(--color-surface-subtle)] active:scale-[0.97] transition-[transform,opacity] duration-150"
                                   >
                                     <ArrowCounterClockwise size={14} weight="bold" />
                                   </button>
@@ -670,7 +690,7 @@ export default function RecipeDetailClient({ recipe }: Props) {
                         type="button"
                         aria-pressed={active}
                         onClick={() => setServingsMultiplier(scale)}
-                        className={`relative min-w-[42px] min-h-[34px] px-2.5 rounded-full font-mono text-xs font-semibold tabular-nums transition-colors ${
+                        className={`relative min-w-[44px] min-h-[44px] lg:min-w-[42px] lg:min-h-[34px] px-2.5 rounded-full font-mono text-xs font-semibold tabular-nums active:scale-[0.97] transition-[transform,opacity] duration-150 ${
                           active
                             ? "text-white"
                             : "text-[var(--color-ink-soft)] hover:text-[var(--color-ink)]"
@@ -679,7 +699,7 @@ export default function RecipeDetailClient({ recipe }: Props) {
                         {active && (
                           <motion.span
                             layoutId="detail-scaler-pill"
-                            transition={SPRING}
+                            transition={reduced ? INSTANT : SPRING}
                             className="absolute inset-0 rounded-full bg-[var(--color-terracotta)]"
                             aria-hidden="true"
                           />
@@ -760,7 +780,7 @@ export default function RecipeDetailClient({ recipe }: Props) {
                                 : `Add ${name} to wishlist`
                             }
                             aria-pressed={isWishlisted}
-                            className={`min-w-[30px] min-h-[30px] flex items-center justify-center rounded-md border transition-colors ${
+                            className={`min-w-[44px] min-h-[44px] lg:min-w-[30px] lg:min-h-[30px] flex items-center justify-center rounded-md border active:scale-[0.97] transition-[transform,opacity] duration-150 ${
                               isWishlisted
                                 ? "bg-[var(--color-terracotta)] border-[var(--color-terracotta)] text-white"
                                 : "bg-[var(--color-card)] border-[var(--color-border)] text-[var(--color-ink-muted)] hover:text-[var(--color-terracotta-text)]"
@@ -819,23 +839,26 @@ export default function RecipeDetailClient({ recipe }: Props) {
       <Footer />
 
       {/* Video Modal */}
-      <AnimatePresence>
+      <AnimatePresence mode="wait">
         {videoOpen && recipe.youtube_id && (
           <motion.div
-            variants={BACKDROP_VARIANTS}
+            key="detail-video-backdrop"
+            variants={getVariants(BACKDROP_VARIANTS, reduced)}
             initial="hidden"
             animate="visible"
             exit="exit"
-            role="dialog"
-            aria-modal="true"
-            aria-label={"Recipe video player"}
             className="fixed inset-0 z-[160] bg-[#14110F]/75 backdrop-blur-sm flex items-center justify-center p-4"
             onClick={(e) => {
               if (e.target === e.currentTarget) setVideoOpen(false);
             }}
           >
             <motion.div
-              variants={MODAL_VARIANTS}
+              ref={videoDialogRef}
+              tabIndex={-1}
+              role="dialog"
+              aria-modal="true"
+              aria-label={"Recipe video player"}
+              variants={getVariants(MODAL_VARIANTS, reduced)}
               initial="hidden"
               animate="visible"
               exit="exit"
@@ -847,7 +870,7 @@ export default function RecipeDetailClient({ recipe }: Props) {
                   type="button"
                   onClick={() => setVideoOpen(false)}
                   aria-label={"Close video"}
-                  className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full hover:bg-[var(--color-surface-subtle)] text-[var(--color-ink)]"
+                  className="min-w-[44px] min-h-[44px] lg:min-w-[40px] lg:min-h-[40px] flex items-center justify-center rounded-full hover:bg-[var(--color-surface-subtle)] text-[var(--color-ink)] active:scale-[0.97] transition-[transform,opacity] duration-150"
                 >
                   <X size={18} weight="bold" />
                 </button>
@@ -874,9 +897,11 @@ export default function RecipeDetailClient({ recipe }: Props) {
         type={alert.type}
       />
 
-      {showReport && (
-        <ReportModal onClose={() => setShowReport(false)} recipeId={recipe.id} />
-      )}
+      <ReportModal
+        isOpen={showReport}
+        onClose={() => setShowReport(false)}
+        recipeId={recipe.id}
+      />
     </div>
   );
 }

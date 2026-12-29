@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Recipe, Step } from "@/types/culinary";
 import {
   X,
@@ -18,6 +19,8 @@ import {
 } from "lucide-react";
 import { scaleIngredientQuantity } from "@/lib/quantity";
 import IngredientImage from "./IngredientImage";
+import { MODAL_VARIANTS, getVariants, useSafeReducedMotion } from "@/lib/motion";
+import { useModalEffects } from "@/lib/scrollLock";
 
 interface CookingModeModalProps {
   recipe: Recipe;
@@ -39,10 +42,20 @@ export default function CookingModeModal({
   const [timers, setTimers] = useState<Record<number, number>>({});
   const [runningTimers, setRunningTimers] = useState<Record<number, boolean>>({});
   const [showIngredientsPanel, setShowIngredientsPanel] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const reduced = useSafeReducedMotion();
 
   const steps = recipe.steps || [];
   const currentStep = steps[currentStepIndex];
   const scaleRatio = servings / (recipe.servings || 4);
+
+  useModalEffects({
+    isOpen: isOpen && Boolean(currentStep),
+    onClose,
+    containerRef: dialogRef,
+    lockScroll: true,
+    trapFocus: true,
+  });
 
   // Initialize timers based on step timerMinutes
   useEffect(() => {
@@ -76,11 +89,10 @@ export default function CookingModeModal({
     return () => clearInterval(interval);
   }, [runningTimers]);
 
-  // Handle keyboard shortcuts
+  // Handle arrow-key step navigation (Escape handled by useModalEffects)
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
       if (e.key === "ArrowRight" || e.key === "ArrowDown") {
         if (currentStepIndex < steps.length - 1) setCurrentStepIndex((prev) => prev + 1);
       }
@@ -90,9 +102,7 @@ export default function CookingModeModal({
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, currentStepIndex, steps.length, onClose]);
-
-  if (!isOpen || !currentStep) return null;
+  }, [isOpen, currentStepIndex, steps.length]);
 
   const toggleTimer = (idx: number) => {
     setRunningTimers((prev) => ({
@@ -119,12 +129,26 @@ export default function CookingModeModal({
     return `${m}:${s < 10 ? "0" : ""}${s}`;
   };
 
-  const stepTimerSeconds = timers[currentStepIndex];
+  const stepTimerSeconds = timers[currentStepIndex] ?? 0;
   const isTimerRunning = runningTimers[currentStepIndex];
   const isCurrentCompleted = completedSteps[currentStepIndex];
 
   return (
-    <div className="fixed inset-0 z-50 bg-stone-950/95 backdrop-blur-md flex flex-col text-stone-100 overflow-hidden ">
+    <AnimatePresence mode="wait">
+      {isOpen && currentStep && (
+        <motion.div
+          key="cooking-mode-modal"
+          ref={dialogRef}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Hands-Free Cooking Mode"
+          variants={getVariants(MODAL_VARIANTS, reduced)}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+          className="fixed inset-0 z-[170] bg-stone-950/95 backdrop-blur-md flex flex-col text-stone-100 overflow-hidden"
+        >
       {/* Top Bar */}
       <header className="h-16 px-4 sm:px-8 border-b border-stone-800 flex items-center justify-between shrink-0 bg-stone-900/60">
         <div className="flex items-center gap-3">
@@ -145,7 +169,7 @@ export default function CookingModeModal({
           <button
             type="button"
             onClick={() => setShowIngredientsPanel(!showIngredientsPanel)}
-            className={`px-3 py-1.5 rounded-md text-xs font-mono font-medium transition-colors border ${
+            className={`min-h-[44px] lg:min-h-0 px-3 py-1.5 rounded-md text-xs font-mono font-medium active:scale-[0.97] transition-[transform,opacity] duration-150 border ${
               showIngredientsPanel
                 ? "bg-stone-800 border-stone-600 text-white"
                 : "bg-stone-900/80 border-stone-800 text-stone-400 hover:text-stone-200"
@@ -157,7 +181,8 @@ export default function CookingModeModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-md bg-stone-800 hover:bg-stone-700 text-stone-300 hover:text-white flex items-center justify-center transition-colors"
+            aria-label="Exit cooking mode"
+            className="w-11 h-11 lg:w-9 lg:h-9 rounded-md bg-stone-800 hover:bg-stone-700 text-stone-300 hover:text-white flex items-center justify-center active:scale-[0.97] transition-[transform,opacity] duration-150"
             title="Exit cooking mode (Esc)"
           >
             <X size={18} />
@@ -260,7 +285,7 @@ export default function CookingModeModal({
                     <button
                       type="button"
                       onClick={() => toggleTimer(currentStepIndex)}
-                      className={`px-4 py-2.5 rounded-md font-mono text-xs font-bold transition-colors flex items-center gap-1.5 ${
+                      className={`min-h-[44px] lg:min-h-0 px-4 py-2.5 rounded-md font-mono text-xs font-bold active:scale-95 transition-[transform,opacity] duration-150 flex items-center gap-1.5 ${
                         isTimerRunning
                           ? "bg-amber-600 hover:bg-amber-500 text-white"
                           : "bg-emerald-600 hover:bg-emerald-500 text-white"
@@ -273,7 +298,8 @@ export default function CookingModeModal({
                     <button
                       type="button"
                       onClick={() => resetTimer(currentStepIndex, currentStep.timerMinutes!)}
-                      className="p-2.5 rounded-md bg-stone-800 hover:bg-stone-700 text-stone-300 hover:text-white transition-colors"
+                      aria-label="Reset timer"
+                      className="min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 flex items-center justify-center p-2.5 rounded-md bg-stone-800 hover:bg-stone-700 text-stone-300 hover:text-white active:scale-95 transition-[transform,opacity] duration-150"
                       title="Reset timer"
                     >
                       <RotateCcw size={14} />
@@ -301,7 +327,7 @@ export default function CookingModeModal({
             <button
               type="button"
               onClick={() => toggleStepCompleted(currentStepIndex)}
-              className={`py-3 px-6 rounded-md text-sm font-semibold flex items-center gap-2 transition-[transform,background-color] active:scale-95 ${
+              className={`py-3 px-6 rounded-md text-sm font-semibold flex items-center gap-2 transition-[transform,opacity] active:scale-95 ${
                 isCurrentCompleted
                   ? "bg-emerald-700 text-white ring-2 ring-emerald-500/50"
                   : "bg-stone-800 hover:bg-stone-700 text-stone-200"
@@ -377,6 +403,8 @@ export default function CookingModeModal({
           </aside>
         )}
       </div>
-    </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

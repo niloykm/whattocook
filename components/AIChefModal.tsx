@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Sparkle,
@@ -30,7 +30,15 @@ import {
 import { GeneratedRecipe } from "@/lib/aiChefEngine";
 import { scaleIngredientQuantity } from "@/lib/quantity";
 import IngredientImage from "./IngredientImage";
-import { BACKDROP_VARIANTS, MODAL_VARIANTS, EASE } from "@/lib/motion";
+import {
+  BACKDROP_VARIANTS,
+  MODAL_VARIANTS,
+  ENTRANCE,
+  INSTANT,
+  getVariants,
+  useSafeReducedMotion,
+} from "@/lib/motion";
+import { useModalEffects } from "@/lib/scrollLock";
 
 const QUICK_ADD_INGREDIENTS = [
   "Egg",
@@ -73,6 +81,8 @@ export default function AIChefModal({
   const [saved, setSaved] = useState(false);
   const [activeTimers, setActiveTimers] = useState<Record<number, number>>({});
   const [timerRunning, setTimerRunning] = useState<Record<number, boolean>>({});
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const reduced = useSafeReducedMotion();
 
   // Pre-sync selected pantry ingredients whenever modal opens or changes
   useEffect(() => {
@@ -81,14 +91,13 @@ export default function AIChefModal({
     }
   }, [isOpen, initialIngredients]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [isOpen, onClose]);
+  useModalEffects({
+    isOpen,
+    onClose,
+    containerRef: dialogRef,
+    lockScroll: true,
+    trapFocus: true,
+  });
 
   useEffect(() => {
     if (!Object.values(timerRunning).some(Boolean)) return;
@@ -211,10 +220,11 @@ export default function AIChefModal({
   ];
 
   return (
-    <AnimatePresence>
+    <AnimatePresence mode="wait">
       {isOpen && (
         <motion.div
-          variants={BACKDROP_VARIANTS}
+          key="ai-chef-backdrop"
+          variants={getVariants(BACKDROP_VARIANTS, reduced)}
           initial="hidden"
           animate="visible"
           exit="exit"
@@ -224,10 +234,12 @@ export default function AIChefModal({
           }}
         >
           <motion.div
+            ref={dialogRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-labelledby="ai-chef-dialog-title"
-            variants={MODAL_VARIANTS}
+            variants={getVariants(MODAL_VARIANTS, reduced)}
             initial="hidden"
             animate="visible"
             exit="exit"
@@ -239,7 +251,7 @@ export default function AIChefModal({
                 type="button"
                 onClick={onClose}
                 aria-label={"Close AI Chef Studio"}
-                className="absolute top-4 right-4 min-w-[44px] min-h-[44px] rounded-full bg-[#2B2420] hover:bg-[#3A312B] flex items-center justify-center text-[#F5EFE8] active:scale-[0.97] transition-[transform,background-color] duration-150"
+                className="absolute top-4 right-4 min-w-[44px] min-h-[44px] rounded-full bg-[#2B2420] hover:bg-[#3A312B] flex items-center justify-center text-[#F5EFE8] active:scale-[0.97] transition-[transform,opacity] duration-150"
               >
                 <X size={18} weight="bold" />
               </button>
@@ -277,7 +289,7 @@ export default function AIChefModal({
                         key={srv}
                         type="button"
                         onClick={() => setTargetServings(srv)}
-                        className={`min-w-[34px] min-h-[32px] px-2.5 rounded-full font-mono text-xs font-semibold tabular-nums border transition-colors ${
+                        className={`min-w-[44px] min-h-[44px] lg:min-w-[34px] lg:min-h-[32px] px-2.5 rounded-full font-mono text-xs font-semibold tabular-nums border active:scale-[0.97] transition-[transform,opacity] duration-150 ${
                           targetServings === srv
                             ? "bg-[var(--color-ink)] text-[var(--color-surface)] border-[var(--color-ink)]"
                             : "bg-[var(--color-surface)] text-[var(--color-ink-soft)] border-[var(--color-border)]"
@@ -296,7 +308,7 @@ export default function AIChefModal({
                       key={`${ing}-${idx}`}
                       type="button"
                       onClick={() => removeIngredient(idx)}
-                      className="inline-flex items-center gap-1.5 min-h-[34px] pl-1 pr-2.5 py-0.5 rounded-full bg-[var(--color-terracotta-soft)] border border-[var(--color-border)] text-xs font-semibold text-[var(--color-terracotta-text)] hover:opacity-85 transition-opacity"
+                      className="relative before:absolute before:-inset-x-1 before:-inset-y-1.5 lg:before:hidden inline-flex items-center gap-1.5 min-h-[34px] pl-1 pr-2.5 py-0.5 rounded-full bg-[var(--color-terracotta-soft)] border border-[var(--color-border)] text-xs font-semibold text-[var(--color-terracotta-text)] hover:opacity-85 active:scale-[0.97] transition-[transform,opacity] duration-150"
                     >
                       <IngredientImage name={ing} size="xs" className="rounded-full border-transparent" />
                       <span>{ing}</span>
@@ -326,7 +338,7 @@ export default function AIChefModal({
                       type="button"
                       onClick={() => addIngredient(newIngredient)}
                       aria-label={"Add ingredient"}
-                      className="min-w-[28px] min-h-[28px] flex items-center justify-center rounded-full text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)]"
+                      className="min-w-[44px] min-h-[44px] lg:min-w-[28px] lg:min-h-[28px] flex items-center justify-center rounded-full text-[var(--color-ink-soft)] hover:text-[var(--color-terracotta-text)] active:scale-[0.97] transition-[transform,opacity] duration-150"
                     >
                       <Plus size={14} weight="bold" />
                     </button>
@@ -346,7 +358,7 @@ export default function AIChefModal({
                         key={item}
                         type="button"
                         onClick={() => addIngredient(item)}
-                        className="inline-flex items-center gap-1.5 min-h-[32px] pl-1 pr-2.5 py-0.5 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-border-strong)] text-xs font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] active:scale-[0.97] transition-[transform,border-color,color] duration-150"
+                        className="relative before:absolute before:-inset-x-1 before:-inset-y-1.5 lg:before:hidden inline-flex items-center gap-1.5 min-h-[32px] pl-1 pr-2.5 py-0.5 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-border-strong)] text-xs font-medium text-[var(--color-ink-soft)] hover:text-[var(--color-ink)] active:scale-[0.97] transition-[transform,opacity] duration-150"
                       >
                         <IngredientImage name={item} size="xs" className="rounded-full" />
                         <span>{item}</span>
@@ -366,7 +378,7 @@ export default function AIChefModal({
                         type="button"
                         aria-pressed={active}
                         onClick={() => setDiet(id)}
-                        className={`min-h-[48px] px-2.5 py-2 rounded-xl border text-xs font-semibold flex flex-col items-center justify-center gap-1 active:scale-[0.97] transition-[transform,background-color,border-color,color] duration-150 ${
+                        className={`min-h-[48px] px-2.5 py-2 rounded-xl border text-xs font-semibold flex flex-col items-center justify-center gap-1 active:scale-[0.97] transition-[transform,opacity] duration-150 ${
                           active
                             ? "bg-[var(--color-terracotta)] text-white border-[var(--color-terracotta)]"
                             : "bg-[var(--color-surface)] text-[var(--color-ink-soft)] border-[var(--color-border)] hover:border-[var(--color-border-strong)]"
@@ -413,7 +425,7 @@ export default function AIChefModal({
                   <button
                     type="button"
                     onClick={handleGenerate}
-                    className="btn-b4 min-h-[38px] px-4 py-1.5 text-xs"
+                    className="btn-b4 min-h-[44px] lg:min-h-[38px] px-4 py-1.5 text-xs"
                   >
                     {"Retry"}
                   </button>
@@ -436,9 +448,9 @@ export default function AIChefModal({
               {/* Generated Recipe Output */}
               {recipe && (
                 <motion.div
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.26, ease: EASE }}
+                  transition={reduced ? INSTANT : ENTRANCE}
                   className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] overflow-hidden"
                 >
                   <div className="p-5 sm:p-6 bg-[#1C1714] text-[#F5EFE8] space-y-3">
@@ -461,7 +473,7 @@ export default function AIChefModal({
                         <button
                           type="button"
                           onClick={handleCopyList}
-                          className="min-h-[34px] px-3 rounded-full bg-[#2B2420] hover:bg-[#3A312B] text-[#F5EFE8] text-xs font-medium inline-flex items-center gap-1.5"
+                          className="min-h-[44px] lg:min-h-[34px] px-3 rounded-full bg-[#2B2420] hover:bg-[#3A312B] text-[#F5EFE8] text-xs font-medium inline-flex items-center gap-1.5 active:scale-[0.97] transition-[transform,opacity] duration-150"
                         >
                           {copied ? <Check size={13} weight="bold" /> : <Copy size={13} />}
                           <span>{copied ? "Copied" : "Copy"}</span>
@@ -469,7 +481,7 @@ export default function AIChefModal({
                         <button
                           type="button"
                           onClick={handleSave}
-                          className="min-h-[34px] px-3 rounded-full bg-[var(--color-terracotta)] hover:bg-[var(--color-terracotta-hover)] text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                          className="min-h-[44px] lg:min-h-[34px] px-3 rounded-full bg-[var(--color-terracotta)] hover:bg-[var(--color-terracotta-hover)] text-white text-xs font-semibold inline-flex items-center gap-1.5 active:scale-[0.97] transition-[transform,opacity] duration-150"
                         >
                           <BookmarkSimple size={13} weight={saved ? "fill" : "regular"} />
                           <span>{saved ? "Saved" : "Save"}</span>
@@ -570,13 +582,14 @@ export default function AIChefModal({
                                 <button
                                   type="button"
                                   aria-pressed={isDone}
+                                  aria-label={`Mark step ${st.step_number} done`}
                                   onClick={() =>
                                     setCheckedSteps((p) => ({
                                       ...p,
                                       [st.step_number]: !p[st.step_number],
                                     }))
                                   }
-                                  className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 ${
+                                  className={`relative before:absolute before:-inset-2.5 lg:before:hidden w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 mt-0.5 active:scale-[0.95] transition-transform duration-150 ${
                                     isDone
                                       ? "bg-[var(--color-coriander)] border-[var(--color-coriander)] text-white"
                                       : "border-[var(--color-border-strong)]"
@@ -604,7 +617,7 @@ export default function AIChefModal({
                                             setActiveTimers((p) => ({ ...p, [st.step_number]: st.timerMinutes! * 60 }));
                                             setTimerRunning((p) => ({ ...p, [st.step_number]: true }));
                                           }}
-                                          className="px-2.5 py-0.5 rounded-full bg-[var(--color-terracotta)] text-white text-[11px] font-semibold"
+                                          className="min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 px-2.5 py-0.5 rounded-full bg-[var(--color-terracotta)] text-white text-[11px] font-semibold active:scale-[0.97] transition-[transform,opacity] duration-150"
                                         >
                                           {"Start"}
                                         </button>
@@ -615,7 +628,7 @@ export default function AIChefModal({
                                             onClick={() =>
                                               setTimerRunning((p) => ({ ...p, [st.step_number]: !p[st.step_number] }))
                                             }
-                                            className="p-1 rounded-full bg-[var(--color-card)] border border-[var(--color-border)] text-[var(--color-ink)]"
+                                            className="min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 flex items-center justify-center p-1 rounded-full bg-[var(--color-card)] border border-[var(--color-border)] text-[var(--color-ink)] active:scale-[0.97] transition-[transform,opacity] duration-150"
                                             aria-label="Toggle timer"
                                           >
                                             {running ? <Pause size={11} weight="fill" /> : <Play size={11} weight="fill" />}
@@ -626,7 +639,7 @@ export default function AIChefModal({
                                               setTimerRunning((p) => ({ ...p, [st.step_number]: false }));
                                               setActiveTimers((p) => ({ ...p, [st.step_number]: st.timerMinutes! * 60 }));
                                             }}
-                                            className="p-1 rounded-full bg-[var(--color-card)] border border-[var(--color-border)] text-[var(--color-ink)]"
+                                            className="min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 flex items-center justify-center p-1 rounded-full bg-[var(--color-card)] border border-[var(--color-border)] text-[var(--color-ink)] active:scale-[0.97] transition-[transform,opacity] duration-150"
                                             aria-label="Reset timer"
                                           >
                                             <ArrowCounterClockwise size={11} weight="bold" />

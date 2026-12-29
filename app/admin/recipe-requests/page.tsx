@@ -16,6 +16,7 @@ import {
   Mail,
 } from "lucide-react";
 import { API_PATHS } from "@/lib/api-paths";
+import { DISCLOSURE_VARIANTS, getVariants, useSafeReducedMotion } from "@/lib/motion";
 
 type RecipeRequest = {
   id: number;
@@ -41,6 +42,7 @@ export default function RecipeRequestsPage() {
   const [filterType, setFilterType] = useState<string>("all");
   const [expandedRequest, setExpandedRequest] = useState<number | null>(null);
   const [processingId, setProcessingId] = useState<number | null>(null);
+  const reduced = useSafeReducedMotion();
 
   useEffect(() => {
     fetchRequests();
@@ -317,12 +319,14 @@ export default function RecipeRequestsPage() {
                   </div>
                 </div>
 
-                <AnimatePresence>
+                <AnimatePresence mode="wait">
                   {expandedRequest === request.id && (
                     <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
+                      key={`req-detail-${request.id}`}
+                      variants={getVariants(DISCLOSURE_VARIANTS, reduced)}
+                      initial="hidden"
+                      animate="visible"
+                      exit="exit"
                       className="border-t border-slate-200 overflow-hidden"
                     >
                       <div className="p-6 bg-slate-50">
